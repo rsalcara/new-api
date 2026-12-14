@@ -99,6 +99,8 @@ func ValidateConsoleSettings(settingsStr string, settingType string) error {
 		return validateFAQ(settingsStr)
 	case "UptimeKumaGroups":
 		return validateUptimeKumaGroups(settingsStr)
+	case "Banner":
+		return validateBanner(settingsStr)
 	default:
 		return common.NewMessage("Unknown setting type: {{type}}", map[string]any{"type": settingType})
 	}
@@ -327,4 +329,86 @@ func validateUptimeKumaGroups(groupsStr string) error {
 
 func GetUptimeKumaGroups() []map[string]any {
 	return getJSONList(GetConsoleSetting().UptimeKumaGroups)
+}
+
+// validateBanner validates the top promotional banner JSON object.
+// Shape: {"badge": "NEW", "text": "message", "link": "https://...", "link_text": "..."}
+func validateBanner(bannerStr string) error {
+	if strings.TrimSpace(bannerStr) == "" {
+		return nil
+	}
+	var banner map[string]any
+	if err := common.UnmarshalJsonStr(bannerStr, &banner); err != nil {
+		return common.NewMessage("Invalid banner format: {{error}}", map[string]any{"error": err.Error()})
+	}
+	if banner == nil {
+		return nil
+	}
+	text, _ := banner["text"].(string)
+	if strings.TrimSpace(text) == "" {
+		return common.NewMessage("Banner message text is required")
+	}
+	if exceedsMaxCharacters(text, 200) {
+		return common.NewMessage("Banner message cannot exceed 200 characters")
+	}
+	if err := checkDangerousContent(text, 1, itemMessages{
+		unsafeContent: "Banner message contains disallowed content",
+	}); err != nil {
+		return err
+	}
+	badge, _ := banner["badge"].(string)
+	if exceedsMaxCharacters(badge, 30) {
+		return common.NewMessage("Banner badge cannot exceed 30 characters")
+	}
+	if badge != "" {
+		if err := checkDangerousContent(badge, 1, itemMessages{
+			unsafeContent: "Banner badge contains disallowed content",
+		}); err != nil {
+			return err
+		}
+	}
+	link, _ := banner["link"].(string)
+	if link != "" {
+		if exceedsMaxCharacters(link, 500) {
+			return common.NewMessage("Banner link cannot exceed 500 characters")
+		}
+		if strings.HasPrefix(link, "/") {
+			// Internal path (single slash only; "//host" would be protocol-relative).
+			if strings.HasPrefix(link, "//") {
+				return common.NewMessage("Banner link has an invalid URL format")
+			}
+		} else {
+			if err := validateURL(link, 1, itemMessages{
+				invalidURL:    "Banner link has an invalid URL format",
+				unparsableURL: "Banner link has a URL that cannot be parsed: {{error}}",
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	linkText, _ := banner["link_text"].(string)
+	if exceedsMaxCharacters(linkText, 60) {
+		return common.NewMessage("Banner link text cannot exceed 60 characters")
+	}
+	if linkText != "" {
+		if err := checkDangerousContent(linkText, 1, itemMessages{
+			unsafeContent: "Banner link text contains disallowed content",
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// GetBanner returns the parsed promotional banner config, or nil when unset.
+func GetBanner() map[string]any {
+	bannerStr := GetConsoleSetting().Banner
+	if strings.TrimSpace(bannerStr) == "" {
+		return nil
+	}
+	var banner map[string]any
+	if err := common.UnmarshalJsonStr(bannerStr, &banner); err != nil {
+		return nil
+	}
+	return banner
 }

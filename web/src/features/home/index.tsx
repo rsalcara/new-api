@@ -27,6 +27,7 @@ import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { PromoBanner } from './components/promo-banner'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -71,7 +72,10 @@ export function Home() {
   if (content) {
     if (isUrl) {
       return (
-        <PublicLayout showMainContainer={false}>
+        <PublicLayout
+          showMainContainer={false}
+          topBanner={<PromoBanner />}
+        >
           {/*
             allow-top-navigation-by-user-activation: the custom home page URL is
             admin-configured (trusted); this lets its target="_top" nav/menu links
@@ -96,7 +100,10 @@ export function Home() {
 
     if (contentIsHtml) {
       return (
-        <PublicLayout showMainContainer={false}>
+        <PublicLayout
+          showMainContainer={false}
+          topBanner={<PromoBanner />}
+        >
           <RichContent
             mode='html'
             htmlVariant='isolated'
@@ -108,7 +115,7 @@ export function Home() {
     }
 
     return (
-      <PublicLayout>
+      <PublicLayout topBanner={<PromoBanner />}>
         <div className='mx-auto max-w-6xl px-4 py-8'>
           <RichContent
             mode='markdown'
@@ -121,7 +128,10 @@ export function Home() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
+    <PublicLayout
+      showMainContainer={false}
+      topBanner={<PromoBanner />}
+    >
       <Hero isAuthenticated={isAuthenticated} />
       <Stats />
       <Features />

@@ -49,6 +49,8 @@ const STATUS_RELATED_KEYS = new Set([
   'passkey.origins',
   'QuotaRemindEnabled',
   'QuotaRemindThreshold',
+  'console_setting.banner',
+  'console_setting.banner_enabled',
 ])
 
 export function useUpdateOption() {

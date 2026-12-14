@@ -59,6 +59,8 @@ export interface PublicHeaderProps {
   showNavigation?: boolean
   showAuthButtons?: boolean
   showNotifications?: boolean
+  /** Optional strip rendered above the nav bar (e.g. the home promo banner). */
+  topBanner?: ReactNode
   className?: string
 }
 
@@ -72,6 +74,7 @@ export function PublicHeader(props: PublicHeaderProps) {
     homeUrl = '/',
     showAuthButtons = true,
     showNotifications = true,
+    topBanner,
   } = props
 
   const { t } = useTranslation()
@@ -200,6 +203,9 @@ export function PublicHeader(props: PublicHeaderProps) {
   return (
     <>
       <header className='pointer-events-none fixed inset-x-0 top-0 z-50'>
+        {topBanner ? (
+          <div className='pointer-events-auto'>{topBanner}</div>
+        ) : null}
         <div
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
