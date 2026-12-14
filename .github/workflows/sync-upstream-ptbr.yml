@@ -1,0 +1,109 @@
+name: Sync upstream + pt-BR translation
+
+# Mantém:
+#   main       = upstream/main + 1 commit de CI (workflow + script, rebaseado a cada sync)
+#   feat/pt-br = upstream/main + tradução pt-BR (merge, união de chaves de locales)
+#
+# A branch de BUILD é a feat/pt-br — nunca buildar produção a partir da main.
+#
+# Disparos: diário (cron), push em main (ex.: Sync fork da UI), manual.
+# Conflito não-resolúvel: merge abortado + issue aberta para ação manual.
+# Sem force-push na feat/pt-br — os commits de tradução nunca são reescritos.
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC = 00:00 BRT
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-ptbr
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream and origin
+        run: |
+          git remote add upstream https://github.com/QuantumNous/new-api.git
+          git fetch upstream main
+          git fetch origin feat/pt-br
+
+      - name: Rebase main onto upstream/main
+        run: |
+          git checkout main
+          if git rebase upstream/main; then
+            git push --force-with-lease origin main
+            echo "main rebaseada sobre upstream $(git rev-parse --short upstream/main)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            git rebase --abort
+            echo "::error::Rebase de main sobre upstream falhou (conflito em arquivos de CI?)"
+            exit 1
+          fi
+
+      - name: Merge upstream/main into feat/pt-br
+        run: |
+          git checkout feat/pt-br
+          if git merge --no-edit upstream/main; then
+            echo "feat/pt-br atualizada até upstream $(git rev-parse --short upstream/main)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "CONFLICT=1" >> "$GITHUB_ENV"
+            {
+              echo "Conflitos em:"
+              git diff --name-only --diff-filter=U
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Resolve i18n locale conflicts (union merge, upstream wins on clashes)
+        if: env.CONFLICT == '1'
+        run: python3 .github/scripts/resolve-i18n-conflicts.py
+
+      - name: Fail fast on remaining conflicts
+        if: env.CONFLICT == '1'
+        run: |
+          UNRESOLVED=$(git diff --name-only --diff-filter=U)
+          if [ -n "$UNRESOLVED" ]; then
+            echo "::error::Conflitos não-resolúveis automaticamente:"
+            echo "$UNRESOLVED"
+            git merge --abort
+            exit 1
+          fi
+
+      - name: Validate locales (JSON)
+        run: python3 -c "import json, glob; [json.load(open(f, encoding='utf-8')) for f in glob.glob('web/src/i18n/locales/*.json')]; print('JSONs OK')"
+
+      - name: Commit conflict resolutions
+        if: env.CONFLICT == '1'
+        run: |
+          git add -A && git commit -m "chore(sync): resolve i18n conflicts from upstream $(git rev-parse --short upstream/main)"
+
+      - name: Push feat/pt-br
+        run: |
+          git push origin feat/pt-br
+          echo "feat/pt-br @ $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "sync-ptbr: conflito manual necessário ($(date -u +%Y-%m-%d))" \
+            --body "O merge do upstream/main em feat/pt-br (ou o rebase de main) falhou. Executar manualmente: git fetch upstream && git checkout feat/pt-br && git merge upstream/main. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --label "sync-ptbr" || true
