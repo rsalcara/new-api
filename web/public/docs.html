@@ -322,34 +322,34 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
       <span id="brand-name">InfiniteHub</span>
       <span class="docs-tag">Docs</span>
     </a>
-    <nav class="top-nav">
-      <a href="/">Início</a>
-      <a href="/pricing">Praça de Modelos</a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="/" data-i18n="navHome">Início</a>
+      <a href="/pricing" data-i18n="navModels">Praça de Modelos</a>
       <a href="/docs" class="active">Docs</a>
-      <a href="/login">Entrar</a>
+      <a href="/login" data-i18n="navLogin">Entrar</a>
     </nav>
-    <a class="btn btn-primary header-cta" href="/sign-up">Criar conta grátis</a>
+    <a class="btn btn-primary header-cta" href="/sign-up" data-i18n="ctaSignup">Criar conta grátis</a>
   </div>
 </header>
 
-<nav class="mobile-nav" aria-label="Navegação da documentação">
-  <a href="#inicio">Visão geral</a>
+<nav class="mobile-nav" aria-label="Documentation navigation">
+  <a href="#inicio" data-i18n="mobileOverview">Visão geral</a>
   <a href="#base-url">Base URL</a>
   <a href="#chat-completions">Chat Completions</a>
   <a href="#python">Python</a>
   <a href="#streaming">Streaming</a>
   <a href="#endpoints">Endpoints</a>
-  <a href="#modelos">Modelos</a>
-  <a href="#erros">Erros</a>
-  <a href="#suporte">Suporte</a>
+  <a href="#modelos" data-i18n="mobileModels">Modelos</a>
+  <a href="#erros" data-i18n="mobileErrors">Erros</a>
+  <a href="#suporte" data-i18n="mobileSupport">Suporte</a>
 </nav>
 
 <div class="layout">
   <aside class="sidebar">
     <div class="side-group">
-      <div class="side-label">Começando</div>
-      <a href="#inicio" class="active">Visão geral</a>
-      <a href="#base-url">Base URL e autenticação</a>
+      <div class="side-label" data-i18n="sideGettingStarted">Começando</div>
+      <a href="#inicio" class="active" data-i18n="sideOverview">Visão geral</a>
+      <a href="#base-url" data-i18n="sideBaseAuth">Base URL e autenticação</a>
       <a href="#chat-completions">Chat Completions</a>
       <a href="#python">Python (openai sdk)</a>
       <a href="#streaming">Streaming</a>
@@ -357,18 +357,18 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
     <div class="side-group">
       <div class="side-label">API</div>
       <a href="#endpoints">Endpoints</a>
-      <a href="#modelos">Modelos em destaque</a>
-      <a href="#erros">Erros comuns</a>
-      <a href="#suporte">Suporte</a>
+      <a href="#modelos" data-i18n="sideFeatured">Modelos em destaque</a>
+      <a href="#erros" data-i18n="sideErrors">Erros comuns</a>
+      <a href="#suporte" data-i18n="sideSupport">Suporte</a>
     </div>
     <a class="back-link" href="/">&larr; infinitehub.io</a>
   </aside>
 
   <main class="content">
     <section id="inicio">
-      <div class="eyebrow">Documentação da API</div>
-      <h1>Um endpoint.<br/><span class="grad">Todos os modelos.</span></h1>
-      <p class="lead">Compatível com o padrão OpenAI — qualquer cliente que fale com a OpenAI funciona aqui trocando a <code>base_url</code> e a chave.</p>
+      <div class="eyebrow" data-i18n="heroEyebrow">Documentação da API</div>
+      <h1 data-i18n="heroTitle">Um endpoint.<br/><span class="grad">Todos os modelos.</span></h1>
+      <p class="lead" data-i18n="heroLead">Compatível com o padrão OpenAI — qualquer cliente que fale com a OpenAI funciona aqui trocando a <code>base_url</code> e a chave.</p>
       <div class="badges">
         <span class="badge badge-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Abliterated</span>
         <span class="badge"><span class="dot"></span>GLM-5.3</span>
@@ -376,35 +376,35 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
         <span class="badge"><span class="dot"></span>GPT</span>
         <span class="badge"><span class="dot"></span>Gemini</span>
         <span class="badge"><span class="dot"></span>MiMo</span>
-        <span class="badge"><span class="dot"></span>Imagem</span>
+        <span class="badge" data-i18n="badgeImage"><span class="dot"></span>Imagem</span>
       </div>
     </section>
 
     <div class="quick-grid">
       <a class="quick-card" href="/keys">
         <span class="quick-num">1</span>
-        <b>Crie sua chave</b>
-        <span>Tokens &rarr; Criar token no painel, com limites e expiração.</span>
+        <b data-i18n="quick1Title">Crie sua chave</b>
+        <span data-i18n="quick1Desc">Tokens &rarr; Criar token no painel, com limites e expiração.</span>
       </a>
       <a class="quick-card" href="#base-url">
         <span class="quick-num">2</span>
-        <b>Aponte o cliente</b>
+        <b data-i18n="quick2Title">Aponte o cliente</b>
         <span>base_url = https://api.infinitehub.io/v1</span>
       </a>
       <a class="quick-card" href="#chat-completions">
         <span class="quick-num">3</span>
-        <b>Primeira chamada</b>
-        <span>curl ou SDK com um modelo abliterated.</span>
+        <b data-i18n="quick3Title">Primeira chamada</b>
+        <span data-i18n="quick3Desc">curl ou SDK com um modelo abliterated.</span>
       </a>
     </div>
 
-    <h2 id="base-url">Base URL e autenticação</h2>
+    <h2 id="base-url" data-i18n="hBaseAuth">Base URL e autenticação</h2>
     <div class="code">
-      <div class="code-head"><span class="code-lang">texto</span><button class="copy-btn" data-copy>Copiar</button></div>
+      <div class="code-head"><span class="code-lang" data-i18n="codeText">texto</span><button class="copy-btn" data-copy>Copiar</button></div>
       <pre><code>Base URL:  https://api.infinitehub.io/v1
 Auth:      Authorization: Bearer sk-SUA_CHAVE</code></pre>
     </div>
-    <p>Crie sua chave no painel: <a href="/keys">Chaves de API &rarr; Criar chave</a>. Você pode limitar quais modelos a chave usa e definir expiração.</p>
+    <p data-i18n="pBaseAuth">Crie sua chave no painel: <a href="/keys">Chaves de API &rarr; Criar chave</a>. Você pode limitar quais modelos a chave usa e definir expiração.</p>
 
     <h2 id="chat-completions">Chat Completions</h2>
     <div class="code">
@@ -436,53 +436,53 @@ print(r.choices[0].message.content)</code></pre>
     </div>
 
     <h3 id="streaming">Streaming</h3>
-    <p>Adicione <code>"stream": true</code> — o formato dos chunks é o padrão OpenAI (<code>chat.completion.chunk</code>).</p>
+    <p data-i18n="pStreaming">Adicione <code>"stream": true</code> — o formato dos chunks é o padrão OpenAI (<code>chat.completion.chunk</code>).</p>
 
     <h2 id="endpoints">Endpoints</h2>
     <div class="table-wrap">
       <table>
-        <tr><th>Rota</th><th>Descrição</th></tr>
-        <tr><td><code>POST /v1/chat/completions</code></td><td>Chat com todos os modelos de texto e visão</td></tr>
-        <tr><td><code>POST /v1/responses</code></td><td>API Responses (padrão OpenAI para agentes)</td></tr>
-        <tr><td><code>POST /v1/messages</code></td><td>Compatibilidade Claude Messages (clientes Anthropic)</td></tr>
-        <tr><td><code>POST /v1/images/generations</code></td><td>Geração de imagem (gemini-3.1-flash-image)</td></tr>
-        <tr><td><code>GET /v1/models</code></td><td>Lista os modelos disponíveis para sua chave</td></tr>
-        <tr><td><code>POST /v1beta/...</code></td><td>Compatibilidade Gemini (para clientes Google)</td></tr>
+        <tr><th data-i18n="thRoute">Rota</th><th data-i18n="thDescription">Descrição</th></tr>
+        <tr><td><code>POST /v1/chat/completions</code></td><td data-i18n="epChat">Chat com todos os modelos de texto e visão</td></tr>
+        <tr><td><code>POST /v1/responses</code></td><td data-i18n="epResponses">API Responses (padrão OpenAI para agentes)</td></tr>
+        <tr><td><code>POST /v1/messages</code></td><td data-i18n="epMessages">Compatibilidade Claude Messages (clientes Anthropic)</td></tr>
+        <tr><td><code>POST /v1/images/generations</code></td><td data-i18n="epImages">Geração de imagem (gemini-3.1-flash-image)</td></tr>
+        <tr><td><code>GET /v1/models</code></td><td data-i18n="epModels">Lista os modelos disponíveis para sua chave</td></tr>
+        <tr><td><code>POST /v1beta/...</code></td><td data-i18n="epGemini">Compatibilidade Gemini (para clientes Google)</td></tr>
       </table>
     </div>
 
-    <h2 id="modelos">Modelos em destaque</h2>
+    <h2 id="modelos" data-i18n="hFeatured">Modelos em destaque</h2>
     <div class="table-wrap">
       <table>
-        <tr><th>Modelo</th><th>Família</th><th>Nota</th></tr>
-        <tr class="row-core"><td><code>deepseek-v4.1-flash-abliterated</code> <span class="tag-core">&#128293; core</span></td><td>Abliterated</td><td>Rápido, sem recusas de segurança</td></tr>
-        <tr class="row-core"><td><code>glm-5.3-abliterated</code> / <code>glm-5.3-flash-abliterated</code></td><td>Abliterated</td><td>Topo de linha sem recusas</td></tr>
-        <tr class="row-core"><td><code>kimi-k3.1-pro-abliterated</code></td><td>Abliterated</td><td>Contexto longo, sem recusas</td></tr>
-        <tr><td><code>glm-5.3</code> / <code>glm-5.3-flash</code></td><td>Z.AI</td><td>Topo de linha / rápido e barato</td></tr>
-        <tr><td><code>claude-opus-5-5</code> / <code>claude-sonnet-5-5</code></td><td>Anthropic</td><td>Variantes -high com raciocínio estendido</td></tr>
-        <tr><td><code>gpt-6.1-sol</code> / <code>gpt-5.6-sol</code></td><td>OpenAI</td><td>Via gateway dedicado com fila</td></tr>
-        <tr><td><code>gemini-4-neon-high</code> / <code>gemini-3.8-flash-high</code></td><td>Google</td><td>Contexto longo, visão</td></tr>
-        <tr><td><code>mimo-v2.6-pro</code> / <code>mimo-v2.6-flash</code></td><td>Xiaomi</td><td>Custo-benefício</td></tr>
-        <tr><td><code>gemini-3.1-flash-image</code></td><td>Imagem</td><td>Geração de imagens</td></tr>
+        <tr><th data-i18n="thModel">Modelo</th><th data-i18n="thFamily">Família</th><th data-i18n="thNote">Nota</th></tr>
+        <tr class="row-core"><td><code>deepseek-v4.1-flash-abliterated</code> <span class="tag-core">&#128293; core</span></td><td>Abliterated</td><td data-i18n="fmDeepseekFast">Rápido, sem recusas de segurança</td></tr>
+        <tr class="row-core"><td><code>glm-5.3-abliterated</code> / <code>glm-5.3-flash-abliterated</code></td><td>Abliterated</td><td data-i18n="fmGlm">Topo de linha sem recusas</td></tr>
+        <tr class="row-core"><td><code>kimi-k3.1-pro-abliterated</code></td><td>Abliterated</td><td data-i18n="fmKimi">Contexto longo, sem recusas</td></tr>
+        <tr><td><code>glm-5.3</code> / <code>glm-5.3-flash</code></td><td>Z.AI</td><td data-i18n="fmGlmOriginal">Topo de linha / rápido e barato</td></tr>
+        <tr><td><code>claude-opus-5-5</code> / <code>claude-sonnet-5-5</code></td><td>Anthropic</td><td data-i18n="fmClaude">Variantes -high com raciocínio estendido</td></tr>
+        <tr><td><code>gpt-6.1-sol</code> / <code>gpt-5.6-sol</code></td><td>OpenAI</td><td data-i18n="fmGpt">Via gateway dedicado com fila</td></tr>
+        <tr><td><code>gemini-4-neon-high</code> / <code>gemini-3.8-flash-high</code></td><td>Google</td><td data-i18n="fmGemini">Contexto longo, visão</td></tr>
+        <tr><td><code>mimo-v2.6-pro</code> / <code>mimo-v2.6-flash</code></td><td>Xiaomi</td><td data-i18n="fmMimo">Custo-benefício</td></tr>
+        <tr><td><code>gemini-3.1-flash-image</code></td><td data-i18n="thImage">Imagem</td><td data-i18n="fmImage">Geração de imagens</td></tr>
       </table>
     </div>
-    <p>Lista completa e preços por 1M de tokens: <a href="/pricing">Praça de Modelos</a>.</p>
+    <p data-i18n="pModelsList">Lista completa e preços por 1M de tokens: <a href="/pricing">Praça de Modelos</a>.</p>
 
-    <div class="note"><strong>Dica:</strong> leitura de cache é cobrada a 10% do preço de entrada. Conversas longas com os clientes da OpenAI/Anthropic enviam cache automaticamente — seu custo cai muito nas mensagens seguintes.</div>
+    <div class="note" data-i18n="noteCache"><strong>Dica:</strong> leitura de cache é cobrada a 10% do preço de entrada. Conversas longas com os clientes da OpenAI/Anthropic enviam cache automaticamente — seu custo cai muito nas mensagens seguintes.</div>
 
-    <h2 id="erros">Erros comuns</h2>
+    <h2 id="erros" data-i18n="hErrors">Erros comuns</h2>
     <div class="table-wrap">
       <table>
-        <tr><th>HTTP</th><th>Motivo</th></tr>
-        <tr><td>401 <code>Invalid token</code></td><td>Chave errada, revogada ou deletada</td></tr>
-        <tr><td>403 <code>insufficient_user_quota</code></td><td>Saldo da conta zerado — peça crédito ao admin</td></tr>
-        <tr><td>429</td><td>Limite de requisições simultâneas atingido, tente de novo</td></tr>
-        <tr><td>5xx com retry</td><td>O hub já faz failover automático entre canais antes de devolver erro</td></tr>
+        <tr><th>HTTP</th><th data-i18n="thReason">Motivo</th></tr>
+        <tr><td>401 <code>Invalid token</code></td><td data-i18n="err401">Chave errada, revogada ou deletada</td></tr>
+        <tr><td>403 <code>insufficient_user_quota</code></td><td data-i18n="err403">Saldo da conta zerado — peça crédito ao admin</td></tr>
+        <tr><td>429</td><td data-i18n="err429">Limite de requisições simultâneas atingido, tente de novo</td></tr>
+        <tr><td data-i18n="err5xxCode">5xx com retry</td><td data-i18n="err5xx">O hub já faz failover automático entre canais antes de devolver erro</td></tr>
       </table>
     </div>
 
-    <h2 id="suporte">Suporte</h2>
-    <p><a href="mailto:lojainfinitestore@gmail.com">lojainfinitestore@gmail.com</a> &middot; painel: <a href="/login">infinitehub.io/login</a></p>
+    <h2 id="suporte" data-i18n="hSupport">Suporte</h2>
+    <p data-i18n="pSupport"><a href="mailto:lojainfinitestore@gmail.com">lojainfinitestore@gmail.com</a> &middot; painel: <a href="/login">infinitehub.io/login</a></p>
   </main>
 </div>
 
@@ -490,12 +490,119 @@ print(r.choices[0].message.content)</code></pre>
   <div class="footer-inner">
     <span>&copy; 2026 InfiniteHUB. All rights reserved. Designed and developed by the project contributors.</span>
     <div class="footer-links">
-      <a href="/">Início</a>
-      <a href="/pricing">Praça de Modelos</a>
-      <a href="/login">Entrar</a>
+      <a href="/" data-i18n="navHome">Início</a>
+      <a href="/pricing" data-i18n="navModels">Praça de Modelos</a>
+      <a href="/login" data-i18n="navLogin">Entrar</a>
     </div>
   </div>
 </footer>
+
+<script>
+(function(){
+  var EN = {
+    navHome: 'Home',
+    navModels: 'Model Square',
+    navLogin: 'Sign in',
+    ctaSignup: 'Create free account',
+    mobileOverview: 'Overview',
+    mobileModels: 'Models',
+    mobileErrors: 'Errors',
+    mobileSupport: 'Support',
+    sideGettingStarted: 'Getting started',
+    sideOverview: 'Overview',
+    sideBaseAuth: 'Base URL and authentication',
+    sideFeatured: 'Featured models',
+    sideErrors: 'Common errors',
+    sideSupport: 'Support',
+    heroEyebrow: 'API Documentation',
+    heroTitle: 'One endpoint.<br/><span class="grad">Every model.</span>',
+    heroLead: 'OpenAI-compatible — any client that talks to OpenAI works here by changing the <code>base_url</code> and key.',
+    badgeImage: '<span class="dot"></span>Image',
+    quick1Title: 'Create your key',
+    quick1Desc: 'Tokens &rarr; Create a token in the dashboard, with limits and expiration.',
+    quick2Title: 'Point the client',
+    quick3Title: 'First call',
+    quick3Desc: 'curl or SDK with an abliterated model.',
+    hBaseAuth: 'Base URL and authentication',
+    codeText: 'text',
+    pBaseAuth: 'Create your key in the dashboard: <a href="/keys">API Keys &rarr; Create key</a>. You can limit which models the key can use and set an expiration.',
+    pStreaming: 'Add <code>"stream": true</code> — the chunk format is the OpenAI standard (<code>chat.completion.chunk</code>).',
+    thRoute: 'Route',
+    thDescription: 'Description',
+    epChat: 'Chat with all text and vision models',
+    epResponses: 'Responses API (OpenAI standard for agents)',
+    epMessages: 'Claude Messages compatibility (Anthropic clients)',
+    epImages: 'Image generation (gemini-3.1-flash-image)',
+    epModels: 'List the models available to your key',
+    epGemini: 'Gemini compatibility (for Google clients)',
+    hFeatured: 'Featured models',
+    thModel: 'Model',
+    thFamily: 'Family',
+    thNote: 'Note',
+    fmDeepseekFast: 'Fast, no safety refusals',
+    fmGlm: 'Flagship without refusals',
+    fmKimi: 'Long context, no refusals',
+    fmGlmOriginal: 'Flagship / fast and cheap',
+    fmClaude: '-high variants with extended reasoning',
+    fmGpt: 'Via dedicated gateway with queue',
+    fmGemini: 'Long context, vision',
+    fmMimo: 'Great value',
+    thImage: 'Image',
+    fmImage: 'Image generation',
+    pModelsList: 'Full list and pricing per 1M tokens: <a href="/pricing">Model Square</a>.',
+    noteCache: '<strong>Tip:</strong> cache reads are billed at 10% of the input price. Long conversations with OpenAI/Anthropic clients send cache automatically — your cost drops a lot on following messages.',
+    hErrors: 'Common errors',
+    thReason: 'Reason',
+    err401: 'Wrong, revoked or deleted key',
+    err403: 'Account balance is zero — ask the admin for credit',
+    err429: 'Concurrent request limit reached, try again',
+    err5xxCode: '5xx with retry',
+    err5xx: 'The hub already fails over automatically between channels before returning an error',
+    hSupport: 'Support',
+    pSupport: '<a href="mailto:lojainfinitestore@gmail.com">lojainfinitestore@gmail.com</a> &middot; dashboard: <a href="/login">infinitehub.io/login</a>'
+  };
+
+  function detectDocsLang(){
+    var saved = '';
+    try { saved = localStorage.getItem('i18nextLng') || ''; } catch(e){}
+    var raw = (saved || navigator.language || '').toLowerCase();
+    if (!raw) return 'pt';
+    if (raw === 'pt' || raw === 'ptbr' || raw === 'pt-br' || raw.indexOf('pt-') === 0) return 'pt';
+    return 'en';
+  }
+
+  var docsLang = detectDocsLang();
+  window.__DOCS_LANG__ = docsLang;
+  document.documentElement.lang = docsLang === 'pt' ? 'pt-BR' : 'en';
+
+  var promoClose = document.getElementById('promo-close');
+  if (promoClose) {
+    promoClose.setAttribute('aria-label', docsLang === 'pt' ? 'Dispensar' : 'Dismiss');
+  }
+
+  if (docsLang === 'en') {
+    document.title = 'Documentation — InfiniteHub API';
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) {
+      meta.setAttribute('content', 'InfiniteHub API documentation: one endpoint, every model. OpenAI-compatible, with abliterated, GLM, Claude, GPT, Gemini and MiMo models.');
+    }
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      if (Object.prototype.hasOwnProperty.call(EN, key)) {
+        el.innerHTML = EN[key];
+      }
+    });
+    document.querySelectorAll('.copy-btn[data-copy]').forEach(function(btn){
+      btn.textContent = 'Copy';
+    });
+    document.querySelectorAll('pre code').forEach(function(code){
+      code.textContent = code.textContent
+        .replace(/sk-SUA_CHAVE/g, 'sk-YOUR_KEY')
+        .replace(/"oi"/g, '"hi"');
+    });
+  }
+})();
+</script>
 
 <script>
 (function(){
@@ -522,7 +629,11 @@ print(r.choices[0].message.content)</code></pre>
     var hasLink = !!banner.link && (isInternal(banner.link) || isExternal(banner.link));
     if (hasLink) {
       var arrow = ' <span aria-hidden="true">&rarr;</span>';
-      parts += '<span class="promo-link">' + esc(banner.link_text || '') + arrow + '</span>';
+      var linkText = banner.link_text || '';
+      if (window.__DOCS_LANG__ === 'en' && linkText === 'Ver preços') {
+        linkText = 'View pricing';
+      }
+      parts += '<span class="promo-link">' + esc(linkText) + arrow + '</span>';
       var attrs = isExternal(banner.link)
         ? ' href="' + esc(banner.link) + '" target="_blank" rel="noopener noreferrer"'
         : ' href="' + esc(banner.link) + '"';
@@ -578,7 +689,7 @@ print(r.choices[0].message.content)</code></pre>
       var code = block ? block.querySelector('pre code') : null;
       if (!code || !navigator.clipboard || !navigator.clipboard.writeText) return;
       navigator.clipboard.writeText(code.innerText).then(function(){
-        btn.textContent = 'Copiado!';
+        btn.textContent = window.__DOCS_LANG__ === 'en' ? 'Copied!' : 'Copiado!';
         btn.classList.add('done');
         if (resetTimer) clearTimeout(resetTimer);
         resetTimer = setTimeout(function(){

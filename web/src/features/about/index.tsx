@@ -33,6 +33,7 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { getAboutContent } from './api'
+import { resolveAboutContent } from './content'
 
 const ABOUT_MARKDOWN_CLASSES = [
   'max-w-none text-[15px]',
@@ -74,7 +75,7 @@ function EmptyAboutState() {
 }
 
 export function About() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const [accent, setAccent] = useHomeAccent()
@@ -83,7 +84,13 @@ export function About() {
     queryFn: async () => requireServerSuccess(await getAboutContent()),
   })
 
-  const rawContent = data?.data?.trim() ?? ''
+  const serverContent = data?.data?.trim() ?? ''
+  const rawContent = serverContent
+    ? resolveAboutContent(
+        serverContent,
+        i18n.resolvedLanguage || i18n.language
+      )
+    : ''
   const hasContent = rawContent.length > 0
   const isUrl = hasContent && isHttpUrl(rawContent)
   const contentIsHtml = hasContent && isLikelyHtml(rawContent)
