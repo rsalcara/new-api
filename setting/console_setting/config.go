@@ -24,10 +24,10 @@ var defaultConsoleSetting = ConsoleSetting{
 	FAQ:                  "",
 	Banner:               "",
 	DashboardModels:      "",
-	ApiInfoEnabled:       true,
-	UptimeKumaEnabled:    true,
-	AnnouncementsEnabled: true,
-	FAQEnabled:           true,
+	ApiInfoEnabled:       false,
+	UptimeKumaEnabled:    false,
+	AnnouncementsEnabled: false,
+	FAQEnabled:           false,
 	BannerEnabled:        false,
 }
 

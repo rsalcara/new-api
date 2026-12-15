@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Flame, Sparkles } from 'lucide-react'
+import { Copy, Flame, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -24,6 +24,7 @@ import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { QUOTA_TYPE_VALUES } from '@/features/pricing/constants'
 import { calculateTokenPrice } from '@/features/pricing/lib/price'
 import type { PricingModel, PriceType } from '@/features/pricing/types'
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { useStatus } from '@/hooks/use-status'
 import { toIntlLocale } from '@/i18n/languages'
 import { getLobeIcon } from '@/lib/lobe-icon'
@@ -54,6 +55,74 @@ const MODALITY_TRANSLATIONS: Record<string, string> = {
 
 const QUANTIZATION_PATTERN =
   /\b(NVFP4|MXFP4|MXFP8|FP8|FP4|INT8|INT4|BF16|FP16|AWQ|GPTQ)\b/i
+
+type ModelBadgeTone = 'red' | 'amber' | 'orange'
+
+type ModelTagBadge = { label: string; tone: ModelBadgeTone; icon?: boolean }
+
+const MODEL_TOKEN_NAMES: Record<string, string> = {
+  glm: 'GLM',
+  gpt: 'GPT',
+  ai: 'AI',
+  api: 'API',
+  deepseek: 'DeepSeek',
+  minimax: 'Minimax',
+  qwen: 'Qwen',
+  kimi: 'Kimi',
+  claude: 'Claude',
+  gemini: 'Gemini',
+  llama: 'Llama',
+  mistral: 'Mistral',
+  abliterated: 'Abliterated',
+  moe: 'MoE',
+  vl: 'VL',
+}
+
+const MODEL_BADGE_TONE_CLASSES: Record<ModelBadgeTone, string> = {
+  red: 'border-red-500/30 bg-red-500/15 text-red-500 dark:text-red-400',
+  amber:
+    'border-amber-500/35 bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  orange:
+    'border-orange-500/35 bg-orange-500/15 text-orange-600 dark:text-orange-400',
+}
+
+function humanizeModelName(modelName: string): string {
+  return modelName
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((token) => {
+      const lower = token.toLowerCase()
+      if (MODEL_TOKEN_NAMES[lower]) return MODEL_TOKEN_NAMES[lower]
+      if (/^v\d/i.test(token)) return `V${token.slice(1)}`
+      if (/^\d/i.test(token)) {
+        return token.replace(/^(\d+(?:\.\d+)?)([a-z]+)$/i, (_m, num, unit) =>
+          `${num}${String(unit).toUpperCase()}`
+        )
+      }
+      if (/^[a-z]\d+[a-z]$/i.test(token)) return token.toUpperCase()
+      return token.charAt(0).toUpperCase() + token.slice(1)
+    })
+    .join(' ')
+}
+
+function parseModelTagBadges(raw?: string): ModelTagBadge[] {
+  if (!raw) return []
+  return raw
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((label) => {
+      const isNumeric = /^\d+$/.test(label)
+      const isUltra = /ultra/i.test(label)
+      const isFast = /fast/i.test(label)
+      return {
+        label,
+        tone: isNumeric ? 'red' : isUltra ? 'orange' : 'amber',
+        icon: !isNumeric && (isFast || isUltra),
+      }
+    })
+}
 
 function localizeModalities(raw: string, language: string): string {
   if (!language.toLowerCase().startsWith('en')) return raw.trim()
@@ -129,9 +198,16 @@ function ModelRow(props: {
   availableLabel: string
   unavailableLabel: string
 }) {
+  const { t } = useTranslation()
+  const { copyToClipboard } = useCopyToClipboard({
+    successMessage: t('Model name copied'),
+  })
   const { model, priceFormatter, meta } = props
-  const iconKey = model.vendor_icon || model.icon
-  const icon = iconKey ? getLobeIcon(iconKey, 16) : null
+  const displayName =
+    model.display_name?.trim() || humanizeModelName(model.model_name)
+  const tagBadges = parseModelTagBadges(model.tags)
+  const iconKey = model.icon || model.vendor_icon
+  const icon = iconKey ? getLobeIcon(iconKey, 18) : null
   const isRequestPriced = model.quota_type === QUOTA_TYPE_VALUES.REQUEST
 
   const formatPrice = (type: PriceType) => {
@@ -141,46 +217,90 @@ function ModelRow(props: {
   }
 
   return (
-    <tr className='border-border/60 hover:bg-muted/30 border-t transition-colors'>
+    <tr className='group border-border/60 hover:bg-muted/30 border-t transition-colors'>
       <td className='px-3 py-2.5 sm:px-4'>
-        <div className='flex min-w-0 items-center gap-2'>
-          <span className='bg-muted flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md'>
-            {icon ?? (
-              <span className='text-muted-foreground text-[11px] font-semibold'>
-                {model.model_name.charAt(0).toUpperCase()}
+        <div className='flex min-w-0 items-center gap-2.5'>
+          <span className='bg-background flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border shadow-xs'>
+            {icon ? (
+              <span className='flex items-center justify-center'>{icon}</span>
+            ) : (
+              <span className='text-muted-foreground text-xs font-semibold'>
+                {displayName.charAt(0).toUpperCase()}
               </span>
             )}
           </span>
-          <span
-            className='truncate text-xs font-medium'
-            title={model.model_name}
-          >
-            {model.model_name}
-          </span>
+          <div className='flex min-w-0 flex-col gap-0.5'>
+            <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
+              <span className='text-xs leading-tight font-semibold break-words'>
+                {displayName}
+              </span>
+              <ShieldCheck
+                className='text-muted-foreground size-3.5 shrink-0'
+                aria-hidden='true'
+              />
+              {tagBadges.map((badge) => (
+                <span
+                  key={badge.label}
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-px text-[10px] leading-none font-semibold',
+                    MODEL_BADGE_TONE_CLASSES[badge.tone]
+                  )}
+                >
+                  {badge.icon ? (
+                    <Zap
+                      className='size-2.5 fill-current'
+                      aria-hidden='true'
+                    />
+                  ) : null}
+                  {badge.label}
+                </span>
+              ))}
+            </div>
+            <span className='flex min-w-0 items-center gap-1'>
+              <span
+                className='text-muted-foreground truncate font-mono text-[11px]'
+                title={model.model_name}
+              >
+                {model.model_name}
+              </span>
+              <button
+                type='button'
+                onClick={(event) => {
+                  event.stopPropagation()
+                  void copyToClipboard(model.model_name)
+                }}
+                aria-label={t('Copy model name')}
+                title={t('Copy model name')}
+                className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-5 shrink-0 items-center justify-center rounded opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100'
+              >
+                <Copy className='size-3' aria-hidden='true' />
+              </button>
+            </span>
+          </div>
         </div>
       </td>
-      <td className='px-2 py-2.5 text-right font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {formatPrice('input')}
       </td>
-      <td className='px-2 py-2.5 text-right font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {formatPrice('output')}
       </td>
-      <td className='px-2 py-2.5 text-right font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {formatPrice('cache')}
       </td>
-      <td className='px-2 py-2.5 text-right font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {meta.context ?? '—'}
       </td>
-      <td className='text-muted-foreground px-2 py-2.5 text-xs whitespace-nowrap'>
+      <td className='text-muted-foreground px-2 py-2.5 text-[11px] whitespace-nowrap'>
         {meta.modalities ?? '—'}
       </td>
-      <td className='px-2 py-2.5 text-right font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {meta.speed ?? '—'}
       </td>
-      <td className='px-2 py-2.5 text-right font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {meta.maxOutput ?? '—'}
       </td>
-      <td className='px-2 py-2.5 font-mono text-xs whitespace-nowrap'>
+      <td className='px-2 py-2.5 font-mono text-[11px] whitespace-nowrap'>
         {meta.quantization ?? '—'}
       </td>
       <td className='px-3 py-2.5 whitespace-nowrap sm:px-4'>
@@ -259,37 +379,37 @@ function ModelsTableCard(props: {
       </div>
 
       <div className='overflow-x-auto'>
-        <table className='w-full min-w-[960px] table-fixed border-collapse text-sm'>
+        <table className='w-full min-w-[1040px] table-fixed border-collapse text-sm'>
           <thead>
             <tr className='text-muted-foreground border-b text-[10px] tracking-wide uppercase'>
-              <th className='w-[24%] px-3 py-2.5 text-left font-medium sm:px-4'>
+              <th className='w-[29%] px-3 py-2.5 text-left font-medium sm:px-4'>
                 {t('Model')}
               </th>
-              <th className='w-[7.5%] px-2 py-2.5 text-right font-medium'>
+              <th className='w-[8%] px-2 py-2.5 text-right font-medium'>
                 {t('Input')}
               </th>
-              <th className='w-[7.5%] px-2 py-2.5 text-right font-medium'>
+              <th className='w-[8%] px-2 py-2.5 text-right font-medium'>
                 {t('Output')}
               </th>
-              <th className='w-[9.5%] px-2 py-2.5 text-right font-medium'>
+              <th className='w-[9%] px-2 py-2.5 text-right font-medium'>
                 {t('Cached input')}
               </th>
-              <th className='w-[6%] px-2 py-2.5 text-right font-medium'>
+              <th className='w-[5.5%] px-2 py-2.5 text-right font-medium'>
                 {t('Context')}
               </th>
-              <th className='w-[10%] px-2 py-2.5 text-left font-medium'>
+              <th className='w-[8.5%] px-2 py-2.5 text-left font-medium'>
                 {t('Modalities')}
               </th>
-              <th className='w-[8%] px-2 py-2.5 text-right font-medium'>
+              <th className='w-[7%] px-2 py-2.5 text-right font-medium'>
                 {t('Speed')}
               </th>
-              <th className='w-[7%] px-2 py-2.5 text-right font-medium'>
+              <th className='w-[6.5%] px-2 py-2.5 text-right font-medium'>
                 {t('Max output')}
               </th>
-              <th className='w-[8%] px-2 py-2.5 text-left font-medium'>
+              <th className='w-[7%] px-2 py-2.5 text-left font-medium'>
                 {t('Quantization')}
               </th>
-              <th className='w-[12.5%] px-3 py-2.5 text-left font-medium sm:px-4'>
+              <th className='w-[11.5%] px-3 py-2.5 text-left font-medium sm:px-4'>
                 {t('Status')}
               </th>
             </tr>

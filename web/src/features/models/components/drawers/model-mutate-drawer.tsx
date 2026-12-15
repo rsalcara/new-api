@@ -343,6 +343,28 @@ export function ModelMutateDrawer(props: {
 
                       <FormField
                         control={form.control}
+                        name='display_name'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Commercial name')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder={t('GLM 5.3 Abliterated')}
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Shown in the catalog and dashboard. The model name remains the identifier used in API calls.'
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
                         name='description'
                         render={({ field }) => (
                           <FormItem>

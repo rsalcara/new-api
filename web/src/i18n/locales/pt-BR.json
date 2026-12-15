@@ -1129,7 +1129,7 @@
     "Connection info detected in clipboard": "Informações de conexão detectadas na área de transferência",
     "Connection info filled in": "Informações de conexão preenchidas",
     "Connection successful": "Conexão bem-sucedida",
-    "Console": "Consola",
+    "Console": "Console",
     "Console area": "Área do console",
     "Console Area": "Área do console",
     "Console Content": "Conteúdo do console",
@@ -8023,6 +8023,10 @@
     "Account": "Conta",
     "Promo banner": "Banner promocional",
     "Ranking": "Ranking",
-    "Documentation": "Documentação"
+    "Documentation": "Documentação",
+    "Commercial name": "Nome comercial",
+    "Shown in the catalog and dashboard. The model name remains the identifier used in API calls.": "Exibido no catálogo e no painel. O nome do modelo continua sendo o identificador usado nas chamadas de API.",
+    "Model name copied": "Nome do modelo copiado",
+    "GLM 5.3 Abliterated": "GLM 5.3 Abliterated"
   }
 }
