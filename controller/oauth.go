@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -418,6 +419,7 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 			return nil, nil, &OAuthUserDeletedError{}
 		}
 		maybeUpgradeOAuthUsername(user, provider, oauthUser)
+		maybeUpdateOAuthAvatar(user, oauthUser)
 		return user, nil, nil
 	}
 
@@ -504,6 +506,7 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 	}
 	user.Role = common.RoleCommonUser
 	user.Status = common.UserStatusEnabled
+	user.AvatarUrl = normalizeOAuthAvatarURL(oauthUser.AvatarURL)
 
 	// Handle affiliate code
 	inviterId := 0
@@ -784,4 +787,34 @@ func maybeUpgradeOAuthUsername(user *model.User, provider oauth.Provider, oauthU
 	}
 	common.SysLog(common.LogText("[OAuth] Renamed auto-generated username for user %d: %s -> %s", user.Id, user.Username, name))
 	user.Username = name
+}
+
+// normalizeOAuthAvatarURL keeps only absolute http(s) URLs within the storage limit.
+func normalizeOAuthAvatarURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" || len(raw) > 512 {
+		return ""
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return ""
+	}
+	return raw
+}
+
+// maybeUpdateOAuthAvatar refreshes the stored profile picture when the provider
+// returns a usable URL. Best effort: failures never block login.
+func maybeUpdateOAuthAvatar(user *model.User, oauthUser *oauth.OAuthUser) {
+	if user == nil || user.Id == 0 || oauthUser == nil {
+		return
+	}
+	avatarURL := normalizeOAuthAvatarURL(oauthUser.AvatarURL)
+	if avatarURL == "" || avatarURL == user.AvatarUrl {
+		return
+	}
+	if err := model.UpdateUserAvatar(user.Id, avatarURL); err != nil {
+		common.SysError(common.LogText("[OAuth] Failed to update avatar for user %d: %s", user.Id, err.Error()))
+		return
+	}
+	user.AvatarUrl = avatarURL
 }
