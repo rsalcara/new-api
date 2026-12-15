@@ -7925,6 +7925,11 @@
     "Specialists in abliterated models.": "Specialists in abliterated models.",
     "We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy \u2014 no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.": "We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy \u2014 no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.",
     "For those who need the model exactly as released \u2014 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.": "For those who need the model exactly as released \u2014 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.",
-    "Zero data retention \u2014 total privacy for your work": "Zero data retention \u2014 total privacy for your work"
+    "Zero data retention \u2014 total privacy for your work": "Zero data retention \u2014 total privacy for your work",
+    "Compatible with the tools you already use": "Compatible with the tools you already use",
+    "One key, one base URL. OpenAI and Anthropic compatible.": "One key, one base URL. OpenAI and Anthropic compatible.",
+    "More in the docs": "More in the docs",
+    "Agent self setup": "Agent self setup",
+    "Quickstart": "Quickstart"
   }
 }
