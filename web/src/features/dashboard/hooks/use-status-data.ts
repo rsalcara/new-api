@@ -28,7 +28,7 @@ export function useStatusData<T = unknown>(
   dataKey: string
 ): { items: T[]; loading: boolean } {
   const { status, loading } = useStatus()
-  const enabled = status ? status[enabledKey] === true : false
+  const enabled = status ? status[enabledKey] !== false : false
   const items = (enabled ? status?.[dataKey] || [] : []) as T[]
 
   return { items, loading }
@@ -66,9 +66,9 @@ export function useDashboardContentVisibility() {
   const hasStatus = Boolean(status)
 
   return {
-    apiInfo: hasStatus && status?.api_info_enabled === true,
-    announcements: hasStatus && status?.announcements_enabled === true,
-    faq: hasStatus && status?.faq_enabled === true,
-    uptimeKuma: hasStatus && status?.uptime_kuma_enabled === true,
+    apiInfo: hasStatus && status?.api_info_enabled !== false,
+    announcements: hasStatus && status?.announcements_enabled !== false,
+    faq: hasStatus && status?.faq_enabled !== false,
+    uptimeKuma: hasStatus && status?.uptime_kuma_enabled !== false,
   }
 }
