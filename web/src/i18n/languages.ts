@@ -33,22 +33,15 @@ export type InterfaceLanguageCode =
 export function normalizeInterfaceLanguage(value?: string | null): string {
   if (!value) return 'en'
 
-  let normalized = value.trim().replaceAll('_', '-').toLowerCase()
+  const detected = convertDetectedLanguage(value)
   if (
-    value === 'zh-TW' ||
-    value === 'zh-HK' ||
-    value === 'zh-MO' ||
-    value === 'zhTW'
+    detected === 'zhTW' ||
+    detected === 'zhCN' ||
+    detected === 'ptBR'
   ) {
-    normalized = 'zhTW'
+    return detected
   }
-  if (value === 'zh-CN' || value === 'zh-Hans' || value === 'zhCN') {
-    normalized = 'zhCN'
-  }
-  if (normalized === 'pt-br' || normalized === 'ptbr' || normalized === 'pt') {
-    normalized = 'ptBR'
-  }
-
+  const normalized = detected.trim().replaceAll('_', '-').toLowerCase()
   return INTERFACE_LANGUAGE_OPTIONS.some((lang) => lang.code === normalized)
     ? normalized
     : 'en'

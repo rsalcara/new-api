@@ -6,7 +6,7 @@
 <title>Documentação — InfiniteHub API</title>
 <meta name="description" content="Documentação da API InfiniteHub: um endpoint, todos os modelos. Compatível com OpenAI, com modelos abliterated, GLM, Claude, GPT, Gemini e MiMo."/>
 <meta name="theme-color" content="#0a0a0c"/>
-<link rel="icon" type="image/png" href="/logo.png"/>
+<link rel="icon" type="image/png" href="/logo.png?v=2"/>
 <style>
 :root{
   --bg:#0a0a0c;
@@ -82,7 +82,7 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospac
 }
 .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;font-size:15px}
 .brand:hover{text-decoration:none}
-.brand img{width:auto;height:32px;object-fit:contain}
+.brand img{width:auto;height:32px;max-width:150px;object-fit:contain}
 .brand .docs-tag{
   font-weight:600;font-size:12px;color:var(--orange-soft);
   border:1px solid rgba(249,115,22,.35);background:rgba(249,115,22,.1);
@@ -286,11 +286,24 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
 .footer-links a{color:var(--muted-2)}
 .footer-links a:hover{color:var(--text)}
 
+.mobile-nav{display:none}
 @media (max-width:900px){
   .layout{grid-template-columns:1fr;gap:8px;padding-top:26px}
   .sidebar{display:none}
   .quick-grid{grid-template-columns:1fr}
   .top-nav{display:none}
+  .header-cta{display:none}
+  .mobile-nav{
+    display:flex;gap:6px;overflow-x:auto;
+    padding:10px 24px;border-bottom:1px solid var(--border);
+    background:rgba(10,10,12,.6);-webkit-overflow-scrolling:touch;
+  }
+  .mobile-nav a{
+    flex-shrink:0;color:var(--muted);font-size:12.5px;font-weight:500;
+    padding:5px 10px;border:1px solid var(--border);border-radius:999px;
+    white-space:nowrap;
+  }
+  .mobile-nav a:hover{color:var(--text);text-decoration:none}
 }
 </style>
 </head>
@@ -318,6 +331,18 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
     <a class="btn btn-primary header-cta" href="/sign-up">Criar conta grátis</a>
   </div>
 </header>
+
+<nav class="mobile-nav" aria-label="Navegação da documentação">
+  <a href="#inicio">Visão geral</a>
+  <a href="#base-url">Base URL</a>
+  <a href="#chat-completions">Chat Completions</a>
+  <a href="#python">Python</a>
+  <a href="#streaming">Streaming</a>
+  <a href="#endpoints">Endpoints</a>
+  <a href="#modelos">Modelos</a>
+  <a href="#erros">Erros</a>
+  <a href="#suporte">Suporte</a>
+</nav>
 
 <div class="layout">
   <aside class="sidebar">
@@ -356,7 +381,7 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
     </section>
 
     <div class="quick-grid">
-      <a class="quick-card" href="/token">
+      <a class="quick-card" href="/keys">
         <span class="quick-num">1</span>
         <b>Crie sua chave</b>
         <span>Tokens &rarr; Criar token no painel, com limites e expiração.</span>
@@ -379,7 +404,7 @@ tr.row-core td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
       <pre><code>Base URL:  https://api.infinitehub.io/v1
 Auth:      Authorization: Bearer sk-SUA_CHAVE</code></pre>
     </div>
-    <p>Crie sua chave no painel: <a href="/token">Tokens &rarr; Criar token</a>. Você pode limitar quais modelos a chave usa e definir expiração.</p>
+    <p>Crie sua chave no painel: <a href="/keys">Chaves de API &rarr; Criar chave</a>. Você pode limitar quais modelos a chave usa e definir expiração.</p>
 
     <h2 id="chat-completions">Chat Completions</h2>
     <div class="code">
@@ -546,16 +571,22 @@ print(r.choices[0].message.content)</code></pre>
 
   // Botões de copiar dos blocos de código.
   document.querySelectorAll('.copy-btn[data-copy]').forEach(function(btn){
+    var originalLabel = btn.textContent;
+    var resetTimer = null;
     btn.addEventListener('click', function(){
       var block = btn.closest('.code');
       var code = block ? block.querySelector('pre code') : null;
-      if (!code || !navigator.clipboard) return;
+      if (!code || !navigator.clipboard || !navigator.clipboard.writeText) return;
       navigator.clipboard.writeText(code.innerText).then(function(){
-        var old = btn.textContent;
         btn.textContent = 'Copiado!';
         btn.classList.add('done');
-        setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1600);
-      });
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(function(){
+          btn.textContent = originalLabel;
+          btn.classList.remove('done');
+          resetTimer = null;
+        }, 1600);
+      }).catch(function(){});
     });
   });
 

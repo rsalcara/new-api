@@ -86,7 +86,7 @@ export function SystemBrand(props: SystemBrandProps) {
           className='hover:text-sidebar-foreground active:text-sidebar-foreground cursor-default hover:bg-transparent active:bg-transparent'
           render={<div />}
         >
-          <div className='flex h-9 w-11 shrink-0 items-center justify-center'>
+          <div className='flex h-9 w-11 shrink-0 items-center justify-center group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8'>
             <img
               src={logo}
               alt={t('Logo')}

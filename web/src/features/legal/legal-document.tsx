@@ -45,7 +45,7 @@ const LEGAL_MARKDOWN_CLASSES = [
   '[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-orange-600 dark:[&_h3]:text-orange-300',
   '[&_p]:leading-relaxed [&_p]:text-foreground/80',
   '[&_strong]:font-semibold [&_strong]:text-foreground',
-  '[&_a]:text-orange-500 dark:[&_a]:text-orange-400 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:opacity-80',
+  '[&_a]:text-orange-700 dark:[&_a]:text-orange-400 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:opacity-80',
   '[&_li::marker]:text-orange-500',
   '[&_ul]:pl-5 [&_ol]:pl-5',
   '[&_table]:my-5 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:rounded-xl [&_table]:border [&_table]:border-border/60',
@@ -63,7 +63,7 @@ function LegalShell(props: { title: string; children: React.ReactNode }) {
   const { t } = useTranslation()
   return (
     <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
-      <div className='relative overflow-hidden px-6 pt-28 pb-16 md:pt-36 md:pb-20'>
+      <div className='relative isolate overflow-hidden px-6 pt-28 pb-16 md:pt-36 md:pb-20'>
         {/* Orange glow — same pattern as the docs page */}
         <div
           aria-hidden
@@ -162,7 +162,7 @@ export function LegalDocument({
             )}
           </p>
           <Button
-            className='h-11 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
+            className='h-11 rounded-xl bg-gradient-to-r from-orange-700 to-amber-700 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
             render={
               <a href={rawContent} target='_blank' rel='noopener noreferrer' />
             }
@@ -177,7 +177,7 @@ export function LegalDocument({
   return (
     <LegalShell title={title}>
       {contentIsHtml ? (
-        <div className='border-border/50 overflow-hidden rounded-2xl border'>
+        <div className='border-border/50 overflow-x-auto rounded-2xl border'>
           <RichContent
             mode='html'
             htmlVariant='isolated'

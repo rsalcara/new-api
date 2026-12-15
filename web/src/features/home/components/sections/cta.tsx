@@ -56,7 +56,7 @@ export function CTA(props: CTAProps) {
             <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-4xl'>
               {t('Ready to simplify')}
               <br />
-              <span className='bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent'>
+              <span className='bg-gradient-to-r from-orange-700 via-orange-600 to-orange-700 bg-clip-text text-transparent dark:from-orange-400 dark:via-amber-300 dark:to-orange-500'>
                 {t('your AI integration?')}
               </span>
             </h2>
@@ -67,7 +67,7 @@ export function CTA(props: CTAProps) {
             </p>
             <div className='mt-8 flex flex-wrap items-center justify-center gap-3'>
               <Button
-                className='group h-11 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-6 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
+                className='group h-11 rounded-xl bg-gradient-to-r from-orange-700 to-orange-600 px-6 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
                 render={<Link to='/sign-up' />}
               >
                 {t('Create free account')}

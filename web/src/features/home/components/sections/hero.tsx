@@ -92,7 +92,7 @@ export function Hero(props: HeroProps) {
         <div className='flex flex-col items-start text-left lg:col-span-6'>
           {/* Top Pill Badge */}
           <div
-            className='landing-animate-fade-up mb-5 inline-flex items-center gap-1.5 rounded-full border border-orange-500/25 bg-orange-500/10 px-3 py-1.5 text-[11px] font-medium text-orange-600 opacity-0 shadow-xs dark:border-orange-400/25 dark:bg-orange-400/10 dark:text-orange-300'
+            className='landing-animate-fade-up mb-5 inline-flex items-center gap-1.5 rounded-full border border-orange-500/25 bg-orange-500/10 px-3 py-1.5 text-[11px] font-medium text-orange-700 opacity-0 shadow-xs dark:border-orange-400/25 dark:bg-orange-400/10 dark:text-orange-300'
             style={{ animationDelay: '0ms' }}
           >
             <span className='relative flex size-1.5'>
@@ -112,7 +112,7 @@ export function Hero(props: HeroProps) {
           >
             {t('One endpoint.')}
             <br />
-            <span className='bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent'>
+            <span className='bg-gradient-to-r from-orange-700 via-orange-600 to-orange-700 bg-clip-text text-transparent dark:from-orange-400 dark:via-amber-300 dark:to-orange-500'>
               {t('Every model.')}
             </span>
           </h1>
@@ -141,7 +141,7 @@ export function Hero(props: HeroProps) {
             {props.isAuthenticated ? (
               <>
                 <Button
-                  className='group h-11 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
+                  className='group h-11 rounded-xl bg-gradient-to-r from-orange-700 to-orange-600 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
                   render={<Link to='/dashboard' />}
                 >
                   {t('Go to Dashboard')}
@@ -152,7 +152,7 @@ export function Hero(props: HeroProps) {
             ) : (
               <>
                 <Button
-                  className='group h-11 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
+                  className='group h-11 rounded-xl bg-gradient-to-r from-orange-700 to-orange-600 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
                   render={<Link to='/sign-up' />}
                 >
                   {t('Create free account')}

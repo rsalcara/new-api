@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { QUOTA_TYPE_VALUES } from '@/features/pricing/constants'
+import { isDynamicPricingModel } from '@/features/pricing/lib/dynamic-price'
 import { calculateTokenPrice } from '@/features/pricing/lib/price'
 import type { PricingModel, PriceType } from '@/features/pricing/types'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
@@ -92,7 +93,9 @@ function humanizeModelName(modelName: string): string {
     .filter(Boolean)
     .map((token) => {
       const lower = token.toLowerCase()
-      if (MODEL_TOKEN_NAMES[lower]) return MODEL_TOKEN_NAMES[lower]
+      if (Object.prototype.hasOwnProperty.call(MODEL_TOKEN_NAMES, lower)) {
+        return MODEL_TOKEN_NAMES[lower]
+      }
       if (/^v\d/i.test(token)) return `V${token.slice(1)}`
       if (/^\d/i.test(token)) {
         return token.replace(/^(\d+(?:\.\d+)?)([a-z]+)$/i, (_m, num, unit) =>
@@ -186,7 +189,11 @@ function parseModelMeta(model: PricingModel, language: string): ParsedModelMeta 
       .join(', ')
   }
 
-  const available = !/indispon[ií]vel|unavailable|offline/i.test(description)
+  const hasUnavailableText = /indispon[ií]vel|unavailable|offline/i.test(
+    description
+  )
+  const hasCatalogSignal = (model.enable_groups?.length ?? 0) > 0
+  const available = hasCatalogSignal && !hasUnavailableText
 
   return { context, maxOutput, speed, quantization, modalities, available }
 }
@@ -209,9 +216,10 @@ function ModelRow(props: {
   const iconKey = model.icon || model.vendor_icon
   const icon = iconKey ? getLobeIcon(iconKey, 18) : null
   const isRequestPriced = model.quota_type === QUOTA_TYPE_VALUES.REQUEST
+  const isDynamicPricing = isDynamicPricingModel(model)
 
   const formatPrice = (type: PriceType) => {
-    if (isRequestPriced) return '—'
+    if (isRequestPriced || isDynamicPricing) return '—'
     const value = calculateTokenPrice(model, type, 1)
     return Number.isFinite(value) ? priceFormatter.format(value) : '—'
   }
@@ -238,9 +246,9 @@ function ModelRow(props: {
                 className='text-muted-foreground size-3.5 shrink-0'
                 aria-hidden='true'
               />
-              {tagBadges.map((badge) => (
+              {tagBadges.map((badge, index) => (
                 <span
-                  key={badge.label}
+                  key={`${badge.label}-${index}`}
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-px text-[10px] leading-none font-semibold',
                     MODEL_BADGE_TONE_CLASSES[badge.tone]
@@ -271,7 +279,7 @@ function ModelRow(props: {
                 }}
                 aria-label={t('Copy model name')}
                 title={t('Copy model name')}
-                className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-5 shrink-0 items-center justify-center rounded opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100'
+                className='text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-5 shrink-0 items-center justify-center rounded opacity-100 transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100'
               >
                 <Copy className='size-3' aria-hidden='true' />
               </button>
@@ -439,13 +447,14 @@ function ModelsTableCard(props: {
 export function DashboardModelsPanel() {
   const { t, i18n } = useTranslation()
   const { status } = useStatus()
-  const { models } = usePricingData(true)
 
   const selectedNames = useMemo(() => {
     const raw = status?.dashboard_models
     if (!Array.isArray(raw)) return []
     return raw.filter((item): item is string => typeof item === 'string')
   }, [status?.dashboard_models])
+
+  const { models } = usePricingData(selectedNames.length > 0)
 
   const selectedModels = useMemo(() => {
     if (selectedNames.length === 0 || models.length === 0) return []

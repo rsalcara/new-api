@@ -59,10 +59,7 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger
         render={<Button variant='ghost' size='icon' className='h-9 w-9' />}
       >
-        <LanguageFlag
-          code={currentLanguage}
-          title={t('Change language')}
-        />
+        <LanguageFlag code={currentLanguage} />
         <span className='sr-only'>{t('Change language')}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>

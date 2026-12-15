@@ -34,8 +34,9 @@ export function LanguageFlag({ code, className, title }: LanguageFlagProps) {
     className: cn('shrink-0 rounded-[2px]', className),
     // Inline style: o Button (shadcn) aplica [&_svg]:size-4 e espremiria a bandeira
     style: { width: '1.5rem', height: '1rem', flexShrink: 0 },
-    role: 'img' as const,
-    'aria-label': title,
+    ...(title
+      ? { role: 'img' as const, 'aria-label': title }
+      : { 'aria-hidden': true as const }),
   }
 
   switch (code) {

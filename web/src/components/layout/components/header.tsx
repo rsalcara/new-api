@@ -32,7 +32,8 @@ export function Header({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 flex h-[var(--app-header-height,3rem)] w-full shrink-0 flex-col bg-transparent',
+        'sticky top-0 z-40 flex w-full shrink-0 flex-col bg-transparent',
+        topBanner ? 'h-[var(--app-header-height,3rem)]' : 'h-12',
         className
       )}
       {...props}

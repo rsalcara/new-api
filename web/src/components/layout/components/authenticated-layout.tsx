@@ -23,6 +23,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
 import {
+  PROMO_BANNER_HEIGHT,
   PromoBanner,
   usePromoBanner,
 } from '@/features/home/components/promo-banner'
@@ -45,7 +46,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   if (!signedIn) return null
 
   const headerHeight = promoBanner.visible
-    ? 'calc(3rem + 2.25rem)'
+    ? `calc(3rem + ${PROMO_BANNER_HEIGHT})`
     : undefined
 
   return (

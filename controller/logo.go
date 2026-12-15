@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
@@ -59,35 +60,47 @@ func UploadLogo(c *gin.Context) {
 
 	fileHeader, err := c.FormFile("file")
 	if err != nil {
-		common.ApiErrorMsg(c, "No logo file was uploaded")
+		if common.IsRequestBodyTooLargeError(err) {
+			common.ApiErrorT(c, "Logo image must be at most 2MB")
+			return
+		}
+		common.ApiErrorT(c, "No logo file was uploaded")
 		return
 	}
 	if fileHeader.Size <= 0 {
-		common.ApiErrorMsg(c, "The uploaded file is empty")
+		common.ApiErrorT(c, "The uploaded file is empty")
 		return
 	}
 	if fileHeader.Size > maxLogoUploadBytes {
-		common.ApiErrorMsg(c, "Logo image must be at most 2MB")
+		common.ApiErrorT(c, "Logo image must be at most 2MB")
 		return
 	}
 
 	file, err := fileHeader.Open()
 	if err != nil {
-		common.ApiErrorMsg(c, "Could not read the uploaded file")
+		common.ApiErrorT(c, "Could not read the uploaded file")
 		return
 	}
 	defer file.Close()
 
 	data, err := io.ReadAll(io.LimitReader(file, maxLogoUploadBytes+1))
-	if err != nil || len(data) == 0 || len(data) > maxLogoUploadBytes {
-		common.ApiErrorMsg(c, "Logo image must be at most 2MB")
+	if err != nil {
+		common.ApiErrorT(c, "Could not read the uploaded file")
+		return
+	}
+	if len(data) == 0 {
+		common.ApiErrorT(c, "The uploaded file is empty")
+		return
+	}
+	if len(data) > maxLogoUploadBytes {
+		common.ApiErrorT(c, "Logo image must be at most 2MB")
 		return
 	}
 
 	contentType := http.DetectContentType(data)
 	ext, ok := logoContentTypes[contentType]
 	if !ok {
-		common.ApiErrorMsg(c, "Unsupported image format. Use PNG, JPEG, WEBP, GIF or ICO.")
+		common.ApiErrorT(c, "Unsupported image format. Use PNG, JPEG, WEBP, GIF or ICO.")
 		return
 	}
 
@@ -96,21 +109,58 @@ func UploadLogo(c *gin.Context) {
 
 	dir := logoUploadDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		common.ApiErrorMsg(c, "Could not store the uploaded logo")
+		common.ApiErrorT(c, "Could not store the uploaded logo")
 		return
 	}
 	root, err := os.OpenRoot(dir)
 	if err != nil {
-		common.ApiErrorMsg(c, "Could not store the uploaded logo")
+		common.ApiErrorT(c, "Could not store the uploaded logo")
 		return
 	}
 	defer root.Close()
-	if err := root.WriteFile(filename, data, 0o644); err != nil {
-		common.ApiErrorMsg(c, "Could not store the uploaded logo")
+	if err := writeLogoAtomically(root, filename, data); err != nil {
+		common.ApiErrorT(c, "Could not store the uploaded logo")
 		return
 	}
 
 	common.ApiSuccess(c, gin.H{"url": logoURLPrefix + filename})
+}
+
+// writeLogoAtomically writes the upload to a unique temporary file in the same
+// root and renames it into place, so readers never observe a partial file under
+// the content-addressed final name.
+func writeLogoAtomically(root *os.Root, filename string, data []byte) error {
+	var nonce [8]byte
+	if _, err := rand.Read(nonce[:]); err != nil {
+		return err
+	}
+	tmpName := filename + ".tmp-" + hex.EncodeToString(nonce[:])
+	f, err := root.OpenFile(tmpName, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = root.Remove(tmpName)
+		}
+	}()
+	if _, err := f.Write(data); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	if err := root.Rename(tmpName, filename); err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
 }
 
 // GetUploadedLogo serve uma logomarca enviada anteriormente (público, sem auth).

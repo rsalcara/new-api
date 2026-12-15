@@ -346,7 +346,11 @@ func validateBanner(bannerStr string) error {
 	if banner == nil {
 		return nil
 	}
-	text, _ := banner["text"].(string)
+	textRaw, hasText := banner["text"]
+	text, textOK := textRaw.(string)
+	if hasText && textRaw != nil && !textOK {
+		return common.NewMessage("Banner message text must be a string")
+	}
 	if strings.TrimSpace(text) == "" {
 		return common.NewMessage("Banner message text is required")
 	}
@@ -358,7 +362,11 @@ func validateBanner(bannerStr string) error {
 	}); err != nil {
 		return err
 	}
-	badge, _ := banner["badge"].(string)
+	badgeRaw, hasBadge := banner["badge"]
+	badge, badgeOK := badgeRaw.(string)
+	if hasBadge && badgeRaw != nil && !badgeOK {
+		return common.NewMessage("Banner badge must be a string")
+	}
 	if exceedsMaxCharacters(badge, 30) {
 		return common.NewMessage("Banner badge cannot exceed 30 characters")
 	}
@@ -369,14 +377,19 @@ func validateBanner(bannerStr string) error {
 			return err
 		}
 	}
-	link, _ := banner["link"].(string)
+	linkRaw, hasLink := banner["link"]
+	link, linkOK := linkRaw.(string)
+	if hasLink && linkRaw != nil && !linkOK {
+		return common.NewMessage("Banner link must be a string")
+	}
 	if link != "" {
 		if exceedsMaxCharacters(link, 500) {
 			return common.NewMessage("Banner link cannot exceed 500 characters")
 		}
 		if strings.HasPrefix(link, "/") {
-			// Internal path (single slash only; "//host" would be protocol-relative).
-			if strings.HasPrefix(link, "//") {
+			// Internal path (single slash only; "//host" would be protocol-relative,
+			// and browsers treat backslashes/control characters as separators).
+			if strings.HasPrefix(link, "//") || strings.ContainsAny(link, "\\\t\r\n") {
 				return common.NewMessage("Banner link has an invalid URL format")
 			}
 		} else {
@@ -388,7 +401,11 @@ func validateBanner(bannerStr string) error {
 			}
 		}
 	}
-	linkText, _ := banner["link_text"].(string)
+	linkTextRaw, hasLinkText := banner["link_text"]
+	linkText, linkTextOK := linkTextRaw.(string)
+	if hasLinkText && linkTextRaw != nil && !linkTextOK {
+		return common.NewMessage("Banner link text must be a string")
+	}
 	if exceedsMaxCharacters(linkText, 60) {
 		return common.NewMessage("Banner link text cannot exceed 60 characters")
 	}

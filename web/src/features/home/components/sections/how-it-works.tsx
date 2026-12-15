@@ -53,7 +53,7 @@ export function HowItWorks() {
     <section className='border-border/40 relative z-10 border-t px-6 py-20 md:py-28'>
       <div className='mx-auto max-w-6xl'>
         <AnimateInView className='mb-12 text-center md:mb-16'>
-          <p className='mb-3 text-xs font-semibold tracking-[0.2em] text-orange-500 uppercase dark:text-orange-400'>
+          <p className='mb-3 text-xs font-semibold tracking-[0.2em] text-orange-700 uppercase dark:text-orange-400'>
             {t('How It Works')}
           </p>
           <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
@@ -73,7 +73,7 @@ export function HowItWorks() {
                 <div className='border-orange-500/20 bg-gradient-to-br from-orange-500/10 to-amber-400/5 flex size-16 items-center justify-center rounded-2xl border text-orange-500 transition-colors dark:text-orange-400'>
                   {step.icon}
                 </div>
-                <div className='absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-xs font-bold text-white shadow-sm'>
+                <div className='absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-600 to-orange-700 text-xs font-bold text-white shadow-sm'>
                   {step.num}
                 </div>
               </div>

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Save } from 'lucide-react'
+import { ArrowRight, Save } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -25,7 +25,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { handleServerError } from '@/lib/handle-server-error'
 
 import { SettingsSwitchField } from '../components/settings-form-layout'
 import { SettingsSection } from '../components/settings-section'
@@ -50,6 +49,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
   const [hasChanges, setHasChanges] = useState(false)
 
   useEffect(() => {
+    if (updateOption.isPending || hasChanges) return
     try {
       const parsed = JSON.parse(data || '{}')
       setBadge(typeof parsed.badge === 'string' ? parsed.badge : '')
@@ -64,7 +64,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
       setLinkText('')
       setHasChanges(false)
     }
-  }, [data])
+  }, [data, hasChanges, updateOption.isPending])
 
   useEffect(() => {
     setIsEnabled(enabled)
@@ -77,9 +77,8 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
         value: checked,
       })
       setIsEnabled(checked)
-      toast.success(t('Setting saved'))
-    } catch (error) {
-      handleServerError(error, t('Failed to update setting'))
+    } catch {
+      // Error toast is handled by useUpdateOption.
     }
   }
 
@@ -99,13 +98,13 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
         }),
       })
       setHasChanges(false)
-      toast.success(t('Banner saved successfully'))
-    } catch (error) {
-      handleServerError(error, t('Failed to save banner'))
+    } catch {
+      // Error toast is handled by useUpdateOption.
     }
   }
 
-  const hasLink = Boolean(link.trim() || linkText.trim())
+  const hasLink = Boolean(link.trim())
+  const pending = updateOption.isPending
 
   return (
     <SettingsSection title={t('Top Banner')}>
@@ -117,9 +116,11 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
             )}
           </p>
           <SettingsSwitchField
+            controlId='banner-enabled'
             checked={isEnabled}
             onCheckedChange={handleToggleEnabled}
             label={t('Enabled')}
+            disabled={pending}
             className='py-0'
           />
         </div>
@@ -127,11 +128,11 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
         <div className='space-y-2'>
           <Label>{t('Preview')}</Label>
           <div
-            className='flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-white shadow-sm'
+            className='flex items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 text-white shadow-sm'
             style={{ background: BANNER_GRADIENT }}
           >
             {badge.trim() && (
-              <span className='rounded-full bg-white px-2 py-0.5 text-[10px] font-bold tracking-wide text-orange-600 uppercase'>
+              <span className='rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-orange-700 uppercase shadow-sm'>
                 {badge.trim()}
               </span>
             )}
@@ -139,8 +140,11 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
               {text.trim() || t('Your message here')}
             </span>
             {hasLink && (
-              <span className='text-sm font-semibold underline underline-offset-2'>
-                {linkText.trim() || t('Learn more')}
+              <span className='inline-flex items-center gap-1 text-sm font-semibold'>
+                {linkText.trim() ? (
+                  <span className='hidden sm:inline'>{linkText.trim()}</span>
+                ) : null}
+                <ArrowRight className='size-4' aria-hidden='true' />
               </span>
             )}
           </div>
@@ -153,6 +157,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
               id='banner-badge'
               value={badge}
               maxLength={30}
+              disabled={pending}
               placeholder={t('NEW')}
               onChange={(event) => {
                 setBadge(event.target.value)
@@ -169,6 +174,8 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
             <Input
               id='banner-link'
               value={link}
+              maxLength={500}
+              disabled={pending}
               placeholder='https://... or /pricing'
               onChange={(event) => {
                 setLink(event.target.value)
@@ -189,6 +196,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
               value={text}
               rows={2}
               maxLength={200}
+              disabled={pending}
               placeholder={t('New model available now!')}
               onChange={(event) => {
                 setText(event.target.value)
@@ -203,6 +211,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
               id='banner-link-text'
               value={linkText}
               maxLength={60}
+              disabled={pending || !hasLink}
               placeholder={t('Learn more')}
               onChange={(event) => {
                 setLinkText(event.target.value)

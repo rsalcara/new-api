@@ -30,6 +30,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
+import { getDisplayGroupRatio } from '@/features/pricing/lib/model-helpers'
 import { calculateTokenPrice } from '@/features/pricing/lib/price'
 import type { PricingModel } from '@/features/pricing/types'
 import { toIntlLocale } from '@/i18n/languages'
@@ -203,12 +204,12 @@ const ABLITERATED_FEATURES: ShowcaseFeature[] = [
   {
     icon: Eye,
     titleKey: 'Reads images',
-    descLiteral: 'GLM Flash and DeepSeeks',
+    descKey: 'GLM Flash and DeepSeeks',
   },
   {
     icon: ShieldCheck,
     titleKey: 'Compatible',
-    descLiteral: 'ChatGPT/Claude apps',
+    descKey: 'ChatGPT/Claude apps',
   },
   {
     icon: Database,
@@ -222,7 +223,7 @@ function priceOf(
   type: 'input' | 'output' | 'cache'
 ): number | null {
   if (!model) return null
-  const value = calculateTokenPrice(model, type, 1)
+  const value = calculateTokenPrice(model, type, getDisplayGroupRatio(model))
   return Number.isFinite(value) ? value : null
 }
 
@@ -236,6 +237,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
       new Intl.NumberFormat(locale, {
         style: 'currency',
         currency: 'USD',
+        maximumFractionDigits: 6,
       }),
     [locale]
   )
@@ -271,14 +273,13 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
             {t('Models')}
           </p>
           <div
-            role='tablist'
+            role='group'
             aria-label={t('Models')}
             className='border-border/60 bg-muted/20 inline-flex items-center gap-1 rounded-full border p-1'
           >
             <button
               type='button'
-              role='tab'
-              aria-selected={!isOriginal}
+              aria-pressed={!isOriginal}
               onClick={() => props.onAccentChange('orange')}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all',
@@ -292,8 +293,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
             </button>
             <button
               type='button'
-              role='tab'
-              aria-selected={isOriginal}
+              aria-pressed={isOriginal}
               onClick={() => props.onAccentChange('green')}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all',
@@ -496,7 +496,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
               </div>
 
               <div className='overflow-x-auto'>
-                <div className='min-w-[560px]'>
+                <div className='min-w-[480px]'>
                   {/* header */}
                   {isOriginal ? (
                     <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_60px_68px_68px] gap-x-3 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>

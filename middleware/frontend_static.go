@@ -36,6 +36,10 @@ func ServeFrontendFiles(frontendFS static.ServeFileSystem) gin.HandlerFunc {
 	var cache sync.Map // URL path -> *precompressedFile
 	return func(c *gin.Context) {
 		urlPath := c.Request.URL.Path
+		if urlPath == "/docs" || urlPath == "/docs/" {
+			urlPath = "/docs.html"
+			c.Request.URL.Path = urlPath
+		}
 		if !frontendFS.Exists("/", urlPath) {
 			return
 		}

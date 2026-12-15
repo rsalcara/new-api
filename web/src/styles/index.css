@@ -757,9 +757,9 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .home-theme-green {
-  --home-glow-1: 16, 185, 129;
-  --home-glow-2: 52, 211, 153;
-  --home-glow-3: 5, 150, 105;
+  --home-glow-1: 4, 120, 87;
+  --home-glow-2: 6, 95, 70;
+  --home-glow-3: 4, 120, 87;
   --color-orange-300: oklch(0.845 0.143 164.978);
   --color-orange-400: oklch(0.765 0.177 163.223);
   --color-orange-500: oklch(0.696 0.17 162.48);
@@ -775,14 +775,26 @@ For commercial licensing, please contact support@quantumnous.com
 /* Applied to <html> while the green (Originais) accent is active, so global
  * tokens such as the header primary button follow the theme too. */
 .home-theme-green-root {
-  --primary: oklch(0.596 0.145 163.225);
-  --ring: oklch(0.596 0.145 163.225);
-  --home-glow-1: 16, 185, 129;
-  --home-glow-2: 52, 211, 153;
-  --home-glow-3: 5, 150, 105;
+  --primary: oklch(0.508 0.118 165.612);
+  --ring: oklch(0.508 0.118 165.612);
+  --home-glow-1: 4, 120, 87;
+  --home-glow-2: 6, 95, 70;
+  --home-glow-3: 4, 120, 87;
 }
 
-.dark .home-theme-green-root {
+.dark.home-theme-green-root {
+  --primary: oklch(0.696 0.17 162.48);
+  --ring: oklch(0.696 0.17 162.48);
+}
+
+/* Theme presets declare their tokens on <body data-theme-preset>, which would
+ * otherwise shadow the inherited green overrides from <html>. */
+.home-theme-green-root body[data-theme-preset] {
+  --primary: oklch(0.508 0.118 165.612);
+  --ring: oklch(0.508 0.118 165.612);
+}
+
+.dark.home-theme-green-root body[data-theme-preset] {
   --primary: oklch(0.696 0.17 162.48);
   --ring: oklch(0.696 0.17 162.48);
 }

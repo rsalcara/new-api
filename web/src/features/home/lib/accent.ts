@@ -33,13 +33,32 @@ function readInitialAccent(): HomeAccent {
  * primary tokens (header "Entrar" button, ring, etc.) turn green too.
  */
 export function useHomeAccent(): [HomeAccent, (accent: HomeAccent) => void] {
-  const [accent, setAccent] = useState<HomeAccent>(readInitialAccent)
+  const [accent, setAccentState] = useState<HomeAccent>(readInitialAccent)
 
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('home-theme-green-root', accent === 'green')
     return () => root.classList.remove('home-theme-green-root')
   }, [accent])
+
+  const setAccent = (next: HomeAccent) => {
+    setAccentState(next)
+    try {
+      const url = new URL(window.location.href)
+      if (next === 'green') {
+        url.searchParams.set('accent', 'green')
+      } else {
+        url.searchParams.delete('accent')
+      }
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${url.pathname}${url.search}${url.hash}`
+      )
+    } catch {
+      // Ignore URL update failures in restricted history environments.
+    }
+  }
 
   return [accent, setAccent]
 }

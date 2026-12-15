@@ -18,10 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
+
+/** Height of the rendered promo strip (matches the `h-9` class below). */
+export const PROMO_BANNER_HEIGHT = '2.25rem'
 
 /** Promo banner config exposed by `/api/status` (`banner_enabled` + `banner`). */
 export type BannerConfig = {
@@ -114,6 +117,18 @@ export function PromoBanner(props: { controller?: PromoBannerController } = {}) 
   const { t } = useTranslation()
   const internal = usePromoBanner()
   const { banner, visible, dismiss } = props.controller ?? internal
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (banner && visible) {
+      root.style.setProperty('--promo-banner-height', PROMO_BANNER_HEIGHT)
+    } else {
+      root.style.removeProperty('--promo-banner-height')
+    }
+    return () => {
+      root.style.removeProperty('--promo-banner-height')
+    }
+  }, [banner, visible])
 
   if (!banner || !visible) return null
 

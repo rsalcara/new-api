@@ -114,6 +114,10 @@ func CreateModelMeta(c *gin.Context) {
 		common.ApiErrorT(c, "Model name cannot be empty")
 		return
 	}
+	if len([]rune(strings.TrimSpace(m.DisplayName))) > 128 {
+		common.ApiErrorT(c, "Display name cannot exceed 128 characters")
+		return
+	}
 	if err := model.ValidateMetadataValues(model.MetadataValues{Endpoints: m.Endpoints, Status: m.Status, NameRule: m.NameRule}); err != nil {
 		common.ApiError(c, err)
 		return
@@ -164,6 +168,10 @@ func UpdateModelMeta(c *gin.Context) {
 	} else {
 		if strings.TrimSpace(m.ModelName) == "" {
 			common.ApiErrorT(c, "Model name cannot be empty")
+			return
+		}
+		if len([]rune(strings.TrimSpace(m.DisplayName))) > 128 {
+			common.ApiErrorT(c, "Display name cannot exceed 128 characters")
 			return
 		}
 		if err := model.ValidateMetadataValues(model.MetadataValues{Endpoints: m.Endpoints, Status: m.Status, NameRule: m.NameRule}); err != nil {

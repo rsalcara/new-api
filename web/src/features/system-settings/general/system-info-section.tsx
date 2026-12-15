@@ -18,8 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Upload } from 'lucide-react'
-import type { Resolver } from 'react-hook-form'
 import { useRef, useState } from 'react'
+import type { Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import * as z from 'zod'
@@ -37,6 +37,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { handleServerError } from '@/lib/handle-server-error'
+import { DEFAULT_LOGO } from '@/lib/constants'
 
 import { uploadSystemLogo } from '../api'
 
@@ -56,6 +57,7 @@ import { isValidTaskPublicAddress } from './task-public-address'
 function isValidLogoValue(value: string | undefined): boolean {
   if (!value) return true
   if (value.startsWith('/') && !value.startsWith('//')) return true
+  if (/^data:image\/(png|jpeg|webp|gif|ico);base64,/i.test(value)) return true
   try {
     const parsed = new URL(value)
     return parsed.protocol === 'http:' || parsed.protocol === 'https:'
@@ -204,7 +206,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
             <SettingsPageFormActions
               onSave={handleSubmit}
               onReset={handleReset}
-              isSaving={isSubmitting || updateOption.isPending}
+              isSaving={isSubmitting || updateOption.isPending || uploadingLogo}
               isResetDisabled={!isDirty}
             />
             <FormDirtyIndicator isDirty={isDirty} />
@@ -276,7 +278,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                     <div className='flex items-start gap-3'>
                       <div className='border-border/60 bg-muted/20 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border'>
                         <img
-                          src={field.value || '/logo.png'}
+                          src={field.value || DEFAULT_LOGO}
                           alt={t('Logo')}
                           className='size-full object-contain'
                         />

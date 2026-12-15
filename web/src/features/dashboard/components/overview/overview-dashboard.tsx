@@ -750,7 +750,7 @@ export function OverviewDashboard() {
                           <h3 className='truncate text-sm font-semibold'>
                             {t('Setup guide')}
                           </h3>
-                          <span className='rounded-md border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-xs text-orange-600 dark:text-orange-300'>
+                          <span className='rounded-md border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-xs text-orange-700 dark:text-orange-300'>
                             {t('Setup progress: {{completed}}/{{total}}', {
                               completed: completedStepCount,
                               total: startSteps.length,

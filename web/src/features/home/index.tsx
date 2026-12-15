@@ -38,6 +38,32 @@ import { PromoBanner } from './components/promo-banner'
 import { useHomePageContent } from './hooks'
 import { useHomeAccent } from './lib/accent'
 
+function LandingHome(props: { isAuthenticated: boolean }) {
+  // Abliterated = orange, Originais = green (switches the whole landing accent)
+  const [accent, setAccent] = useHomeAccent()
+  return (
+    <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
+      <div
+        className={
+          accent === 'green' ? 'home-theme-green' : 'home-theme-orange'
+        }
+      >
+        <Hero isAuthenticated={props.isAuthenticated} accent={accent} />
+        <ModelsShowcase
+          accent={accent}
+          onAccentChange={setAccent}
+          isAuthenticated={props.isAuthenticated}
+        />
+        <Features />
+        <ToolsCompat />
+        <HowItWorks />
+        <CTA isAuthenticated={props.isAuthenticated} />
+      </div>
+      <Footer />
+    </PublicLayout>
+  )
+}
+
 export function Home() {
   const { i18n, t } = useTranslation()
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -45,8 +71,6 @@ export function Home() {
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const { content, isLoaded, isUrl } = useHomePageContent()
-  // Abliterated = orange, Originais = green (switches the whole landing accent)
-  const [accent, setAccent] = useHomeAccent()
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -82,10 +106,7 @@ export function Home() {
   if (content) {
     if (isUrl) {
       return (
-        <PublicLayout
-          showMainContainer={false}
-          topBanner={<PromoBanner />}
-        >
+        <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
           {/*
             allow-top-navigation-by-user-activation: the custom home page URL is
             admin-configured (trusted); this lets its target="_top" nav/menu links
@@ -97,7 +118,7 @@ export function Home() {
           <iframe
             ref={iframeRef}
             src={content}
-            className='h-screen w-full border-none'
+            className='mt-[var(--promo-banner-height,0px)] h-[calc(100svh-var(--promo-banner-height,0px))] w-full border-none'
             title={t('Custom Home Page')}
             sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation-by-user-activation'
             onLoad={syncIframePreferences}
@@ -110,16 +131,15 @@ export function Home() {
 
     if (contentIsHtml) {
       return (
-        <PublicLayout
-          showMainContainer={false}
-          topBanner={<PromoBanner />}
-        >
-          <RichContent
-            mode='html'
-            htmlVariant='isolated'
-            content={content}
-            className='custom-home-content'
-          />
+        <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
+          <div className='pt-[var(--promo-banner-height,0px)]'>
+            <RichContent
+              mode='html'
+              htmlVariant='isolated'
+              content={content}
+              className='custom-home-content'
+            />
+          </div>
         </PublicLayout>
       )
     }
@@ -137,28 +157,5 @@ export function Home() {
     )
   }
 
-  return (
-    <PublicLayout
-      showMainContainer={false}
-      topBanner={<PromoBanner />}
-    >
-      <div
-        className={
-          accent === 'green' ? 'home-theme-green' : 'home-theme-orange'
-        }
-      >
-        <Hero isAuthenticated={isAuthenticated} accent={accent} />
-        <ModelsShowcase
-          accent={accent}
-          onAccentChange={setAccent}
-          isAuthenticated={isAuthenticated}
-        />
-        <Features />
-        <ToolsCompat />
-        <HowItWorks />
-        <CTA isAuthenticated={isAuthenticated} />
-      </div>
-      <Footer />
-    </PublicLayout>
-  )
+  return <LandingHome isAuthenticated={isAuthenticated} />
 }

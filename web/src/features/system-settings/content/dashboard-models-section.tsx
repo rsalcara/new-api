@@ -19,13 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import { Save, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
-import { handleServerError } from '@/lib/handle-server-error'
 
 import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
@@ -47,15 +45,16 @@ function parseList(raw: string): string[] {
 export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
-  const { models } = usePricingData(true)
+  const { models, isLoading, error } = usePricingData(true)
   const [selected, setSelected] = useState<string[]>(() => parseList(data))
   const [hasChanges, setHasChanges] = useState(false)
   const [search, setSearch] = useState('')
+  const pending = updateOption.isPending
 
   useEffect(() => {
+    if (pending || hasChanges) return
     setSelected(parseList(data))
-    setHasChanges(false)
-  }, [data])
+  }, [data, hasChanges, pending])
 
   const groups = useMemo(() => {
     const keyword = search.trim().toLowerCase()
@@ -95,9 +94,8 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
         value: JSON.stringify(selected),
       })
       setHasChanges(false)
-      toast.success(t('Dashboard models saved successfully'))
-    } catch (error) {
-      handleServerError(error, t('Failed to save dashboard models'))
+    } catch {
+      // Error toast is handled by useUpdateOption.
     }
   }
 
@@ -119,6 +117,7 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
             >
               <Checkbox
                 checked={selected.includes(model.model_name)}
+                disabled={pending}
                 onCheckedChange={() => toggle(model.model_name)}
               />
               <span className='truncate font-mono text-xs'>
@@ -156,16 +155,26 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
             variant='ghost'
             size='sm'
             onClick={handleClear}
-            disabled={selected.length === 0}
+            disabled={selected.length === 0 || pending}
           >
             {t('Clear')}
           </Button>
         </div>
 
-        <div className='grid gap-4 md:grid-cols-2'>
-          {renderGroup(t('Abliterated models'), groups.abliterated)}
-          {renderGroup(t('Non-abliterated models'), groups.original)}
-        </div>
+        {isLoading ? (
+          <div className='text-muted-foreground py-6 text-center text-xs'>
+            {t('Loading...')}
+          </div>
+        ) : error ? (
+          <div className='text-destructive py-6 text-center text-xs'>
+            {t('Failed to load models')}
+          </div>
+        ) : (
+          <div className='grid gap-4 md:grid-cols-2'>
+            {renderGroup(t('Abliterated models'), groups.abliterated)}
+            {renderGroup(t('Non-abliterated models'), groups.original)}
+          </div>
+        )}
 
         <div>
           <Button

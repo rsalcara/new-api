@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
-import { BRAND_NAME, DEFAULT_LOGO } from '@/lib/constants'
+import { BRAND_NAME, isDefaultLogo } from '@/lib/constants'
 
 type AuthLayoutProps = {
   children: React.ReactNode
@@ -30,12 +30,14 @@ type AuthLayoutProps = {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
-  const { logo, loading } = useSystemConfig()
+  const { logo, loading, systemName } = useSystemConfig()
   const currentYear = new Date().getFullYear()
   // O logo padrão (/logo.png, só o símbolo) é trocado pela marca completa no
   // login; se o admin enviou um logo próprio, usamos o dele.
-  const logoSrc =
-    !logo || logo === DEFAULT_LOGO ? '/brand/infinitehub-logo.png' : logo
+  const logoSrc = isDefaultLogo(logo)
+    ? '/brand/infinitehub-logo.png'
+    : (logo as string)
+  const brandDisplayName = systemName || BRAND_NAME
 
   return (
     <div className='bg-background text-foreground relative grid min-h-svh lg:grid-cols-[1.05fr_1fr]'>
@@ -73,9 +75,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         </Link>
 
         <div className='relative max-w-lg space-y-5'>
-          <div className='inline-flex items-center gap-1.5 rounded-full border border-orange-500/25 bg-orange-500/10 px-3 py-1 text-[11px] font-medium text-orange-600 dark:text-orange-300'>
+          <div className='inline-flex items-center gap-1.5 rounded-full border border-orange-500/25 bg-orange-500/10 px-3 py-1 text-[11px] font-medium text-orange-700 dark:text-orange-300'>
             <span className='relative flex size-1.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75' />
+              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75 motion-reduce:animate-none' />
               <span className='relative inline-flex size-1.5 rounded-full bg-orange-500' />
             </span>
             {t('Unified AI API')}
@@ -84,7 +86,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <h1 className='text-4xl leading-[1.08] font-bold tracking-tight xl:text-5xl'>
             {t('One endpoint.')}
             <br />
-            <span className='bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent'>
+            <span className='bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 bg-clip-text text-transparent dark:from-orange-400 dark:via-amber-300 dark:to-orange-500'>
               {t('Every model.')}
             </span>
           </h1>
@@ -99,9 +101,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </p>
 
           <div className='flex flex-wrap gap-2'>
-            <span className='flex items-center gap-1.5 rounded-full border border-orange-500/60 bg-gradient-to-r from-orange-500/25 via-amber-400/20 to-orange-500/25 px-3.5 py-1.5 text-xs font-semibold text-orange-600 shadow-[0_0_18px_-6px_rgba(249,115,22,0.7)] dark:text-orange-300'>
+            <span className='flex items-center gap-1.5 rounded-full border border-orange-500/60 bg-gradient-to-r from-orange-500/25 via-amber-400/20 to-orange-500/25 px-3.5 py-1.5 text-xs font-semibold text-orange-700 shadow-[0_0_18px_-6px_rgba(249,115,22,0.7)] dark:text-orange-300'>
               <Flame className='size-3.5' />
-              Abliterated
+              {t('Abliterated')}
             </span>
             <span className='border-border/40 bg-muted/15 text-foreground/80 flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium'>
               <span className='size-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-400' />
@@ -114,11 +116,11 @@ export function AuthLayout({ children }: AuthLayoutProps) {
               <span className='size-2.5 rounded-full bg-red-500/70' />
               <span className='size-2.5 rounded-full bg-amber-400/70' />
               <span className='size-2.5 rounded-full bg-emerald-500/70' />
-              <span className='text-foreground/40 ml-2 font-mono text-[10px] tracking-wider uppercase'>
+              <span className='ml-2 font-mono text-[10px] tracking-wider text-zinc-400 uppercase'>
                 chat/completions
               </span>
             </div>
-            <pre className='text-foreground/80 overflow-x-auto px-4 py-3 font-mono text-[11.5px] leading-relaxed'>
+            <pre className='overflow-x-auto px-4 py-3 font-mono text-[11.5px] leading-relaxed text-zinc-200'>
 {`curl https://api.infinitehub.io/v1/chat/completions \\
   -H "Authorization: Bearer sk-••••" \\
   -d '{"model":"deepseek-v4.1-flash-abliterated",
@@ -127,8 +129,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </div>
         </div>
 
-        <p className='text-muted-foreground/60 relative text-xs'>
-          &copy; {currentYear} {BRAND_NAME}. {t('footer.defaultCopyright')}
+        <p className='text-muted-foreground relative text-xs'>
+          &copy; {currentYear} {brandDisplayName}. {t('footer.defaultCopyright')}
         </p>
       </aside>
 
@@ -136,7 +138,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <main className='relative flex min-h-svh flex-col'>
         {/* Mobile brand header */}
         <div className='relative z-10 flex items-center justify-between p-4 lg:hidden'>
-          <Link to='/' className='flex items-center'>
+          <Link to='/' className='flex items-center gap-2'>
             {loading ? (
               <Skeleton className='h-10 w-16 rounded-lg' />
             ) : (
@@ -145,6 +147,11 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                 alt={t('Logo')}
                 className='h-10 w-auto max-w-[150px] object-contain'
               />
+            )}
+            {!loading && (
+              <span className='text-sm font-semibold tracking-tight'>
+                {brandDisplayName}
+              </span>
             )}
           </Link>
           <Link

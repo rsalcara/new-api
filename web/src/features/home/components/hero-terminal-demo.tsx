@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import i18next from 'i18next'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -448,10 +449,10 @@ function renderResponseLine(line: string, demo: ApiDemoConfig): ReactNode {
 
 function truncateResponse(demo: ApiDemoConfig): string {
   const map: Record<string, string> = {
-    'gpt-chat': 'Olá! Como posso ajudar?',
-    responses: 'Olá! Em que posso ajudar?',
-    claude: 'Olá! Como posso ajudar hoje?',
-    gemini: 'Olá! Em que posso ajudar hoje?',
+    'gpt-chat': i18next.t('Hello! How can I help you today?'),
+    responses: i18next.t('Hello! How can I help?'),
+    claude: i18next.t('Hello! How can I help you today?'),
+    gemini: i18next.t('Hello! How can I help you today?'),
   }
   return map[demo.id] ?? '...'
 }
