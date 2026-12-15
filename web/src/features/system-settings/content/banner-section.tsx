@@ -112,7 +112,9 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
       <div className='space-y-4'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <p className='text-muted-foreground text-sm'>
-            {t('Promotional bar shown at the top of the home page.')}
+            {t(
+              'Promotional bar shown at the top of the home page and dashboard.'
+            )}
           </p>
           <SettingsSwitchField
             checked={isEnabled}

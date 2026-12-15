@@ -22,6 +22,7 @@ import { AnnouncementsSection } from './announcements-section'
 import { ApiInfoSection } from './api-info-section'
 import { BannerSection } from './banner-section'
 import { ChatSettingsSection } from './chat-settings-section'
+import { DashboardModelsSection } from './dashboard-models-section'
 import { DashboardSection } from './dashboard-section'
 import { DrawingSettingsSection } from './drawing-settings-section'
 import { FAQSection } from './faq-section'
@@ -52,6 +53,13 @@ const CONTENT_SECTIONS = [
           ),
         }}
       />
+    ),
+  },
+  {
+    id: 'dashboard-models',
+    titleKey: 'Dashboard Models',
+    build: (settings: ContentSettings) => (
+      <DashboardModelsSection data={settings['console_setting.dashboard_models']} />
     ),
   },
   {

@@ -8,6 +8,7 @@ type ConsoleSetting struct {
 	Announcements        string `json:"announcements"`         // 系统公告 (JSON 数组字符串)
 	FAQ                  string `json:"faq"`                   // 常见问题 (JSON 数组字符串)
 	Banner               string `json:"banner"`                // 顶部推广横幅 (JSON 对象字符串)
+	DashboardModels      string `json:"dashboard_models"`      // 控制台首页展示模型 (JSON 数组字符串)
 	ApiInfoEnabled       bool   `json:"api_info_enabled"`      // 是否启用 API 信息面板
 	UptimeKumaEnabled    bool   `json:"uptime_kuma_enabled"`   // 是否启用 Uptime Kuma 面板
 	AnnouncementsEnabled bool   `json:"announcements_enabled"` // 是否启用系统公告面板
@@ -22,6 +23,7 @@ var defaultConsoleSetting = ConsoleSetting{
 	Announcements:        "",
 	FAQ:                  "",
 	Banner:               "",
+	DashboardModels:      "",
 	ApiInfoEnabled:       true,
 	UptimeKumaEnabled:    true,
 	AnnouncementsEnabled: true,

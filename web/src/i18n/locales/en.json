@@ -7,7 +7,6 @@
     "Logo uploaded. Click Save to apply.": "Logo uploaded. Click Save to apply.",
     "Enter a valid URL or a path starting with /": "Enter a valid URL or a path starting with /",
     "Top Banner": "Top Banner",
-    "Promotional bar shown at the top of the home page.": "Promotional bar shown at the top of the home page.",
     "Your message here": "Your message here",
     "Badge text": "Badge text",
     "Optional small label shown before the message.": "Optional small label shown before the message.",
@@ -7930,6 +7929,16 @@
     "More in the docs": "More in the docs",
     "Agent self setup": "Agent self setup",
     "Quickstart": "Quickstart",
-    "We are specialists in abliterated models.": "We are specialists in abliterated models."
+    "We are specialists in abliterated models.": "We are specialists in abliterated models.",
+    "Non-abliterated models": "Non-abliterated models",
+    "Quantization": "Quantization",
+    "Refusals removed from the weights.": "Refusals removed from the weights.",
+    "Dashboard Models": "Dashboard Models",
+    "Choose which models appear on the dashboard overview.": "Choose which models appear on the dashboard overview.",
+    "Selected": "Selected",
+    "Dashboard models saved successfully": "Dashboard models saved successfully",
+    "Failed to save dashboard models": "Failed to save dashboard models",
+    "Prices in USD per 1M tokens": "Prices in USD per 1M tokens",
+    "Promotional bar shown at the top of the home page and dashboard.": "Promotional bar shown at the top of the home page and dashboard."
   }
 }

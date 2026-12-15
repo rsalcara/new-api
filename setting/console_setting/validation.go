@@ -101,6 +101,8 @@ func ValidateConsoleSettings(settingsStr string, settingType string) error {
 		return validateUptimeKumaGroups(settingsStr)
 	case "Banner":
 		return validateBanner(settingsStr)
+	case "DashboardModels":
+		return validateDashboardModels(settingsStr)
 	default:
 		return common.NewMessage("Unknown setting type: {{type}}", map[string]any{"type": settingType})
 	}
@@ -411,4 +413,43 @@ func GetBanner() map[string]any {
 		return nil
 	}
 	return banner
+}
+
+// validateDashboardModels validates the model list shown on the dashboard
+// overview: a JSON array of model names.
+func validateDashboardModels(modelsStr string) error {
+	if strings.TrimSpace(modelsStr) == "" {
+		return nil
+	}
+	var models []string
+	if err := common.UnmarshalJsonStr(modelsStr, &models); err != nil {
+		return common.NewMessage("Invalid dashboard models format: {{error}}", map[string]any{"error": err.Error()})
+	}
+	if len(models) > 200 {
+		return common.NewMessage("Dashboard models cannot exceed 200 entries")
+	}
+	for _, name := range models {
+		if exceedsMaxCharacters(name, 200) {
+			return common.NewMessage("Dashboard model name cannot exceed 200 characters")
+		}
+		if err := checkDangerousContent(name, 1, itemMessages{
+			unsafeContent: "Dashboard model name contains disallowed content",
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// GetDashboardModels returns the configured dashboard model list (never nil).
+func GetDashboardModels() []string {
+	modelsStr := strings.TrimSpace(GetConsoleSetting().DashboardModels)
+	if modelsStr == "" {
+		return []string{}
+	}
+	var models []string
+	if err := common.UnmarshalJsonStr(modelsStr, &models); err != nil || models == nil {
+		return []string{}
+	}
+	return models
 }

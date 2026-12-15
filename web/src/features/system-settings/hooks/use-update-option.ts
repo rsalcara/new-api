@@ -51,6 +51,7 @@ const STATUS_RELATED_KEYS = new Set([
   'QuotaRemindThreshold',
   'console_setting.banner',
   'console_setting.banner_enabled',
+  'console_setting.dashboard_models',
 ])
 
 export function useUpdateOption() {

@@ -30,6 +30,7 @@ const defaultContentSettings: ContentSettings = {
   'console_setting.faq': '[]',
   'console_setting.uptime_kuma_groups': '[]',
   'console_setting.banner': '{}',
+  'console_setting.dashboard_models': '[]',
   'console_setting.api_info_enabled': true,
   'console_setting.announcements_enabled': true,
   'console_setting.faq_enabled': true,
