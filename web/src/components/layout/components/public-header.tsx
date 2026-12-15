@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
+import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { cn } from '@/lib/utils'
@@ -94,6 +95,13 @@ export function PublicHeader(props: PublicHeaderProps) {
   } = useSystemConfig()
   const dynamicLinks = useTopNavLinks()
   const notifications = useNotifications()
+  const { status } = useStatus()
+  const currentVersion = status?.version?.trim()
+  const hasVersion = Boolean(
+    currentVersion &&
+      currentVersion !== 'v0.0.0' &&
+      currentVersion !== '0.0.0'
+  )
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
 
@@ -248,7 +256,9 @@ export function PublicHeader(props: PublicHeaderProps) {
                   )}
                 </span>
               </Link>
-              {!scrolled && <SystemUpdateAction presentation='version' />}
+              {!scrolled && hasVersion && (
+                <SystemUpdateAction presentation='version' />
+              )}
             </div>
 
             {/* Desktop nav */}

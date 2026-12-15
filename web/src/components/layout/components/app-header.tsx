@@ -23,6 +23,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
+import { useStatus } from '@/hooks/use-status'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
@@ -113,12 +114,19 @@ export function AppHeader({
 
   // Notifications hook
   const notifications = useNotifications()
+  const { status } = useStatus()
+  const currentVersion = status?.version?.trim()
+  const hasVersion = Boolean(
+    currentVersion &&
+      currentVersion !== 'v0.0.0' &&
+      currentVersion !== '0.0.0'
+  )
 
   return (
     <Header topBanner={topBanner}>
       <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
         <SystemBrand variant='inline' />
-        <SystemUpdateAction presentation='version' />
+        {hasVersion && <SystemUpdateAction presentation='version' />}
       </div>
 
       {leftContent ? (
