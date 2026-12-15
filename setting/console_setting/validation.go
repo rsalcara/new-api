@@ -432,16 +432,72 @@ func GetBanner() map[string]any {
 	return banner
 }
 
-// validateDashboardModels validates the model list shown on the dashboard
-// overview: a JSON array of model names.
-func validateDashboardModels(modelsStr string) error {
-	if strings.TrimSpace(modelsStr) == "" {
-		return nil
+// DashboardModelBoards holds the two independent model lists shown on the
+// dashboard overview. Abliterated models go to the orange table and
+// non-abliterated models go to the green table.
+type DashboardModelBoards struct {
+	Abliterated    []string `json:"abliterated"`
+	NonAbliterated []string `json:"non_abliterated"`
+}
+
+func uniqueDashboardModelNames(models []string) []string {
+	seen := make(map[string]struct{}, len(models))
+	result := make([]string, 0, len(models))
+	for _, model := range models {
+		name := strings.TrimSpace(model)
+		if name == "" {
+			continue
+		}
+		if _, exists := seen[name]; exists {
+			continue
+		}
+		seen[name] = struct{}{}
+		result = append(result, name)
 	}
-	var models []string
-	if err := common.UnmarshalJsonStr(modelsStr, &models); err != nil {
-		return common.NewMessage("Invalid dashboard models format: {{error}}", map[string]any{"error": err.Error()})
+	return result
+}
+
+func splitLegacyDashboardModels(models []string) DashboardModelBoards {
+	boards := DashboardModelBoards{Abliterated: []string{}, NonAbliterated: []string{}}
+	for _, name := range uniqueDashboardModelNames(models) {
+		if strings.Contains(strings.ToLower(name), "abliterated") {
+			boards.Abliterated = append(boards.Abliterated, name)
+		} else {
+			boards.NonAbliterated = append(boards.NonAbliterated, name)
+		}
 	}
+	return boards
+}
+
+func parseDashboardModelBoards(modelsStr string) (DashboardModelBoards, error) {
+	empty := DashboardModelBoards{Abliterated: []string{}, NonAbliterated: []string{}}
+	trimmed := strings.TrimSpace(modelsStr)
+	if trimmed == "" {
+		return empty, nil
+	}
+	if strings.HasPrefix(trimmed, "[") {
+		var legacy []string
+		if err := common.UnmarshalJsonStr(trimmed, &legacy); err != nil {
+			return empty, err
+		}
+		return splitLegacyDashboardModels(legacy), nil
+	}
+	var boards DashboardModelBoards
+	if err := common.UnmarshalJsonStr(trimmed, &boards); err != nil {
+		return empty, err
+	}
+	boards.Abliterated = uniqueDashboardModelNames(boards.Abliterated)
+	boards.NonAbliterated = uniqueDashboardModelNames(boards.NonAbliterated)
+	if boards.Abliterated == nil {
+		boards.Abliterated = []string{}
+	}
+	if boards.NonAbliterated == nil {
+		boards.NonAbliterated = []string{}
+	}
+	return boards, nil
+}
+
+func validateDashboardModelList(models []string) error {
 	if len(models) > 200 {
 		return common.NewMessage("Dashboard models cannot exceed 200 entries")
 	}
@@ -458,15 +514,34 @@ func validateDashboardModels(modelsStr string) error {
 	return nil
 }
 
-// GetDashboardModels returns the configured dashboard model list (never nil).
+// validateDashboardModels accepts both the legacy JSON array and the current
+// structured {abliterated, non_abliterated} object.
+func validateDashboardModels(modelsStr string) error {
+	boards, err := parseDashboardModelBoards(modelsStr)
+	if err != nil {
+		return common.NewMessage("Invalid dashboard models format: {{error}}", map[string]any{"error": err.Error()})
+	}
+	if err := validateDashboardModelList(boards.Abliterated); err != nil {
+		return err
+	}
+	return validateDashboardModelList(boards.NonAbliterated)
+}
+
+// GetDashboardModelBoards returns the configured dashboard boards (never nil).
+func GetDashboardModelBoards() DashboardModelBoards {
+	boards, err := parseDashboardModelBoards(GetConsoleSetting().DashboardModels)
+	if err != nil {
+		return DashboardModelBoards{Abliterated: []string{}, NonAbliterated: []string{}}
+	}
+	return boards
+}
+
+// GetDashboardModels returns the combined dashboard model list for legacy
+// consumers (never nil).
 func GetDashboardModels() []string {
-	modelsStr := strings.TrimSpace(GetConsoleSetting().DashboardModels)
-	if modelsStr == "" {
-		return []string{}
-	}
-	var models []string
-	if err := common.UnmarshalJsonStr(modelsStr, &models); err != nil || models == nil {
-		return []string{}
-	}
-	return models
+	boards := GetDashboardModelBoards()
+	all := make([]string, 0, len(boards.Abliterated)+len(boards.NonAbliterated))
+	all = append(all, boards.Abliterated...)
+	all = append(all, boards.NonAbliterated...)
+	return uniqueDashboardModelNames(all)
 }

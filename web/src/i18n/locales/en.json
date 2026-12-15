@@ -7935,6 +7935,8 @@
     "Refusals removed from the weights.": "Refusals removed from the weights.",
     "Dashboard Models": "Dashboard Models",
     "Choose which models appear on the dashboard overview.": "Choose which models appear on the dashboard overview.",
+    "Abliterated and non-abliterated models have separate lists. Only the models selected for each list appear in the corresponding table.": "Abliterated and non-abliterated models have separate lists. Only the models selected for each list appear in the corresponding table.",
+    "All vendors": "All vendors",
     "Selected": "Selected",
     "Dashboard models saved successfully": "Dashboard models saved successfully",
     "Failed to save dashboard models": "Failed to save dashboard models",

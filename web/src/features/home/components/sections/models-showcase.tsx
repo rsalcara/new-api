@@ -489,31 +489,28 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                   {t('Prices per 1M tokens')}
                 </h3>
                 <span className='text-muted-foreground font-mono text-[10px] tracking-wider uppercase'>
-                  {isOriginal
-                    ? t('USD · input / output')
-                    : t('USD · input / output / cache')}
+                  {t('USD · input / output / cache')}
                 </span>
               </div>
 
               <div className='overflow-x-auto'>
-                <div className='min-w-[480px]'>
+                <div className='min-w-[600px]'>
                   {/* header */}
-                  {isOriginal ? (
-                    <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_60px_68px_68px] gap-x-3 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
-                      <span>{t('Model')}</span>
-                      <span className='text-right'>{t('Speed')}</span>
-                      <span className='text-right'>{t('Input')}</span>
-                      <span className='text-right'>{t('Output')}</span>
-                    </div>
-                  ) : (
-                    <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_68px_68px_68px_54px] gap-x-3 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
-                      <span>{t('Model')}</span>
-                      <span className='text-right'>{t('Input')}</span>
-                      <span className='text-right'>{t('Output')}</span>
-                      <span className='text-right'>{t('Cache')}</span>
-                      <span className='text-right'>{t('Cost')}</span>
-                    </div>
-                  )}
+                  <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_92px_92px_92px_64px] gap-x-4 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
+                    <span>{t('Model')}</span>
+                    <span className='text-right whitespace-nowrap'>
+                      {t('Input')}
+                    </span>
+                    <span className='text-right whitespace-nowrap'>
+                      {t('Output')}
+                    </span>
+                    <span className='text-right whitespace-nowrap'>
+                      {t('Cache')}
+                    </span>
+                    <span className='text-right whitespace-nowrap'>
+                      {t('Cost')}
+                    </span>
+                  </div>
 
                   {/* rows */}
                   {shownRows.map((row) => {
@@ -525,12 +522,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                     return (
                       <div
                         key={row.id}
-                        className={cn(
-                          'border-border/30 grid items-center gap-x-3 border-b py-3 last:border-0',
-                          isOriginal
-                            ? 'grid-cols-[minmax(0,1fr)_60px_68px_68px]'
-                            : 'grid-cols-[minmax(0,1fr)_68px_68px_68px_54px]'
-                        )}
+                        className='border-border/30 grid grid-cols-[minmax(0,1fr)_92px_92px_92px_64px] items-center gap-x-4 border-b py-3 last:border-0'
                       >
                         <div className='min-w-0'>
                           <div className='flex flex-wrap items-center gap-1.5'>
@@ -560,61 +552,34 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                               </span>
                             )}
                           </div>
-                          {isOriginal && row.specMax && (
+                          {isOriginal && (row.specMax || row.speed) && (
                             <div className='text-muted-foreground mt-1 font-mono text-[10px]'>
-                              {t('Context')} 1M · {t('Max output')} {row.specMax}
+                              {t('Context')} 1M
+                              {row.specMax
+                                ? ` · ${t('Max output')} ${row.specMax}`
+                                : ''}
+                              {row.speed ? ` · ${row.speed} tok/s` : ''}
                             </div>
                           )}
                         </div>
 
-                        {isOriginal ? (
-                          <>
-                            <div>
-                              <div
-                                className={cn(
-                                  'text-right font-mono text-xs font-semibold',
-                                  row.top && 'text-orange-500'
-                                )}
-                              >
-                                {row.speed}
-                              </div>
-                              <div className='mt-1 h-2 overflow-hidden rounded-full bg-foreground/10'>
-                                <i
-                                  className='block h-full rounded-full bg-gradient-to-r from-orange-500/60 to-orange-500'
-                                  style={{
-                                    width: `${Math.min(100, ((row.speed ?? 0) / 300) * 100)}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                            <div className='text-muted-foreground text-right font-mono text-xs'>
-                              {fmt(input)}
-                            </div>
-                            <div className='text-right font-mono text-xs font-medium'>
-                              {fmt(output)}
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className='text-muted-foreground text-right font-mono text-xs'>
-                              {fmt(input)}
-                            </div>
-                            <div className='text-right font-mono text-xs font-medium'>
-                              {fmt(output)}
-                            </div>
-                            <div className='text-right font-mono text-xs font-medium text-orange-500'>
-                              {fmt(cache)}
-                            </div>
-                            <div className='h-2.5 overflow-hidden rounded-full bg-foreground/10'>
-                              <i
-                                className='block h-full rounded-full bg-gradient-to-r from-orange-500/50 to-orange-500'
-                                style={{
-                                  width: `${Math.min(100, Math.max(4, ((output ?? 0) / maxOutput) * 100))}%`,
-                                }}
-                              />
-                            </div>
-                          </>
-                        )}
+                        <div className='text-muted-foreground text-right font-mono text-xs whitespace-nowrap tabular-nums'>
+                          {fmt(input)}
+                        </div>
+                        <div className='text-right font-mono text-xs font-medium whitespace-nowrap tabular-nums'>
+                          {fmt(output)}
+                        </div>
+                        <div className='text-right font-mono text-xs font-medium whitespace-nowrap text-orange-500 tabular-nums'>
+                          {fmt(cache)}
+                        </div>
+                        <div className='h-2.5 overflow-hidden rounded-full bg-foreground/10'>
+                          <i
+                            className='block h-full rounded-full bg-gradient-to-r from-orange-500/50 to-orange-500'
+                            style={{
+                              width: `${Math.min(100, Math.max(4, ((output ?? 0) / maxOutput) * 100))}%`,
+                            }}
+                          />
+                        </div>
                       </div>
                     )
                   })}

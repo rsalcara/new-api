@@ -107,6 +107,8 @@ func GetStatus(c *gin.Context) {
 		"faq_enabled":           cs.FAQEnabled,
 		"banner_enabled":        cs.BannerEnabled,
 		"dashboard_models":      console_setting.GetDashboardModels(),
+		"dashboard_models_abliterated":     console_setting.GetDashboardModelBoards().Abliterated,
+		"dashboard_models_non_abliterated": console_setting.GetDashboardModelBoards().NonAbliterated,
 
 		// 模块管理配置
 		"HeaderNavModules":    common.OptionMap["HeaderNavModules"],

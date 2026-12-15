@@ -444,47 +444,79 @@ function ModelsTableCard(props: {
   )
 }
 
+function toStringList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter((item): item is string => typeof item === 'string')
+}
+
+function pickModels(
+  names: string[],
+  models: PricingModel[]
+): PricingModel[] {
+  if (names.length === 0 || models.length === 0) return []
+  const byName = new Map(models.map((model) => [model.model_name, model]))
+  const seen = new Set<string>()
+  const result: PricingModel[] = []
+  for (const name of names) {
+    const model = byName.get(name)
+    if (model && !seen.has(name)) {
+      seen.add(name)
+      result.push(model)
+    }
+  }
+  return result
+}
+
 export function DashboardModelsPanel() {
   const { t, i18n } = useTranslation()
   const { status } = useStatus()
 
-  const selectedNames = useMemo(() => {
-    const raw = status?.dashboard_models
-    if (!Array.isArray(raw)) return []
-    return raw.filter((item): item is string => typeof item === 'string')
-  }, [status?.dashboard_models])
+  const hasExplicitBoards =
+    Array.isArray(status?.dashboard_models_abliterated) ||
+    Array.isArray(status?.dashboard_models_non_abliterated)
 
-  const { models } = usePricingData(selectedNames.length > 0)
+  const legacyNames = useMemo(
+    () => toStringList(status?.dashboard_models),
+    [status?.dashboard_models]
+  )
+  const explicitAbliterated = useMemo(
+    () => toStringList(status?.dashboard_models_abliterated),
+    [status?.dashboard_models_abliterated]
+  )
+  const explicitNonAbliterated = useMemo(
+    () => toStringList(status?.dashboard_models_non_abliterated),
+    [status?.dashboard_models_non_abliterated]
+  )
 
-  const selectedModels = useMemo(() => {
-    if (selectedNames.length === 0 || models.length === 0) return []
-    const byName = new Map(models.map((model) => [model.model_name, model]))
-    const seen = new Set<string>()
-    const result: PricingModel[] = []
-    for (const name of selectedNames) {
-      const model = byName.get(name)
-      if (model && !seen.has(name)) {
-        seen.add(name)
-        result.push(model)
-      }
-    }
-    return result
-  }, [models, selectedNames])
+  const abliteratedNames = hasExplicitBoards
+    ? explicitAbliterated
+    : legacyNames.filter((name) =>
+        name.toLowerCase().includes('abliterated')
+      )
+  const nonAbliteratedNames = hasExplicitBoards
+    ? explicitNonAbliterated
+    : legacyNames.filter(
+        (name) => !name.toLowerCase().includes('abliterated')
+      )
+
+  const shouldFetch =
+    abliteratedNames.length > 0 || nonAbliteratedNames.length > 0
+  const { models } = usePricingData(shouldFetch)
 
   const abliterated = useMemo(
     () =>
-      selectedModels.filter((model) =>
+      pickModels(abliteratedNames, models).filter((model) =>
         model.model_name.toLowerCase().includes('abliterated')
       ),
-    [selectedModels]
+    [models, abliteratedNames]
   )
 
   const nonAbliterated = useMemo(
     () =>
-      selectedModels.filter(
+      pickModels(nonAbliteratedNames, models).filter(
         (model) => !model.model_name.toLowerCase().includes('abliterated')
       ),
-    [selectedModels]
+    [models, nonAbliteratedNames]
   )
 
   if (abliterated.length === 0 && nonAbliterated.length === 0) return null

@@ -5686,6 +5686,8 @@
     "Refusals removed from the weights.": "Recusas removidas dos pesos.",
     "Dashboard Models": "Modelos do painel",
     "Choose which models appear on the dashboard overview.": "Escolha quais modelos aparecem na visão geral do painel.",
+    "Abliterated and non-abliterated models have separate lists. Only the models selected for each list appear in the corresponding table.": "Modelos abliterated e não-abliterated têm listas separadas. Apenas os modelos selecionados para cada lista aparecem na tabela correspondente.",
+    "All vendors": "Todos os fornecedores",
     "Selected": "Selecionados",
     "Dashboard models saved successfully": "Modelos do painel salvos com sucesso",
     "Failed to save dashboard models": "Falha ao salvar os modelos do painel",

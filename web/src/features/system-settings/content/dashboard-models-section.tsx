@@ -17,12 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Save, Search } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 
 import { SettingsSection } from '../components/settings-section'
@@ -32,58 +36,126 @@ type DashboardModelsSectionProps = {
   data: string
 }
 
-function parseList(raw: string): string[] {
+type DashboardBoardKey = 'abliterated' | 'non_abliterated'
+
+type BoardSelection = Record<DashboardBoardKey, string[]>
+
+type ModelOption = {
+  model_name: string
+  display_name?: string
+  vendor_name?: string
+}
+
+function isAbliteratedModel(modelName: string): boolean {
+  return modelName.toLowerCase().includes('abliterated')
+}
+
+function uniqueStrings(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const item of value) {
+    if (typeof item !== 'string') continue
+    const name = item.trim()
+    if (!name || seen.has(name)) continue
+    seen.add(name)
+    result.push(name)
+  }
+  return result
+}
+
+function parseSelection(raw: string): BoardSelection {
   try {
     const parsed = JSON.parse(raw || '[]')
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is string => typeof item === 'string')
+    if (Array.isArray(parsed)) {
+      const names = uniqueStrings(parsed)
+      return {
+        abliterated: names.filter(isAbliteratedModel),
+        non_abliterated: names.filter((name) => !isAbliteratedModel(name)),
+      }
+    }
+    if (parsed && typeof parsed === 'object') {
+      const record = parsed as Record<string, unknown>
+      return {
+        abliterated: uniqueStrings(record.abliterated).filter(
+          isAbliteratedModel
+        ),
+        non_abliterated: uniqueStrings(record.non_abliterated).filter(
+          (name) => !isAbliteratedModel(name)
+        ),
+      }
+    }
   } catch {
-    return []
+    // Invalid JSON falls back to an empty selection.
   }
+  return { abliterated: [], non_abliterated: [] }
 }
 
 export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
   const { models, isLoading, error } = usePricingData(true)
-  const [selected, setSelected] = useState<string[]>(() => parseList(data))
+  const [selected, setSelected] = useState<BoardSelection>(() =>
+    parseSelection(data)
+  )
   const [hasChanges, setHasChanges] = useState(false)
   const [search, setSearch] = useState('')
+  const [vendorFilter, setVendorFilter] = useState('')
   const pending = updateOption.isPending
 
   useEffect(() => {
     if (pending || hasChanges) return
-    setSelected(parseList(data))
+    setSelected(parseSelection(data))
   }, [data, hasChanges, pending])
+
+  const vendorOptions = useMemo(() => {
+    const vendors = new Set<string>()
+    for (const model of models) {
+      if (isAbliteratedModel(model.model_name)) continue
+      if (model.vendor_name) vendors.add(model.vendor_name)
+    }
+    return [...vendors].sort((a, b) => a.localeCompare(b))
+  }, [models])
 
   const groups = useMemo(() => {
     const keyword = search.trim().toLowerCase()
     const sorted = [...models].sort((a, b) =>
       a.model_name.localeCompare(b.model_name)
     )
-    const visible = sorted.filter(
-      (model) =>
-        !keyword || model.model_name.toLowerCase().includes(keyword)
-    )
+    const visible = sorted.filter((model) => {
+      if (!keyword) return true
+      return [model.model_name, model.display_name ?? '', model.vendor_name ?? '']
+        .join(' ')
+        .toLowerCase()
+        .includes(keyword)
+    })
     return {
-      abliterated: visible.filter((m) =>
-        m.model_name.toLowerCase().includes('abliterated')
+      abliterated: visible.filter((model) =>
+        isAbliteratedModel(model.model_name)
       ),
-      original: visible.filter(
-        (m) => !m.model_name.toLowerCase().includes('abliterated')
+      non_abliterated: visible.filter(
+        (model) =>
+          !isAbliteratedModel(model.model_name) &&
+          (!vendorFilter || model.vendor_name === vendorFilter)
       ),
     }
-  }, [models, search])
+  }, [models, search, vendorFilter])
 
-  const toggle = (name: string) => {
-    setSelected((prev) =>
-      prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]
-    )
+  const toggle = (board: DashboardBoardKey, name: string) => {
+    setSelected((prev) => {
+      const list = prev[board]
+      return {
+        ...prev,
+        [board]: list.includes(name)
+          ? list.filter((item) => item !== name)
+          : [...list, name],
+      }
+    })
     setHasChanges(true)
   }
 
   const handleClear = () => {
-    setSelected([])
+    setSelected({ abliterated: [], non_abliterated: [] })
     setHasChanges(true)
   }
 
@@ -99,11 +171,25 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
     }
   }
 
-  const renderGroup = (title: string, list: typeof groups.abliterated) => (
-    <div className='space-y-1.5'>
-      <div className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
-        {title} ({list.length})
+  const selectedCount =
+    selected.abliterated.length + selected.non_abliterated.length
+
+  const renderBoard = (
+    title: string,
+    board: DashboardBoardKey,
+    list: ModelOption[],
+    extra?: ReactNode
+  ) => (
+    <div className='space-y-2'>
+      <div className='flex items-center justify-between gap-2'>
+        <div className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
+          {title} ({list.length})
+        </div>
+        <span className='text-muted-foreground text-[11px]'>
+          {t('Selected')}: {selected[board].length}
+        </span>
       </div>
+      {extra}
       <div className='border-border/50 bg-background/40 max-h-72 space-y-0.5 overflow-y-auto rounded-lg border p-1.5'>
         {list.length === 0 ? (
           <div className='text-muted-foreground px-2 py-3 text-xs'>
@@ -116,12 +202,19 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
               className='hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5'
             >
               <Checkbox
-                checked={selected.includes(model.model_name)}
+                checked={selected[board].includes(model.model_name)}
                 disabled={pending}
-                onCheckedChange={() => toggle(model.model_name)}
+                onCheckedChange={() => toggle(board, model.model_name)}
               />
-              <span className='truncate font-mono text-xs'>
-                {model.model_name}
+              <span className='flex min-w-0 flex-1 items-center justify-between gap-2'>
+                <span className='truncate font-mono text-xs'>
+                  {model.model_name}
+                </span>
+                {model.vendor_name && (
+                  <span className='text-muted-foreground shrink-0 text-[11px]'>
+                    {model.vendor_name}
+                  </span>
+                )}
               </span>
             </label>
           ))
@@ -136,6 +229,11 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
         <p className='text-muted-foreground text-sm'>
           {t('Choose which models appear on the dashboard overview.')}
         </p>
+        <p className='text-muted-foreground text-xs'>
+          {t(
+            'Abliterated and non-abliterated models have separate lists. Only the models selected for each list appear in the corresponding table.'
+          )}
+        </p>
 
         <div className='flex flex-wrap items-center gap-2'>
           <div className='relative min-w-56 flex-1'>
@@ -148,14 +246,14 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
             />
           </div>
           <span className='text-muted-foreground text-xs'>
-            {t('Selected')}: {selected.length}
+            {t('Selected')}: {selectedCount}
           </span>
           <Button
             type='button'
             variant='ghost'
             size='sm'
             onClick={handleClear}
-            disabled={selected.length === 0 || pending}
+            disabled={selectedCount === 0 || pending}
           >
             {t('Clear')}
           </Button>
@@ -171,8 +269,32 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
           </div>
         ) : (
           <div className='grid gap-4 md:grid-cols-2'>
-            {renderGroup(t('Abliterated models'), groups.abliterated)}
-            {renderGroup(t('Non-abliterated models'), groups.original)}
+            {renderBoard(
+              t('Abliterated models'),
+              'abliterated',
+              groups.abliterated
+            )}
+            {renderBoard(
+              t('Non-abliterated models'),
+              'non_abliterated',
+              groups.non_abliterated,
+              <NativeSelect
+                value={vendorFilter}
+                onChange={(event) => setVendorFilter(event.target.value)}
+                disabled={pending}
+                className='w-full'
+                aria-label={t('Vendor')}
+              >
+                <NativeSelectOption value=''>
+                  {t('All vendors')}
+                </NativeSelectOption>
+                {vendorOptions.map((vendor) => (
+                  <NativeSelectOption key={vendor} value={vendor}>
+                    {vendor}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            )}
           </div>
         )}
 
