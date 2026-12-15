@@ -18,11 +18,12 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Layers, Save } from 'lucide-react'
+import { Layers, Save, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ErrorState } from '@/components/error-state'
 import { SectionPageLayout } from '@/components/layout'
 import { LoadingState } from '@/components/loading-state'
@@ -38,6 +39,7 @@ import {
 } from '@/features/system-settings/hooks/use-system-options'
 import {
   GroupRatioVisualEditor,
+  removeGroupFromSettingsData,
   type GroupSettingsSection,
 } from '@/features/system-settings/models/group-ratio-visual-editor'
 import { handleServerError } from '@/lib/handle-server-error'
@@ -125,7 +127,11 @@ function GroupCountLink(props: {
   )
 }
 
-function GroupOverview(props: { groups: GroupSummaryItem[] }) {
+function GroupOverview(props: {
+  groups: GroupSummaryItem[]
+  saving: boolean
+  onDeleteGroup: (group: GroupSummaryItem) => void
+}) {
   const { t } = useTranslation()
 
   return (
@@ -143,7 +149,7 @@ function GroupOverview(props: { groups: GroupSummaryItem[] }) {
       </CardHeader>
       <CardContent className='p-0'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[760px] border-collapse text-sm'>
+          <table className='w-full min-w-[820px] border-collapse text-sm'>
             <thead>
               <tr className='text-muted-foreground border-b text-[11px] tracking-wide uppercase'>
                 <th className='px-4 py-2.5 text-left font-medium'>
@@ -167,70 +173,98 @@ function GroupOverview(props: { groups: GroupSummaryItem[] }) {
                 <th className='px-3 py-2.5 text-right font-medium'>
                   {t('Tokens')}
                 </th>
-                <th className='px-4 py-2.5 text-right font-medium'>
+                <th className='px-3 py-2.5 text-right font-medium'>
                   {t('Auto')}
+                </th>
+                <th className='px-4 py-2.5 text-right font-medium'>
+                  {t('Actions')}
                 </th>
               </tr>
             </thead>
             <tbody>
-              {props.groups.map((group) => (
-                <tr
-                  key={group.name}
-                  className='border-border/50 hover:bg-muted/30 border-t transition-colors'
-                >
-                  <td className='px-4 py-2.5'>
-                    <div className='flex flex-wrap items-center gap-1.5'>
-                      <span className='font-mono text-xs font-semibold'>
-                        {group.name}
-                      </span>
-                      {group.label ? (
-                        <span className='text-muted-foreground text-xs'>
-                          {t(group.label)}
+              {props.groups.map((group) => {
+                const inUse =
+                  group.users + group.channels + group.models + group.tokens >
+                  0
+                return (
+                  <tr
+                    key={group.name}
+                    className='border-border/50 hover:bg-muted/30 border-t transition-colors'
+                  >
+                    <td className='px-4 py-2.5'>
+                      <div className='flex flex-wrap items-center gap-1.5'>
+                        <span className='font-mono text-xs font-semibold'>
+                          {group.name}
                         </span>
-                      ) : null}
-                      {!group.configured && (
-                        <span className='border-warning/40 bg-warning/10 text-warning rounded-full border px-1.5 py-px text-[10px] font-medium'>
-                          {t('Not configured')}
-                        </span>
-                      )}
-                      {group.configured && !group.selectable && (
-                        <span className='border-border/60 text-muted-foreground rounded-full border px-1.5 py-px text-[10px]'>
-                          {t('Not selectable')}
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className='px-3 py-2.5 text-right font-mono text-xs'>
-                    {group.ratio ?? '—'}
-                  </td>
-                  <td className='px-3 py-2.5 text-right font-mono text-xs'>
-                    {group.topup_ratio ?? '—'}
-                  </td>
-                  <td className='px-3 py-2.5 text-right font-mono text-xs'>
-                    <GroupCountLink
-                      value={group.users}
-                      to='/users'
-                      groupName={group.name}
-                    />
-                  </td>
-                  <td className='px-3 py-2.5 text-right font-mono text-xs'>
-                    <GroupCountLink
-                      value={group.channels}
-                      to='/channels'
-                      groupName={group.name}
-                    />
-                  </td>
-                  <td className='px-3 py-2.5 text-right font-mono text-xs'>
-                    {group.models}
-                  </td>
-                  <td className='px-3 py-2.5 text-right font-mono text-xs'>
-                    {group.tokens}
-                  </td>
-                  <td className='px-4 py-2.5 text-right font-mono text-xs'>
-                    {group.auto_order ? `#${group.auto_order}` : '—'}
-                  </td>
-                </tr>
-              ))}
+                        {group.label ? (
+                          <span className='text-muted-foreground text-xs'>
+                            {t(group.label)}
+                          </span>
+                        ) : null}
+                        {!group.configured && (
+                          <span className='border-warning/40 bg-warning/10 text-warning rounded-full border px-1.5 py-px text-[10px] font-medium'>
+                            {t('Not configured')}
+                          </span>
+                        )}
+                        {group.configured && !group.selectable && (
+                          <span className='border-border/60 text-muted-foreground rounded-full border px-1.5 py-px text-[10px]'>
+                            {t('Not selectable')}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      {group.ratio ?? '—'}
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      {group.topup_ratio ?? '—'}
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      <GroupCountLink
+                        value={group.users}
+                        to='/users'
+                        groupName={group.name}
+                      />
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      <GroupCountLink
+                        value={group.channels}
+                        to='/channels'
+                        groupName={group.name}
+                      />
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      {group.models}
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      {group.tokens}
+                    </td>
+                    <td className='px-3 py-2.5 text-right font-mono text-xs'>
+                      {group.auto_order ? `#${group.auto_order}` : '—'}
+                    </td>
+                    <td className='px-4 py-2.5 text-right'>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        onClick={() => props.onDeleteGroup(group)}
+                        disabled={inUse || props.saving}
+                        aria-label={t('Delete group')}
+                        title={
+                          inUse
+                            ? t(
+                                'This group is still in use and cannot be deleted.'
+                              )
+                            : t('Delete group')
+                        }
+                        className='text-muted-foreground hover:text-destructive h-7 w-7 p-0'
+                      >
+                        <Trash2 className='size-4' aria-hidden='true' />
+                      </Button>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -258,6 +292,9 @@ export function GroupsPage() {
   const [baseline, setBaseline] = useState<GroupSettingsState | null>(null)
   const [section, setSection] = useState<GroupSettingsSection>('pricing')
   const [saving, setSaving] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<GroupSummaryItem | null>(
+    null
+  )
 
   useEffect(() => {
     if (!optionsQuery.data || state) return
@@ -276,8 +313,11 @@ export function GroupsPage() {
     )
   }
 
-  const handleSave = async () => {
-    if (!state || !baseline || saving) return
+  const persistState = async (
+    nextState: GroupSettingsState,
+    successMessage?: string
+  ) => {
+    if (!baseline || saving) return
     const updates: { key: string; value: string | number | boolean }[] = []
 
     const addJsonUpdate = (
@@ -285,8 +325,8 @@ export function GroupsPage() {
       optionKey: string,
       kind: 'object' | 'array'
     ) => {
-      if (state[stateKey] === baseline[stateKey]) return
-      const parsed = parseJsonValue(String(state[stateKey]), kind)
+      if (nextState[stateKey] === baseline[stateKey]) return
+      const parsed = parseJsonValue(String(nextState[stateKey]), kind)
       if (parsed === null) {
         throw new Error(
           t('Invalid JSON for {{field}}', { field: t(optionKey) })
@@ -306,16 +346,16 @@ export function GroupsPage() {
         'group_ratio_setting.group_special_usable_group',
         'object'
       )
-      if (state.MaxTokenAutoGroups !== baseline.MaxTokenAutoGroups) {
+      if (nextState.MaxTokenAutoGroups !== baseline.MaxTokenAutoGroups) {
         updates.push({
           key: 'MaxTokenAutoGroups',
-          value: state.MaxTokenAutoGroups,
+          value: nextState.MaxTokenAutoGroups,
         })
       }
-      if (state.DefaultUseAutoGroup !== baseline.DefaultUseAutoGroup) {
+      if (nextState.DefaultUseAutoGroup !== baseline.DefaultUseAutoGroup) {
         updates.push({
           key: 'DefaultUseAutoGroup',
-          value: state.DefaultUseAutoGroup,
+          value: nextState.DefaultUseAutoGroup,
         })
       }
     } catch (error) {
@@ -323,15 +363,20 @@ export function GroupsPage() {
       return
     }
 
-    if (updates.length === 0) return
+    if (updates.length === 0) {
+      setBaseline(nextState)
+      setState(nextState)
+      return
+    }
 
     setSaving(true)
     try {
       for (const update of updates) {
         requireServerSuccess(await updateSystemOption(update))
       }
-      toast.success(t('Groups saved successfully'))
-      setBaseline(state)
+      toast.success(successMessage ?? t('Groups saved successfully'))
+      setBaseline(nextState)
+      setState(nextState)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['system-options'] }),
         queryClient.invalidateQueries({ queryKey: ['group-summary'] }),
@@ -343,6 +388,43 @@ export function GroupsPage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const handleSave = async () => {
+    if (!state) return
+    await persistState(state)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || !state) return
+    const target = deleteTarget
+    setDeleteTarget(null)
+    if (target.users + target.channels + target.models + target.tokens > 0) {
+      toast.error(t('This group is still in use and cannot be deleted.'))
+      return
+    }
+    const cleaned = removeGroupFromSettingsData(
+      {
+        groupRatio: state.GroupRatio,
+        topupGroupRatio: state.TopupGroupRatio,
+        userUsableGroups: state.UserUsableGroups,
+        groupGroupRatio: state.GroupGroupRatio,
+        autoGroups: state.AutoGroups,
+        groupSpecialUsableGroup: state.GroupSpecialUsableGroup,
+      },
+      target.name
+    )
+    const nextState: GroupSettingsState = {
+      ...state,
+      GroupRatio: cleaned.groupRatio,
+      TopupGroupRatio: cleaned.topupGroupRatio,
+      UserUsableGroups: cleaned.userUsableGroups,
+      GroupGroupRatio: cleaned.groupGroupRatio,
+      AutoGroups: cleaned.autoGroups,
+      GroupSpecialUsableGroup: cleaned.groupSpecialUsableGroup,
+    }
+    setState(nextState)
+    await persistState(nextState, t('Group deleted'))
   }
 
   const defaultUseAutoGroupField = (
@@ -404,8 +486,9 @@ export function GroupsPage() {
     (summaryQuery.isLoading && !summaryQuery.data)
 
   return (
-    <SectionPageLayout stackActionsOnMobile>
-      <SectionPageLayout.Title>{t('Groups')}</SectionPageLayout.Title>
+    <>
+      <SectionPageLayout stackActionsOnMobile>
+        <SectionPageLayout.Title>{t('Groups')}</SectionPageLayout.Title>
       <SectionPageLayout.Actions>
         <Button
           size='sm'
@@ -437,7 +520,11 @@ export function GroupsPage() {
               )}
             </p>
             {summaryQuery.data ? (
-              <GroupOverview groups={summaryQuery.data.groups} />
+              <GroupOverview
+                groups={summaryQuery.data.groups}
+                saving={saving}
+                onDeleteGroup={setDeleteTarget}
+              />
             ) : null}
             <div className='flex flex-col gap-3'>
               <div className='flex items-center gap-2'>
@@ -463,6 +550,21 @@ export function GroupsPage() {
           </div>
         )}
       </SectionPageLayout.Content>
-    </SectionPageLayout>
+      </SectionPageLayout>
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+        title={t('Delete group')}
+        desc={t('Delete group "{{name}}"? This removes it from the group settings.', {
+          name: deleteTarget?.name ?? '',
+        })}
+        confirmText={t('Delete')}
+        handleConfirm={() => void handleConfirmDelete()}
+        isLoading={saving}
+        className='sm:max-w-sm'
+      />
+    </>
   )
 }

@@ -211,7 +211,7 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 		}
 		names := make([]string, 0, len(configured))
 		for name := range configured {
-			if keyword == "" || strings.Contains(strings.ToLower(name), strings.ToLower(keyword)) {
+			if modelNameMatchesKeyword(name, keyword) {
 				names = append(names, name)
 			}
 		}
@@ -484,12 +484,41 @@ func GetPreferredModelOwnerChannelTypes(modelNames []string, groups []string) (m
 	return result, nil
 }
 
+const normalizedModelSearchSQL = "LOWER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(model_name, ''), '-', ''), '_', ''), ' ', ''), '.', ''))"
+const normalizedDisplayNameSearchSQL = "LOWER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(display_name, ''), '-', ''), '_', ''), ' ', ''), '.', ''))"
+
+func normalizeModelSearchText(value string) string {
+	normalized := strings.ToLower(strings.TrimSpace(value))
+	normalized = strings.NewReplacer("-", "", "_", "", " ", "", ".", "").Replace(normalized)
+	return normalized
+}
+
+func modelNameMatchesKeyword(name, keyword string) bool {
+	if keyword == "" {
+		return true
+	}
+	trimmedKeyword := strings.TrimSpace(keyword)
+	if strings.Contains(strings.ToLower(name), strings.ToLower(trimmedKeyword)) {
+		return true
+	}
+	normalizedKeyword := normalizeModelSearchText(trimmedKeyword)
+	if normalizedKeyword == "" {
+		return true
+	}
+	return strings.Contains(normalizeModelSearchText(name), normalizedKeyword)
+}
+
 func SearchModels(keyword string, vendor string, status string, syncOfficial string, offset int, limit int) ([]*Model, int64, error) {
 	var models []*Model
 	db := DB.Model(&Model{})
 	if keyword != "" {
 		like := "%" + keyword + "%"
-		db = db.Where("model_name LIKE ? OR description LIKE ? OR tags LIKE ?", like, like, like)
+		normalized := "%" + normalizeModelSearchText(keyword) + "%"
+		db = db.Where(
+			"model_name LIKE ? OR display_name LIKE ? OR description LIKE ? OR tags LIKE ? OR "+
+				normalizedModelSearchSQL+" LIKE ? OR "+normalizedDisplayNameSearchSQL+" LIKE ?",
+			like, like, like, like, normalized, normalized,
+		)
 	}
 	if vendor != "" {
 		if vid, err := strconv.Atoi(vendor); err == nil {
