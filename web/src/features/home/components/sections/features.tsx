@@ -114,7 +114,7 @@ export function Features(_props: FeaturesProps) {
                 key={feature.id}
                 delay={i * 80}
                 animation='fade-up'
-                className='group border-border/50 bg-card/40 hover:border-orange-500/40 relative overflow-hidden rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(249,115,22,0.45)]'
+                className='group border-border/50 bg-card/40 hover:border-orange-500/40 relative overflow-hidden rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(var(--home-glow-1),0.45)]'
               >
                 {/* Corner glow */}
                 <div

@@ -745,3 +745,29 @@ For commercial licensing, please contact support@quantumnous.com
     display: none;
   }
 }
+
+/* Home landing accent switch:
+ *   Abliterated  -> orange (default tokens)
+ *   Originais    -> green (overrides the Tailwind orange/amber vars used by
+ *                   the landing sections, plus the inline glow rgb vars) */
+.home-theme-orange {
+  --home-glow-1: 249, 115, 22;
+  --home-glow-2: 245, 158, 11;
+  --home-glow-3: 234, 88, 12;
+}
+
+.home-theme-green {
+  --home-glow-1: 16, 185, 129;
+  --home-glow-2: 52, 211, 153;
+  --home-glow-3: 5, 150, 105;
+  --color-orange-300: oklch(0.845 0.143 164.978);
+  --color-orange-400: oklch(0.765 0.177 163.223);
+  --color-orange-500: oklch(0.696 0.17 162.48);
+  --color-orange-600: oklch(0.596 0.145 163.225);
+  --color-orange-700: oklch(0.508 0.118 165.612);
+  --color-amber-300: oklch(0.845 0.143 164.978);
+  --color-amber-400: oklch(0.765 0.177 163.223);
+  --color-amber-500: oklch(0.696 0.17 162.48);
+  --color-amber-600: oklch(0.596 0.145 163.225);
+  --color-amber-700: oklch(0.508 0.118 165.612);
+}

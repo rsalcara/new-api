@@ -22,18 +22,20 @@ import { useTranslation } from 'react-i18next'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
-import { BRAND_NAME } from '@/lib/constants'
+import { BRAND_NAME, DEFAULT_LOGO } from '@/lib/constants'
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
-const MODEL_CHIPS = ['GLM-5.3', 'Claude', 'GPT', 'Gemini', 'DeepSeek', 'MiMo'] as const
-
 export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
-  const { systemName, logo, loading } = useSystemConfig()
+  const { logo, loading } = useSystemConfig()
   const currentYear = new Date().getFullYear()
+  // O logo padrão (/logo.png, só o símbolo) é trocado pela marca completa no
+  // login; se o admin enviou um logo próprio, usamos o dele.
+  const logoSrc =
+    !logo || logo === DEFAULT_LOGO ? '/brand/infinitehub-logo.png' : logo
 
   return (
     <div className='bg-background text-foreground relative grid min-h-svh lg:grid-cols-[1.05fr_1fr]'>
@@ -57,25 +59,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
         <Link
           to='/'
-          className='relative flex w-fit items-center gap-3 transition-opacity hover:opacity-85'
+          className='relative w-fit transition-opacity hover:opacity-85'
         >
-          <div className='relative size-10 shrink-0'>
-            {loading ? (
-              <Skeleton className='absolute inset-0 rounded-xl' />
-            ) : (
-              <img
-                src={logo}
-                alt={t('Logo')}
-                className='size-10 rounded-xl object-contain'
-              />
-            )}
-          </div>
           {loading ? (
-            <Skeleton className='h-5 w-28' />
+            <Skeleton className='h-20 w-28 rounded-xl' />
           ) : (
-            <span className='text-lg font-semibold tracking-tight'>
-              {systemName}
-            </span>
+            <img
+              src={logoSrc}
+              alt={t('Logo')}
+              className='h-16 w-auto max-w-[280px] object-contain lg:h-20'
+            />
           )}
         </Link>
 
@@ -98,7 +91,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
           <p className='text-muted-foreground max-w-md text-sm leading-relaxed md:text-base'>
             {t(
-              'Abliterated, GLM, Claude, GPT, Gemini and MiMo models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.'
+              'Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.'
             )}
           </p>
 
@@ -107,15 +100,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
               <Flame className='size-3.5' />
               Abliterated
             </span>
-            {MODEL_CHIPS.map((model) => (
-              <span
-                key={model}
-                className='border-border/40 bg-muted/15 text-foreground/80 flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium'
-              >
-                <span className='size-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-400' />
-                {model}
-              </span>
-            ))}
+            <span className='border-border/40 bg-muted/15 text-foreground/80 flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium'>
+              <span className='size-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-400' />
+              {t('Original models')}
+            </span>
           </div>
 
           <div className='border-border/60 overflow-hidden rounded-2xl border bg-[#0e0e11] shadow-2xl'>
@@ -145,24 +133,15 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <main className='relative flex min-h-svh flex-col'>
         {/* Mobile brand header */}
         <div className='relative z-10 flex items-center justify-between p-4 lg:hidden'>
-          <Link to='/' className='flex items-center gap-2.5'>
-            <div className='relative size-8 shrink-0'>
-              {loading ? (
-                <Skeleton className='absolute inset-0 rounded-lg' />
-              ) : (
-                <img
-                  src={logo}
-                  alt={t('Logo')}
-                  className='size-8 rounded-lg object-contain'
-                />
-              )}
-            </div>
+          <Link to='/' className='flex items-center'>
             {loading ? (
-              <Skeleton className='h-4 w-24' />
+              <Skeleton className='h-10 w-16 rounded-lg' />
             ) : (
-              <span className='text-sm font-semibold tracking-tight'>
-                {systemName}
-              </span>
+              <img
+                src={logoSrc}
+                alt={t('Logo')}
+                className='h-10 w-auto max-w-[150px] object-contain'
+              />
             )}
           </Link>
           <Link

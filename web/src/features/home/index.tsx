@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -26,7 +26,7 @@ import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { CTA, Features, Hero, HowItWorks, ModelsShowcase } from './components'
 import { PromoBanner } from './components/promo-banner'
 import { useHomePageContent } from './hooks'
 
@@ -37,6 +37,13 @@ export function Home() {
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const { content, isLoaded, isUrl } = useHomePageContent()
+  // Abliterated = orange, Originais = green (switches the whole landing accent)
+  const [accent, setAccent] = useState<'orange' | 'green'>(() => {
+    if (typeof window === 'undefined') return 'orange'
+    return new URLSearchParams(window.location.search).get('accent') === 'green'
+      ? 'green'
+      : 'orange'
+  })
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -132,11 +139,21 @@ export function Home() {
       showMainContainer={false}
       topBanner={<PromoBanner />}
     >
-      <Hero isAuthenticated={isAuthenticated} />
-      <Stats />
-      <Features />
-      <HowItWorks />
-      <CTA isAuthenticated={isAuthenticated} />
+      <div
+        className={
+          accent === 'green' ? 'home-theme-green' : 'home-theme-orange'
+        }
+      >
+        <Hero isAuthenticated={isAuthenticated} />
+        <ModelsShowcase
+          accent={accent}
+          onAccentChange={setAccent}
+          isAuthenticated={isAuthenticated}
+        />
+        <Features />
+        <HowItWorks />
+        <CTA isAuthenticated={isAuthenticated} />
+      </div>
       <Footer />
     </PublicLayout>
   )

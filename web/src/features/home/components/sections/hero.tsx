@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, BookOpen, Check, Flame } from 'lucide-react'
+import { ArrowRight, BookOpen, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -29,17 +29,6 @@ interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
-
-// Order matters: the core product (Abliterated) always comes first.
-const MODEL_BADGES = [
-  'Abliterated',
-  'GLM-5.3',
-  'Claude',
-  'GPT',
-  'Gemini',
-  'DeepSeek',
-  'MiMo',
-] as const
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
@@ -83,9 +72,9 @@ export function Hero(props: HeroProps) {
         className='pointer-events-none absolute inset-0 -z-10 opacity-70 dark:opacity-45'
         style={{
           background: [
-            'radial-gradient(ellipse 55% 45% at 12% 8%, rgba(249,115,22,0.30) 0%, transparent 65%)',
-            'radial-gradient(ellipse 45% 40% at 88% 18%, rgba(245,158,11,0.24) 0%, transparent 70%)',
-            'radial-gradient(ellipse 45% 35% at 50% 95%, rgba(234,88,12,0.14) 0%, transparent 70%)',
+            'radial-gradient(ellipse 55% 45% at 12% 8%, rgba(var(--home-glow-1),0.30) 0%, transparent 65%)',
+            'radial-gradient(ellipse 45% 40% at 88% 18%, rgba(var(--home-glow-2),0.24) 0%, transparent 70%)',
+            'radial-gradient(ellipse 45% 35% at 50% 95%, rgba(var(--home-glow-3),0.14) 0%, transparent 70%)',
           ].join(', '),
         }}
       />
@@ -125,7 +114,7 @@ export function Hero(props: HeroProps) {
             style={{ animationDelay: '120ms' }}
           >
             {t(
-              'Abliterated, GLM, Claude, GPT, Gemini and MiMo models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.'
+              'Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.'
             )}
           </p>
 
@@ -174,40 +163,6 @@ export function Hero(props: HeroProps) {
             <span>
               {t('Works with any OpenAI-compatible client')}
             </span>
-          </div>
-
-          {/* Model badges */}
-          <div
-            className='landing-animate-fade-up mt-8 w-full max-w-xl opacity-0'
-            style={{ animationDelay: '260ms' }}
-          >
-            <div className='mb-3 flex flex-col gap-1'>
-              <span className='text-muted-foreground/50 text-[10px] font-bold tracking-[0.15em] uppercase'>
-                {t('Models available')}
-              </span>
-            </div>
-            <div className='flex flex-wrap items-center gap-2'>
-              {MODEL_BADGES.map((model) => {
-                const isCore = model === 'Abliterated'
-                return (
-                  <span
-                    key={model}
-                    className={
-                      isCore
-                        ? 'border-orange-500/60 flex items-center gap-1.5 rounded-full border bg-gradient-to-r from-orange-500/25 via-amber-400/20 to-orange-500/25 px-3.5 py-1.5 text-xs font-semibold text-orange-600 shadow-[0_0_18px_-6px_rgba(249,115,22,0.7)] dark:text-orange-300'
-                        : 'border-border/40 bg-muted/15 text-foreground/80 hover:border-orange-500/40 hover:bg-orange-500/10 hover:text-foreground flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-300'
-                    }
-                  >
-                    {isCore ? (
-                      <Flame className='size-3.5' />
-                    ) : (
-                      <span className='size-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-400' />
-                    )}
-                    {model}
-                  </span>
-                )
-              })}
-            </div>
           </div>
         </div>
 
