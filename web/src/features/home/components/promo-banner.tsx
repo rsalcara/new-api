@@ -101,7 +101,10 @@ export function PromoBanner() {
   const inner = (
     <>
       {banner.badge ? (
-        <span className='rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-orange-600 uppercase shadow-sm'>
+        <span
+          className='rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase shadow-sm'
+          style={{ color: 'rgb(var(--home-glow-3, 234, 88, 12))' }}
+        >
           {banner.badge}
         </span>
       ) : null}
@@ -124,7 +127,11 @@ export function PromoBanner() {
     <div
       role='region'
       aria-label={t('Promotional banner')}
-      className='relative w-full overflow-hidden bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500 text-white'
+      className='relative w-full overflow-hidden text-white'
+      style={{
+        background:
+          'linear-gradient(90deg, rgb(var(--home-glow-3, 234, 88, 12)) 0%, rgb(var(--home-glow-1, 249, 115, 22)) 45%, rgb(var(--home-glow-2, 245, 158, 11)) 100%)',
+      }}
     >
       <div
         aria-hidden

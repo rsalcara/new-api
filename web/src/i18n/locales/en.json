@@ -7919,6 +7919,12 @@
     "fastest of the DeepSeek line": "fastest of the DeepSeek line",
     "the fastest": "the fastest",
     "Original weights \u00b7 unmodified": "Original weights \u00b7 unmodified",
-    "Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.": "Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard."
+    "Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.": "Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.",
+    "About InfiniteHub": "About InfiniteHub",
+    "Abliterated model specialists": "Abliterated model specialists",
+    "Specialists in abliterated models.": "Specialists in abliterated models.",
+    "We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy \u2014 no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.": "We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy \u2014 no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.",
+    "For those who need the model exactly as released \u2014 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.": "For those who need the model exactly as released \u2014 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.",
+    "Zero data retention \u2014 total privacy for your work": "Zero data retention \u2014 total privacy for your work"
   }
 }

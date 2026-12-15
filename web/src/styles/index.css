@@ -771,3 +771,18 @@ For commercial licensing, please contact support@quantumnous.com
   --color-amber-600: oklch(0.596 0.145 163.225);
   --color-amber-700: oklch(0.508 0.118 165.612);
 }
+
+/* Applied to <html> while the green (Originais) accent is active, so global
+ * tokens such as the header primary button follow the theme too. */
+.home-theme-green-root {
+  --primary: oklch(0.596 0.145 163.225);
+  --ring: oklch(0.596 0.145 163.225);
+  --home-glow-1: 16, 185, 129;
+  --home-glow-2: 52, 211, 153;
+  --home-glow-3: 5, 150, 105;
+}
+
+.dark .home-theme-green-root {
+  --primary: oklch(0.696 0.17 162.48);
+  --ring: oklch(0.696 0.17 162.48);
+}

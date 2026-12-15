@@ -35,7 +35,8 @@ import type { PricingModel } from '@/features/pricing/types'
 import { toIntlLocale } from '@/i18n/languages'
 import { cn } from '@/lib/utils'
 
-export type HomeAccent = 'orange' | 'green'
+import type { HomeAccent } from '../../lib/accent'
+export type { HomeAccent }
 
 interface ModelsShowcaseProps {
   accent: HomeAccent
@@ -262,8 +263,8 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
     value === null ? '—' : currency.format(value)
 
   return (
-    <section id='modelos' className='relative z-10 px-6 py-16 md:py-24'>
-      <div className='mx-auto max-w-6xl'>
+    <section id='modelos' className='relative z-10 px-6 pt-4 pb-16 md:pt-6 md:pb-24'>
+      <div className='mx-auto max-w-7xl'>
         {/* Mode switch — também troca o tema da página (laranja ↔ verde) */}
         <div className='mb-8 flex flex-col items-center gap-3'>
           <p className='text-xs font-semibold tracking-[0.2em] text-orange-500 uppercase dark:text-orange-400'>
@@ -328,7 +329,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
             </div>
           )}
 
-          <div className='relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10'>
+          <div className='relative grid gap-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-8 xl:gap-12'>
             {/* ---------------- Left column ---------------- */}
             <div className='flex flex-col gap-5'>
               <div className='flex flex-wrap items-center gap-3'>
@@ -482,7 +483,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
             </div>
 
             {/* ---------------- Right column: pricing panel ---------------- */}
-            <div className='border-border/60 bg-background/40 flex min-w-0 flex-col gap-4 rounded-2xl border p-4 md:p-6'>
+            <div className='border-border/60 bg-background/40 flex min-w-0 flex-col gap-4 rounded-2xl border p-5 md:p-7'>
               <div className='flex flex-wrap items-baseline justify-between gap-2'>
                 <h3 className='text-lg font-bold tracking-tight'>
                   {t('Prices per 1M tokens')}
@@ -495,17 +496,17 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
               </div>
 
               <div className='overflow-x-auto'>
-                <div className='min-w-[430px]'>
+                <div className='min-w-[560px]'>
                   {/* header */}
                   {isOriginal ? (
-                    <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_58px_66px_66px] gap-2 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
+                    <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_60px_68px_68px] gap-x-3 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
                       <span>{t('Model')}</span>
                       <span className='text-right'>{t('Speed')}</span>
                       <span className='text-right'>{t('Input')}</span>
                       <span className='text-right'>{t('Output')}</span>
                     </div>
                   ) : (
-                    <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_62px_62px_62px_46px] gap-2 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
+                    <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_68px_68px_68px_54px] gap-x-3 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
                       <span>{t('Model')}</span>
                       <span className='text-right'>{t('Input')}</span>
                       <span className='text-right'>{t('Output')}</span>
@@ -525,10 +526,10 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                       <div
                         key={row.id}
                         className={cn(
-                          'border-border/30 grid items-center gap-2 border-b py-2.5 last:border-0',
+                          'border-border/30 grid items-center gap-x-3 border-b py-3 last:border-0',
                           isOriginal
-                            ? 'grid-cols-[minmax(0,1fr)_58px_66px_66px]'
-                            : 'grid-cols-[minmax(0,1fr)_62px_62px_62px_46px]'
+                            ? 'grid-cols-[minmax(0,1fr)_60px_68px_68px]'
+                            : 'grid-cols-[minmax(0,1fr)_68px_68px_68px_54px]'
                         )}
                       >
                         <div className='min-w-0'>

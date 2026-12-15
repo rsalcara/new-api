@@ -90,8 +90,11 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </h1>
 
           <p className='text-muted-foreground max-w-md text-sm leading-relaxed md:text-base'>
+            <strong className='text-foreground font-semibold'>
+              {t('Specialists in abliterated models.')}
+            </strong>{' '}
             {t(
-              'Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.'
+              'We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.'
             )}
           </p>
 

@@ -17,22 +17,25 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, BookOpen, Check } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 
+import type { HomeAccent } from '../../lib/accent'
 import { HeroTerminalDemo } from '../hero-terminal-demo'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
+  accent?: HomeAccent
 }
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const isOriginal = props.accent === 'green'
   const docsUrl =
     (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
 
@@ -65,7 +68,7 @@ export function Hero(props: HeroProps) {
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 pt-28 pb-16 md:pt-36 md:pb-24 lg:pt-40 lg:pb-28'>
+    <section className='relative z-10 overflow-hidden px-6 pt-28 pb-4 md:pt-36 md:pb-6 lg:pt-40 lg:pb-8'>
       {/* Orange radial glow background (brand identity) */}
       <div
         aria-hidden
@@ -96,7 +99,11 @@ export function Hero(props: HeroProps) {
               <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75' />
               <span className='relative inline-flex size-1.5 rounded-full bg-orange-500 dark:bg-orange-400' />
             </span>
-            <span>{t('Unified AI API')}</span>
+            <span>
+              {isOriginal
+                ? t('Original models')
+                : t('Abliterated model specialists')}
+            </span>
           </div>
 
           <h1
@@ -113,9 +120,18 @@ export function Hero(props: HeroProps) {
             className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
             style={{ animationDelay: '120ms' }}
           >
-            {t(
-              'Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.'
-            )}
+            <strong className='text-foreground font-semibold'>
+              {isOriginal
+                ? t('Original weights from the manufacturers, unmodified.')
+                : t('Specialists in abliterated models.')}
+            </strong>{' '}
+            {isOriginal
+              ? t(
+                  'For those who need the model exactly as released — 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.'
+                )
+              : t(
+                  'We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.'
+                )}
           </p>
 
           <div
@@ -154,14 +170,18 @@ export function Hero(props: HeroProps) {
             )}
           </div>
 
-          {/* Compatible hint */}
+          {/* Compatible + zero-retention hints */}
           <div
-            className='landing-animate-fade-up text-muted-foreground/70 mt-5 flex items-center gap-1.5 text-xs opacity-0'
+            className='landing-animate-fade-up text-muted-foreground/70 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs opacity-0'
             style={{ animationDelay: '220ms' }}
           >
-            <Check className='size-3.5 text-orange-500' />
-            <span>
+            <span className='inline-flex items-center gap-1.5'>
+              <Check className='size-3.5 text-orange-500' />
               {t('Works with any OpenAI-compatible client')}
+            </span>
+            <span className='inline-flex items-center gap-1.5'>
+              <ShieldCheck className='size-3.5 text-orange-500' />
+              {t('Zero data retention — total privacy for your work')}
             </span>
           </div>
         </div>
