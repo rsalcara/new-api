@@ -16,7 +16,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Copy, Flame, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import {
+  Copy,
+  FileText,
+  Flame,
+  Image as ImageIcon,
+  ShieldCheck,
+  Sparkles,
+  Type,
+  Video,
+  Volume2,
+  Zap,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -31,28 +42,57 @@ import { toIntlLocale } from '@/i18n/languages'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
+type ModalityKey = 'text' | 'image' | 'audio' | 'video' | 'file'
+
 type ParsedModelMeta = {
   context: string | null
   maxOutput: string | null
   speed: string | null
   quantization: string | null
-  modalities: string | null
+  modalities: ModalityKey[]
   available: boolean
 }
 
-const MODALITY_TRANSLATIONS: Record<string, string> = {
-  texto: 'Text',
-  imagem: 'Image',
-  imagens: 'Images',
-  áudio: 'Audio',
-  audio: 'Audio',
-  vídeo: 'Video',
-  video: 'Video',
-  arquivo: 'File',
-  arquivos: 'Files',
-  documento: 'Document',
-  documentos: 'Documents',
+const MODALITY_ALIASES: Record<string, ModalityKey> = {
+  texto: 'text',
+  text: 'text',
+  imagem: 'image',
+  imagens: 'image',
+  image: 'image',
+  images: 'image',
+  áudio: 'audio',
+  audio: 'audio',
+  áudios: 'audio',
+  audios: 'audio',
+  vídeo: 'video',
+  video: 'video',
+  vídeos: 'video',
+  videos: 'video',
+  arquivo: 'file',
+  arquivos: 'file',
+  file: 'file',
+  files: 'file',
+  documento: 'file',
+  documentos: 'file',
+  document: 'file',
+  documents: 'file',
 }
+
+const MODALITY_LABEL_KEYS: Record<ModalityKey, string> = {
+  text: 'Text',
+  image: 'Image',
+  audio: 'Audio',
+  video: 'Video',
+  file: 'File',
+}
+
+const MODALITY_ICONS = {
+  text: Type,
+  image: ImageIcon,
+  audio: Volume2,
+  video: Video,
+  file: FileText,
+} as const
 
 const QUANTIZATION_PATTERN =
   /\b(NVFP4|MXFP4|MXFP8|FP8|FP4|INT8|INT4|BF16|FP16|AWQ|GPTQ)\b/i
@@ -127,16 +167,20 @@ function parseModelTagBadges(raw?: string): ModelTagBadge[] {
     })
 }
 
-function localizeModalities(raw: string, language: string): string {
-  if (!language.toLowerCase().startsWith('en')) return raw.trim()
-  return raw
-    .split(/\s*(?:,|\be\b|\band\b)\s*/i)
-    .map((part) => {
-      const key = part.trim().toLowerCase()
-      return MODALITY_TRANSLATIONS[key] ?? part.trim()
-    })
-    .filter(Boolean)
-    .join(', ')
+function normalizeModality(raw: string): ModalityKey | null {
+  const key = raw.trim().toLowerCase()
+  return MODALITY_ALIASES[key] ?? null
+}
+
+function parseModalities(raw: string): ModalityKey[] {
+  const result: ModalityKey[] = []
+  for (const part of raw.split(/\s*(?:,|\be\b|\band\b)\s*/i)) {
+    const modality = normalizeModality(part)
+    if (modality && !result.includes(modality)) {
+      result.push(modality)
+    }
+  }
+  return result
 }
 
 function formatTokenCount(value: number | undefined): string | null {
@@ -152,7 +196,7 @@ function formatTokenCount(value: number | undefined): string | null {
   return String(value)
 }
 
-function parseModelMeta(model: PricingModel, language: string): ParsedModelMeta {
+function parseModelMeta(model: PricingModel): ParsedModelMeta {
   const description = model.description ?? ''
 
   const contextMatch = description.match(
@@ -180,13 +224,18 @@ function parseModelMeta(model: PricingModel, language: string): ParsedModelMeta 
     ? quantizationMatch[1].toUpperCase()
     : null
 
-  let modalities: string | null = null
+  const modalities: ModalityKey[] = []
   if (modalitiesMatch) {
-    modalities = localizeModalities(modalitiesMatch[1], language)
+    for (const modality of parseModalities(modalitiesMatch[1])) {
+      if (!modalities.includes(modality)) modalities.push(modality)
+    }
   } else if (model.input_modalities?.length) {
-    modalities = model.input_modalities
-      .map((item) => item.charAt(0).toUpperCase() + item.slice(1))
-      .join(', ')
+    for (const item of model.input_modalities) {
+      const modality = normalizeModality(item)
+      if (modality && !modalities.includes(modality)) {
+        modalities.push(modality)
+      }
+    }
   }
 
   const hasUnavailableText = /indispon[ií]vel|unavailable|offline/i.test(
@@ -299,8 +348,28 @@ function ModelRow(props: {
       <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {meta.context ?? '—'}
       </td>
-      <td className='text-muted-foreground px-2 py-2.5 text-[11px] whitespace-nowrap'>
-        {meta.modalities ?? '—'}
+      <td className='px-2 py-2.5'>
+        {meta.modalities.length > 0 ? (
+          <div className='flex flex-wrap items-center gap-1'>
+            {meta.modalities.map((modality) => {
+              const Icon = MODALITY_ICONS[modality]
+              const label = t(MODALITY_LABEL_KEYS[modality])
+              return (
+                <span
+                  key={modality}
+                  role='img'
+                  aria-label={label}
+                  title={label}
+                  className='border-border/70 bg-muted/40 text-muted-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md border'
+                >
+                  <Icon className='size-3.5' aria-hidden='true' />
+                </span>
+              )
+            })}
+          </div>
+        ) : (
+          <span className='text-muted-foreground text-[11px]'>—</span>
+        )}
       </td>
       <td className='px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap'>
         {meta.speed ?? '—'}
@@ -428,7 +497,7 @@ function ModelsTableCard(props: {
                 key={model.model_name}
                 model={model}
                 priceFormatter={priceFormatter}
-                meta={parseModelMeta(model, props.locale)}
+                meta={parseModelMeta(model)}
                 availableLabel={availableLabel}
                 unavailableLabel={unavailableLabel}
               />
