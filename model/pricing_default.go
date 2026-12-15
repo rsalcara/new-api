@@ -64,7 +64,6 @@ var defaultVendorIcons = map[string]string{
 	"Kuaishou":         "Kling.Color",
 	"Jimeng":         "Jimeng.Color",
 	"Vidu":       "Vidu",
-	"Microsoft":         "AzureAI",
 	"Microsoft":  "AzureAI",
 	"Azure":      "AzureAI",
 }
