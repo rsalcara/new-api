@@ -77,7 +77,7 @@ const ABLITERATED_ROWS: ShowcaseRow[] = [
   },
   {
     id: 'deepseek-v4.1-flash-abliterated-fast',
-    name: 'DeepSeek V4.1 Flash 1017 Fast Abliterated',
+    name: 'DeepSeek V4.1 Flash 1214 Fast Abliterated',
     tagLiteral: '250 tok/s',
     hot: true,
   },
@@ -98,8 +98,16 @@ const ABLITERATED_ROWS: ShowcaseRow[] = [
 
 const ORIGINAL_ROWS: ShowcaseRow[] = [
   {
+    id: 'deepseek-v4.1-flash-1214',
+    name: 'DeepSeek V4.1 Flash 1214',
+    tagLiteral: 'Fast',
+    hot: true,
+    specMax: '128K',
+    speed: 170,
+  },
+  {
     id: 'deepseek-v4.1-flash-fast',
-    name: 'DeepSeek V4.1 Fast',
+    name: 'DeepSeek V4.1 Flash 1017',
     tagKey: 'fastest of the DeepSeek line',
     hot: true,
     specMax: '256K',
@@ -126,7 +134,7 @@ const ORIGINAL_ROWS: ShowcaseRow[] = [
     speed: 200,
   },
   {
-    id: 'kimi-k3.1-pro-fast',
+    id: 'kimi-3.1-pro-fast',
     name: 'Kimi K3.1 Pro Fast',
     badgeKey: 'NEW',
     tagKey: 'the fastest',
@@ -149,7 +157,7 @@ const ORIGINAL_ROWS: ShowcaseRow[] = [
 const ABLITERATED_HIGHLIGHTS = [
   {
     em: '⚡',
-    name: 'DeepSeek V4.1 Flash 1017 Fast Abliterated',
+    name: 'DeepSeek V4.1 Flash 1214 Fast Abliterated',
     descKey: '250 tok/s, the fastest',
   },
   { em: '🔥', name: 'GLM 5.3 Abliterated', descKey: 'flagship' },
