@@ -178,13 +178,22 @@ func UpdateModelMeta(c *gin.Context) {
 			common.ApiError(c, err)
 			return
 		}
-		// 名称冲突检查
-		if dup, err := model.IsModelNameDuplicated(m.Id, m.ModelName); err != nil {
+		var existing model.Model
+		if err := model.DB.First(&existing, m.Id).Error; err != nil {
 			common.ApiError(c, err)
 			return
-		} else if dup {
-			common.ApiErrorT(c, "Model name already exists")
-			return
+		}
+		// Only reject renaming metadata to a name another row already uses.
+		// Keeping the current name must remain editable even if legacy duplicate
+		// rows exist in the database.
+		if existing.ModelName != m.ModelName {
+			if dup, err := model.IsModelNameDuplicated(m.Id, m.ModelName); err != nil {
+				common.ApiError(c, err)
+				return
+			} else if dup {
+				common.ApiErrorT(c, "Model name already exists")
+				return
+			}
 		}
 
 		if err := m.Update(); err != nil {
