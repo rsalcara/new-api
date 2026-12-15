@@ -17,14 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { FileWarning } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
+import { Footer } from '@/components/layout/components/footer'
 import { RichContent } from '@/components/rich-content'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { PromoBanner } from '@/features/home/components/promo-banner'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 
 import type { LegalDocumentResponse } from './types'
@@ -34,6 +36,67 @@ type LegalDocumentProps = {
   queryKey: string
   fetchDocument: () => Promise<LegalDocumentResponse>
   emptyMessage: string
+}
+
+const LEGAL_MARKDOWN_CLASSES = [
+  'max-w-none text-[15px]',
+  '[&>h1:first-child]:hidden',
+  '[&_h2]:mt-10 [&_h2]:scroll-mt-28 [&_h2]:border-b [&_h2]:border-border/40 [&_h2]:pb-2 [&_h2]:text-xl [&_h2]:font-bold',
+  '[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-orange-600 dark:[&_h3]:text-orange-300',
+  '[&_p]:leading-relaxed [&_p]:text-foreground/80',
+  '[&_strong]:font-semibold [&_strong]:text-foreground',
+  '[&_a]:text-orange-500 dark:[&_a]:text-orange-400 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:opacity-80',
+  '[&_li::marker]:text-orange-500',
+  '[&_ul]:pl-5 [&_ol]:pl-5',
+  '[&_table]:my-5 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:rounded-xl [&_table]:border [&_table]:border-border/60',
+  '[&_thead]:bg-muted/40',
+  '[&_th]:border-b [&_th]:border-border/50 [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground',
+  '[&_th:first-child]:whitespace-nowrap [&_td:first-child]:whitespace-nowrap',
+  '[&_td]:border-b [&_td]:border-border/40 [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:text-sm',
+  '[&_tr:last-child_td]:border-b-0',
+  '[&_blockquote]:rounded-r-lg [&_blockquote]:border-l-2 [&_blockquote]:border-orange-500 [&_blockquote]:bg-orange-500/5 [&_blockquote]:py-2 [&_blockquote]:pl-4',
+  '[&_hr]:my-8 [&_hr]:border-border/50',
+  '[&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_code]:text-orange-600 dark:[&_code]:text-orange-300',
+].join(' ')
+
+function LegalShell(props: { title: string; children: React.ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
+      <div className='relative overflow-hidden px-6 pt-28 pb-16 md:pt-36 md:pb-20'>
+        {/* Orange glow — same pattern as the docs page */}
+        <div
+          aria-hidden
+          className='pointer-events-none absolute inset-0 -z-10 opacity-60 dark:opacity-40'
+          style={{
+            background: [
+              'radial-gradient(ellipse 55% 45% at 12% 8%, rgba(249,115,22,0.22) 0%, transparent 65%)',
+              'radial-gradient(ellipse 45% 40% at 88% 18%, rgba(245,158,11,0.16) 0%, transparent 70%)',
+            ].join(', '),
+          }}
+        />
+        <div className='mx-auto max-w-3xl'>
+          <nav className='text-muted-foreground mb-6 flex items-center gap-2 text-xs'>
+            <Link to='/' className='hover:text-foreground transition-colors'>
+              {t('Home')}
+            </Link>
+            <span className='text-muted-foreground/40'>/</span>
+            <span className='text-foreground/80'>{props.title}</span>
+          </nav>
+          <div className='mb-8 space-y-2'>
+            <p className='text-xs font-semibold tracking-[0.2em] text-orange-500 uppercase dark:text-orange-400'>
+              {t('Legal')}
+            </p>
+            <h1 className='text-3xl font-bold tracking-tight md:text-4xl'>
+              {props.title}
+            </h1>
+          </div>
+          {props.children}
+        </div>
+      </div>
+      <Footer />
+    </PublicLayout>
+  )
 }
 
 export function LegalDocument({
@@ -57,88 +120,77 @@ export function LegalDocument({
 
   if (isLoading) {
     return (
-      <PublicLayout>
-        <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
-          <Skeleton className='h-8 w-[45%]' />
+      <LegalShell title={title}>
+        <div className='space-y-4'>
           <Skeleton className='h-4 w-full' />
-          <Skeleton className='h-4 w-[90%]' />
-          <Skeleton className='h-4 w-[80%]' />
+          <Skeleton className='h-4 w-[92%]' />
+          <Skeleton className='h-4 w-[85%]' />
+          <Skeleton className='mt-10 h-6 w-[35%]' />
+          <Skeleton className='h-4 w-full' />
+          <Skeleton className='h-4 w-[88%]' />
+          <Skeleton className='h-4 w-[60%]' />
         </div>
-      </PublicLayout>
+      </LegalShell>
     )
   }
 
   if (!success || !hasContent) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card className='border-dashed'>
-            <CardHeader className='flex flex-row items-center gap-4'>
-              <div className='bg-muted rounded-lg p-2'>
-                <FileWarning className='text-muted-foreground h-5 w-5' />
-              </div>
-              <div className='space-y-1'>
-                <CardTitle className='text-lg font-semibold'>{title}</CardTitle>
-                <p className='text-muted-foreground text-sm'>
-                  {data?.message || emptyMessage}
-                </p>
-              </div>
-            </CardHeader>
-          </Card>
+      <LegalShell title={title}>
+        <div className='border-border/50 bg-card/40 flex items-start gap-4 rounded-2xl border p-6'>
+          <div className='flex size-11 shrink-0 items-center justify-center rounded-xl border border-orange-500/20 bg-gradient-to-br from-orange-500/15 to-amber-400/10 text-orange-500 dark:text-orange-400'>
+            <FileWarning className='size-5' />
+          </div>
+          <div className='space-y-1'>
+            <p className='text-base font-semibold'>{title}</p>
+            <p className='text-muted-foreground text-sm'>
+              {data?.message || emptyMessage}
+            </p>
+          </div>
         </div>
-      </PublicLayout>
+      </LegalShell>
     )
   }
 
   if (isUrl) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card>
-            <CardHeader>
-              <CardTitle>{title}</CardTitle>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              <p className='text-muted-foreground text-sm'>
-                {t(
-                  'The administrator configured an external link for this document.'
-                )}
-              </p>
-              <Button
-                render={
-                  <a
-                    href={rawContent}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                  />
-                }
-              >
-                {t('View document')}
-              </Button>
-            </CardContent>
-          </Card>
+      <LegalShell title={title}>
+        <div className='border-border/50 bg-card/40 space-y-4 rounded-2xl border p-6'>
+          <p className='text-muted-foreground text-sm'>
+            {t(
+              'The administrator configured an external link for this document.'
+            )}
+          </p>
+          <Button
+            className='h-11 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:brightness-110'
+            render={
+              <a href={rawContent} target='_blank' rel='noopener noreferrer' />
+            }
+          >
+            {t('View document')}
+          </Button>
         </div>
-      </PublicLayout>
+      </LegalShell>
     )
   }
 
   return (
-    <PublicLayout showMainContainer={!contentIsHtml}>
+    <LegalShell title={title}>
       {contentIsHtml ? (
-        <RichContent mode='html' htmlVariant='isolated' content={rawContent} />
-      ) : (
-        <div className='mx-auto max-w-4xl space-y-6 py-12'>
-          <div className='space-y-2'>
-            <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
-          </div>
-
+        <div className='border-border/50 overflow-hidden rounded-2xl border'>
           <RichContent
-            mode='markdown'
+            mode='html'
+            htmlVariant='isolated'
             content={rawContent}
-            className='prose-neutral dark:prose-invert max-w-none'
           />
         </div>
+      ) : (
+        <RichContent
+          mode='markdown'
+          content={rawContent}
+          className={LEGAL_MARKDOWN_CLASSES}
+        />
       )}
-    </PublicLayout>
+    </LegalShell>
   )
 }
