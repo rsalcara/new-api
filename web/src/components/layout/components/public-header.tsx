@@ -209,7 +209,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         <div
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            scrolled ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
+            scrolled ? 'max-w-6xl px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
           )}
         >
           <nav
@@ -221,7 +221,12 @@ export function PublicHeader(props: PublicHeaderProps) {
             )}
           >
             {/* Logo */}
-            <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
+            <div
+              className={cn(
+                '@container/system-brand flex min-w-0 items-center gap-1',
+                scrolled ? 'w-10 flex-none' : 'flex-1 lg:min-w-36'
+              )}
+            >
               <Link
                 to={homeUrl}
                 className='group flex min-w-0 items-center gap-2.5'
@@ -243,11 +248,16 @@ export function PublicHeader(props: PublicHeaderProps) {
                   )}
                 </span>
               </Link>
-              <SystemUpdateAction presentation='version' />
+              {!scrolled && <SystemUpdateAction presentation='version' />}
             </div>
 
             {/* Desktop nav */}
-            <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
+            <div
+              className={cn(
+                'hidden min-w-0 items-center gap-0.5 lg:flex',
+                scrolled && 'ml-4 flex-1'
+              )}
+            >
               {links.map((link) => {
                 const isActive = pathname === link.href
                 if (link.external) {
@@ -290,11 +300,12 @@ export function PublicHeader(props: PublicHeaderProps) {
                 )
               })}
 
-              {(showLanguageSwitcher ||
-                showThemeSwitch ||
-                showNotifications) && (
-                <div className='bg-border/40 mx-2 h-4 w-px' />
-              )}
+              <div className='ml-auto flex items-center gap-0.5'>
+                {(showLanguageSwitcher ||
+                  showThemeSwitch ||
+                  showNotifications) && (
+                  <div className='bg-border/40 mx-2 h-4 w-px' />
+                )}
 
               {showLanguageSwitcher && <LanguageSwitcher />}
               {showThemeSwitch && <ThemeSwitch />}
@@ -317,6 +328,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                   {authContent}
                 </>
               )}
+              </div>
             </div>
 
             {/* Mobile: compact actions + hamburger */}
