@@ -92,6 +92,8 @@ type AppHeaderProps = {
    * @default true
    */
   showProfileDropdown?: boolean
+  /** Optional strip rendered above the header row (e.g. promo banner). */
+  topBanner?: React.ReactNode
 }
 
 export function AppHeader({
@@ -103,6 +105,7 @@ export function AppHeader({
   showNotifications = true,
   showConfigDrawer = true,
   showProfileDropdown = true,
+  topBanner,
 }: AppHeaderProps) {
   // Prioritize dynamically generated links from backend
   const dynamicLinks = useTopNavLinks()
@@ -112,7 +115,7 @@ export function AppHeader({
   const notifications = useNotifications()
 
   return (
-    <Header>
+    <Header topBanner={topBanner}>
       <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
         <SystemBrand variant='inline' />
         <SystemUpdateAction presentation='version' />

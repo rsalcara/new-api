@@ -63,12 +63,18 @@ function isExternalHttpLink(link: string): boolean {
   return link.startsWith('https://') || link.startsWith('http://')
 }
 
+export type PromoBannerController = {
+  banner: BannerConfig | null
+  visible: boolean
+  dismiss: () => void
+}
+
 /**
- * Orange promotional strip shown at the very top of the home page.
- * Configured by admins under System Settings → Content → Top Banner.
+ * Shared state for the promo banner. Used by layouts that need to know
+ * whether the banner is visible (to offset the header height) and by the
+ * banner component itself.
  */
-export function PromoBanner() {
-  const { t } = useTranslation()
+export function usePromoBanner(): PromoBannerController {
   const { status } = useStatus()
   const banner = useMemo(() => {
     if (!status || status.banner_enabled !== true) return null
@@ -83,12 +89,11 @@ export function PromoBanner() {
     }
   })
 
-  if (!banner) return null
+  const bannerKey = banner ? `${banner.badge}|${banner.text}|${banner.link}` : ''
+  const visible = Boolean(banner) && dismissedKey !== bannerKey
 
-  const bannerKey = `${banner.badge}|${banner.text}|${banner.link}`
-  if (dismissedKey === bannerKey) return null
-
-  const handleDismiss = () => {
+  const dismiss = () => {
+    if (!bannerKey) return
     try {
       sessionStorage.setItem(DISMISS_STORAGE_KEY, bannerKey)
     } catch {
@@ -96,6 +101,21 @@ export function PromoBanner() {
     }
     setDismissedKey(bannerKey)
   }
+
+  return { banner, visible, dismiss }
+}
+
+/**
+ * Orange promotional strip shown at the very top of the home page and
+ * authenticated layout. Configured by admins under
+ * System Settings → Content → Top Banner.
+ */
+export function PromoBanner(props: { controller?: PromoBannerController } = {}) {
+  const { t } = useTranslation()
+  const internal = usePromoBanner()
+  const { banner, visible, dismiss } = props.controller ?? internal
+
+  if (!banner || !visible) return null
 
   const hasLink = Boolean(banner.link)
   const inner = (
@@ -127,7 +147,7 @@ export function PromoBanner() {
     <div
       role='region'
       aria-label={t('Promotional banner')}
-      className='relative w-full overflow-hidden text-white'
+      className='relative h-9 w-full shrink-0 overflow-hidden text-white'
       style={{
         background:
           'linear-gradient(90deg, rgb(var(--home-glow-3, 234, 88, 12)) 0%, rgb(var(--home-glow-1, 249, 115, 22)) 45%, rgb(var(--home-glow-2, 245, 158, 11)) 100%)',
@@ -137,7 +157,7 @@ export function PromoBanner() {
         aria-hidden
         className='pointer-events-none absolute inset-0 bg-[radial-gradient(60%_140%_at_50%_0%,rgba(255,255,255,0.28),transparent_60%)]'
       />
-      <div className='relative mx-auto flex max-w-7xl items-center justify-center gap-2 px-10 py-2'>
+      <div className='relative mx-auto flex h-full max-w-7xl items-center justify-center gap-2 px-10'>
         {hasLink && isInternalLink(banner.link) ? (
           <Link to={banner.link} className={linkClassName}>
             {inner}
@@ -159,7 +179,7 @@ export function PromoBanner() {
       </div>
       <button
         type='button'
-        onClick={handleDismiss}
+        onClick={dismiss}
         aria-label={t('Dismiss')}
         className='absolute top-1/2 right-2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white'
       >

@@ -786,3 +786,45 @@ For commercial licensing, please contact support@quantumnous.com
   --primary: oklch(0.696 0.17 162.48);
   --ring: oklch(0.696 0.17 162.48);
 }
+
+/* Collapsed setup guide bar: subtle orange tint with a soft pulse. */
+@keyframes setup-guide-collapsed-pulse {
+  0%,
+  100% {
+    border-color: color-mix(in oklch, #f97316 32%, var(--border));
+    box-shadow:
+      0 1px 2px 0 rgba(0, 0, 0, 0.05),
+      0 0 0 0 rgba(249, 115, 22, 0);
+  }
+  50% {
+    border-color: color-mix(in oklch, #f97316 55%, var(--border));
+    box-shadow:
+      0 1px 2px 0 rgba(0, 0, 0, 0.05),
+      0 0 16px -2px rgba(249, 115, 22, 0.22);
+  }
+}
+
+.setup-guide-collapsed {
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklch, #f97316 12%, var(--card)) 0%,
+    color-mix(in oklch, #fb923c 6%, var(--card)) 45%,
+    var(--card) 100%
+  );
+  animation: setup-guide-collapsed-pulse 3s ease-in-out infinite;
+}
+
+.dark .setup-guide-collapsed {
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklch, #f97316 16%, var(--card)) 0%,
+    color-mix(in oklch, #fb923c 8%, var(--card)) 45%,
+    var(--card) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-guide-collapsed {
+    animation: none;
+  }
+}
