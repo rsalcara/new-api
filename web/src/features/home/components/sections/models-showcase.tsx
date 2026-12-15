@@ -274,7 +274,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
 
   return (
     <section id='modelos' className='relative z-10 px-6 pt-4 pb-16 md:pt-6 md:pb-24'>
-      <div className='mx-auto max-w-7xl'>
+      <div className='mx-auto max-w-[1520px]'>
         {/* Mode switch — também troca o tema da página (laranja ↔ verde) */}
         <div className='mb-8 flex flex-col items-center gap-3'>
           <p className='text-xs font-semibold tracking-[0.2em] text-orange-500 uppercase dark:text-orange-400'>
@@ -337,7 +337,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
             </div>
           )}
 
-          <div className='relative grid gap-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-8 xl:gap-12'>
+          <div className='relative grid gap-8 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] lg:gap-8 xl:gap-12'>
             {/* ---------------- Left column ---------------- */}
             <div className='flex flex-col gap-5'>
               <div className='flex flex-wrap items-center gap-3'>

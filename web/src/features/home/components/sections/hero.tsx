@@ -184,6 +184,21 @@ export function Hero(props: HeroProps) {
               {t('Zero data retention — total privacy for your work')}
             </span>
           </div>
+
+          <div
+            className='landing-animate-fade-up border-emerald-500/25 bg-emerald-500/[0.08] text-foreground/85 dark:border-emerald-400/20 dark:bg-emerald-400/[0.08] mt-4 flex max-w-xl items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed opacity-0'
+            style={{ animationDelay: '260ms' }}
+          >
+            <ShieldCheck
+              className='mt-0.5 size-4 shrink-0 text-emerald-500'
+              aria-hidden='true'
+            />
+            <span>
+              {t(
+                'All requests are anonymized before forwarding and there is no way to link them to your account or IP address. We have a zero data retention policy.'
+              )}
+            </span>
+          </div>
         </div>
 
         {/* Right Column: Hero Terminal API Demo */}
