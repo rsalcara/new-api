@@ -22,7 +22,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 // System Configuration Defaults
 export const BRAND_NAME = 'InfiniteHUB'
-export const DEFAULT_SYSTEM_NAME = 'New API'
+export const DEFAULT_SYSTEM_NAME = 'InfiniteHub'
 export const DEFAULT_LOGO = '/logo.png?v=2'
 
 // LocalStorage Keys

@@ -61,7 +61,6 @@ export function LanguageSwitcher() {
       >
         <LanguageFlag
           code={currentLanguage}
-          className='h-4 w-6'
           title={t('Change language')}
         />
         <span className='sr-only'>{t('Change language')}</span>
@@ -73,7 +72,7 @@ export function LanguageSwitcher() {
             onClick={() => handleChangeLanguage(lang.code)}
             className='gap-2'
           >
-            <LanguageFlag code={lang.code} className='h-3.5 w-5' />
+            <LanguageFlag code={lang.code} />
             <span>{t(`language.${lang.label}`)}</span>
             <Check
               size={14}

@@ -5673,7 +5673,6 @@
     "Abliterated and original models behind a single OpenAI-compatible API. Automatic failover, transparent per-token billing and a complete dashboard.": "Modelos abliterated e originais em uma única API compatível com OpenAI. Failover automático, cobrança transparente por token e painel completo.",
     "About InfiniteHub": "Sobre a InfiniteHub",
     "Abliterated model specialists": "Especialistas em modelos abliterated",
-    "Specialists in abliterated models.": "Especialistas em modelos abliterated.",
     "We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.": "Testamos recusas de forma incansável, prompt a prompt, para garantir uma assertividade precisa — sem falsos positivos, sem surpresas. Tudo em uma única API compatível com OpenAI, com failover automático, cobrança transparente por token e painel completo.",
     "For those who need the model exactly as released — 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.": "Para quem precisa do modelo exatamente como foi lançado — contexto de 1M, visão e cache inteligente. Tudo na mesma API compatível com OpenAI, com failover automático, cobrança transparente por token e painel completo.",
     "Zero data retention — total privacy for your work": "Zero retenção de dados — privacidade total para o seu trabalho",
@@ -5681,6 +5680,7 @@
     "One key, one base URL. OpenAI and Anthropic compatible.": "Uma chave, uma base URL. Compatível com OpenAI e Anthropic.",
     "More in the docs": "Mais na documentação",
     "Agent self setup": "Configurar agente",
-    "Quickstart": "Início rápido"
+    "Quickstart": "Início rápido",
+    "We are specialists in abliterated models.": "Somos especialistas em modelos abliterated."
   }
 }

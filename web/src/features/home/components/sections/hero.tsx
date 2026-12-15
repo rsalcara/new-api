@@ -123,7 +123,7 @@ export function Hero(props: HeroProps) {
             <strong className='text-foreground font-semibold'>
               {isOriginal
                 ? t('Original weights from the manufacturers, unmodified.')
-                : t('Specialists in abliterated models.')}
+                : t('We are specialists in abliterated models.')}
             </strong>{' '}
             {isOriginal
               ? t(
