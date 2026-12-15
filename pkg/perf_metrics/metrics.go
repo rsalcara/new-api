@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -50,12 +51,18 @@ func RecordRelayResult(ctx context.Context, info *relaycommon.RelayInfo, apiErr 
 		ttftMs = info.FirstResponseTime.Sub(info.StartTime).Milliseconds()
 	}
 	latencyMs := now.Sub(info.StartTime).Milliseconds()
-	generationMs := latencyMs
-	if hasTtft {
-		generationMs = now.Sub(info.FirstResponseTime).Milliseconds()
-	}
-	if generationMs <= 0 {
-		generationMs = latencyMs
+
+	// Throughput is decode speed: only successful streamed responses have a
+	// first-token timestamp that separates prompt/prefill time from generation.
+	// Non-stream responses and failed partial streams would otherwise produce
+	// values that cannot be compared with the provider's tok/s rating.
+	outputTokens := int64(0)
+	generationMs := int64(0)
+	if outcome == OutcomeSuccess && hasTtft && info.PerformanceOutputTokens > 0 {
+		if elapsed := now.Sub(info.FirstResponseTime).Milliseconds(); elapsed > 0 {
+			outputTokens = info.PerformanceOutputTokens
+			generationMs = elapsed
+		}
 	}
 	Record(Sample{
 		Model:        info.OriginModelName,
@@ -64,7 +71,7 @@ func RecordRelayResult(ctx context.Context, info *relaycommon.RelayInfo, apiErr 
 		TtftMs:       ttftMs,
 		HasTtft:      hasTtft,
 		Success:      outcome == OutcomeSuccess,
-		OutputTokens: info.PerformanceOutputTokens,
+		OutputTokens: outputTokens,
 		GenerationMs: generationMs,
 	})
 }
@@ -176,15 +183,7 @@ func Query(params QueryParams) (QueryResult, error) {
 			model:    row.ModelName,
 			group:    row.Group,
 			bucketTs: row.BucketTs,
-		}, counters{
-			requestCount:   row.RequestCount,
-			successCount:   row.SuccessCount,
-			totalLatencyMs: row.TotalLatencyMs,
-			ttftSumMs:      row.TtftSumMs,
-			ttftCount:      row.TtftCount,
-			outputTokens:   row.OutputTokens,
-			generationMs:   row.GenerationMs,
-		})
+		}, countersFromPerfMetric(row))
 	}
 
 	hotBuckets.Range(func(key, value any) bool {
@@ -248,14 +247,7 @@ func QuerySummaryAll(hours int, groups []string, recentModels ...string) (Summar
 
 	modelBuckets := map[string]map[int64]counters{}
 	for _, row := range rows {
-		value := counters{
-			requestCount:   row.RequestCount,
-			successCount:   row.SuccessCount,
-			totalLatencyMs: row.TotalLatencyMs,
-			outputTokens:   row.OutputTokens,
-			generationMs:   row.GenerationMs,
-		}
-		mergeModelBucket(modelBuckets, row.ModelName, row.BucketTs, value)
+		mergeModelBucket(modelBuckets, row.ModelName, row.BucketTs, countersFromSummaryBucket(row))
 	}
 
 	hotBuckets.Range(func(key, value any) bool {
@@ -315,10 +307,12 @@ func QuerySummaryAll(hours int, groups []string, recentModels ...string) (Summar
 		}
 		all.requestCount += total.requestCount
 		all.successCount += total.successCount
+		all.latencyCount += total.latencyCount
 		all.totalLatencyMs += total.totalLatencyMs
+		all.successLatencyMs += total.successLatencyMs
 		all.outputTokens += total.outputTokens
 		all.generationMs += total.generationMs
-		avgLatency := total.totalLatencyMs / total.requestCount
+		avgLatency := avgLatencyMs(total)
 		successRate := float64(total.successCount) / float64(total.requestCount) * 100
 		avgTps := 0.0
 		if total.generationMs > 0 {
@@ -350,7 +344,9 @@ func mergeModelTotals(totals map[string]counters, modelName string, value counte
 	current := totals[modelName]
 	current.requestCount += value.requestCount
 	current.successCount += value.successCount
+	current.latencyCount += value.latencyCount
 	current.totalLatencyMs += value.totalLatencyMs
+	current.successLatencyMs += value.successLatencyMs
 	current.ttftSumMs += value.ttftSumMs
 	current.ttftCount += value.ttftCount
 	current.outputTokens += value.outputTokens
@@ -368,7 +364,9 @@ func mergeModelBucket(modelBuckets map[string]map[int64]counters, modelName stri
 	current := modelBuckets[modelName][bucketTs]
 	current.requestCount += value.requestCount
 	current.successCount += value.successCount
+	current.latencyCount += value.latencyCount
 	current.totalLatencyMs += value.totalLatencyMs
+	current.successLatencyMs += value.successLatencyMs
 	current.ttftSumMs += value.ttftSumMs
 	current.ttftCount += value.ttftCount
 	current.outputTokens += value.outputTokens
@@ -437,12 +435,30 @@ func mergeCounters(merged map[bucketKey]counters, key bucketKey, value counters)
 	current := merged[key]
 	current.requestCount += value.requestCount
 	current.successCount += value.successCount
+	current.latencyCount += value.latencyCount
 	current.totalLatencyMs += value.totalLatencyMs
+	current.successLatencyMs += value.successLatencyMs
 	current.ttftSumMs += value.ttftSumMs
 	current.ttftCount += value.ttftCount
 	current.outputTokens += value.outputTokens
 	current.generationMs += value.generationMs
 	merged[key] = current
+}
+
+// IsExcludedPerfMetricGroup reports whether a group should stay measured and
+// visible per group while not influencing paid-model aggregates. The free
+// group has no quality guarantees, so its traffic is excluded from summaries.
+func IsExcludedPerfMetricGroup(group string) bool {
+	normalized := strings.ToLower(strings.TrimSpace(group))
+	normalized = strings.NewReplacer(
+		"á", "a", "à", "a", "â", "a", "ã", "a", "ä", "a",
+		"é", "e", "ê", "e", "è", "e",
+		"í", "i", "î", "i",
+		"ó", "o", "ô", "o", "õ", "o", "ö", "o",
+		"ú", "u", "û", "u", "ü", "u",
+		"ç", "c",
+	).Replace(normalized)
+	return normalized == "gratis"
 }
 
 func buildQueryResult(modelName string, merged map[bucketKey]counters) QueryResult {
@@ -456,7 +472,9 @@ func buildQueryResult(modelName string, merged map[bucketKey]counters) QueryResu
 			groupBuckets[key.group] = map[int64]counters{}
 		}
 		groupBuckets[key.group][key.bucketTs] = value
-		mergeModelBucket(modelBuckets, modelName, key.bucketTs, value)
+		if !IsExcludedPerfMetricGroup(key.group) {
+			mergeModelBucket(modelBuckets, modelName, key.bucketTs, value)
+		}
 	}
 
 	groups := make([]string, 0, len(groupBuckets))
@@ -483,23 +501,29 @@ func buildQueryResult(modelName string, merged map[bucketKey]counters) QueryResu
 			value := buckets[ts]
 			total.requestCount += value.requestCount
 			total.successCount += value.successCount
+			total.latencyCount += value.latencyCount
 			total.totalLatencyMs += value.totalLatencyMs
+			total.successLatencyMs += value.successLatencyMs
 			total.ttftSumMs += value.ttftSumMs
 			total.ttftCount += value.ttftCount
 			total.outputTokens += value.outputTokens
 			total.generationMs += value.generationMs
 			series = append(series, bucketPoint(ts, value))
 		}
-		all.requestCount += total.requestCount
-		all.successCount += total.successCount
-		all.totalLatencyMs += total.totalLatencyMs
-		all.outputTokens += total.outputTokens
-		all.generationMs += total.generationMs
+		if !IsExcludedPerfMetricGroup(group) {
+			all.requestCount += total.requestCount
+			all.successCount += total.successCount
+			all.latencyCount += total.latencyCount
+			all.totalLatencyMs += total.totalLatencyMs
+			all.successLatencyMs += total.successLatencyMs
+			all.outputTokens += total.outputTokens
+			all.generationMs += total.generationMs
+		}
 
 		results = append(results, GroupResult{
 			Group:        group,
 			AvgTtftMs:    avg(total.ttftSumMs, total.ttftCount),
-			AvgLatencyMs: avg(total.totalLatencyMs, total.requestCount),
+			AvgLatencyMs: avgLatencyMs(total),
 			SuccessRate:  successRate(total),
 			AvgTps:       avgTps(total),
 			Series:       series,
@@ -530,7 +554,7 @@ func summarize(total counters) *Summary {
 		return nil
 	}
 	return &Summary{
-		AvgLatencyMs: avg(total.totalLatencyMs, total.requestCount),
+		AvgLatencyMs: avgLatencyMs(total),
 		SuccessRate:  math.Round(successRate(total)*100) / 100,
 		AvgTps:       math.Round(avgTps(total)*100) / 100,
 	}
@@ -540,10 +564,70 @@ func bucketPoint(ts int64, value counters) BucketPoint {
 	return BucketPoint{
 		Ts:           ts,
 		AvgTtftMs:    avg(value.ttftSumMs, value.ttftCount),
-		AvgLatencyMs: avg(value.totalLatencyMs, value.requestCount),
+		AvgLatencyMs: avgLatencyMs(value),
 		SuccessRate:  successRate(value),
 		AvgTps:       avgTps(value),
 	}
+}
+
+// countersFromPerfMetric converts a persisted bucket into the in-memory
+// counters. Rows recorded before success_latency_ms existed are classified as
+// legacy: an all-success legacy bucket still keeps its original latency and
+// throughput values, while a bucket mixed with failures is skipped for those
+// two metrics so timeout/error waits do not distort successful-request speed.
+func countersFromPerfMetric(row model.PerfMetric) counters {
+	c := counters{
+		requestCount:   row.RequestCount,
+		successCount:   row.SuccessCount,
+		totalLatencyMs: row.TotalLatencyMs,
+		ttftSumMs:      row.TtftSumMs,
+		ttftCount:      row.TtftCount,
+	}
+	if row.SuccessCount <= 0 {
+		return c
+	}
+	if row.SuccessLatencyMs > 0 {
+		c.latencyCount = row.SuccessCount
+		c.successLatencyMs = row.SuccessLatencyMs
+		c.outputTokens = row.OutputTokens
+		c.generationMs = row.GenerationMs
+	} else if row.SuccessCount == row.RequestCount {
+		c.latencyCount = row.SuccessCount
+		c.successLatencyMs = row.TotalLatencyMs
+		c.outputTokens = row.OutputTokens
+		c.generationMs = row.GenerationMs
+	}
+	return c
+}
+
+func countersFromSummaryBucket(row model.PerfMetricSummaryBucket) counters {
+	c := counters{
+		requestCount:   row.RequestCount,
+		successCount:   row.SuccessCount,
+		totalLatencyMs: row.TotalLatencyMs,
+	}
+	if row.SuccessCount <= 0 {
+		return c
+	}
+	if row.SuccessLatencyMs > 0 {
+		c.latencyCount = row.SuccessCount
+		c.successLatencyMs = row.SuccessLatencyMs
+		c.outputTokens = row.OutputTokens
+		c.generationMs = row.GenerationMs
+	} else if row.SuccessCount == row.RequestCount {
+		c.latencyCount = row.SuccessCount
+		c.successLatencyMs = row.TotalLatencyMs
+		c.outputTokens = row.OutputTokens
+		c.generationMs = row.GenerationMs
+	}
+	return c
+}
+
+func avgLatencyMs(value counters) int64 {
+	if value.latencyCount <= 0 {
+		return 0
+	}
+	return value.successLatencyMs / value.latencyCount
 }
 
 func avg(sum int64, count int64) int64 {
@@ -579,6 +663,9 @@ func recordRedis(key bucketKey, sample Sample) {
 	pipe.HIncrBy(ctx, redisKey, "req", 1)
 	if sample.Success {
 		pipe.HIncrBy(ctx, redisKey, "ok", 1)
+		if sample.LatencyMs > 0 {
+			pipe.HIncrBy(ctx, redisKey, "ok_lat", sample.LatencyMs)
+		}
 	}
 	if sample.LatencyMs > 0 {
 		pipe.HIncrBy(ctx, redisKey, "lat", sample.LatencyMs)
@@ -587,7 +674,7 @@ func recordRedis(key bucketKey, sample Sample) {
 		pipe.HIncrBy(ctx, redisKey, "ttft", sample.TtftMs)
 		pipe.HIncrBy(ctx, redisKey, "ttft_n", 1)
 	}
-	if sample.OutputTokens > 0 && sample.GenerationMs > 0 {
+	if sample.Success && sample.OutputTokens > 0 && sample.GenerationMs > 0 {
 		pipe.HIncrBy(ctx, redisKey, "out", sample.OutputTokens)
 		pipe.HIncrBy(ctx, redisKey, "gen_ms", sample.GenerationMs)
 	}

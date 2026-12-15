@@ -141,11 +141,13 @@ func TestRecordTaskResultSamplesTerminalTasks(t *testing.T) {
 
 	assert.Equal(t, map[bucketKey]counters{
 		{model: "video-model", group: "a"}: {
-			requestCount:   2,
-			successCount:   1,
-			totalLatencyMs: 180000,
-			outputTokens:   5000,
-			generationMs:   100000,
+			requestCount:     2,
+			successCount:     1,
+			latencyCount:     1,
+			totalLatencyMs:   180000,
+			successLatencyMs: 120000,
+			outputTokens:     5000,
+			generationMs:     100000,
 		},
 	}, mergedHotBuckets())
 }
@@ -165,12 +167,40 @@ func TestRecordImmediateTaskResultSamplesSuccessOnly(t *testing.T) {
 	got := merged[bucketKey{model: "image-model", group: "a"}]
 	assert.GreaterOrEqual(t, got.totalLatencyMs, int64(2000))
 	assert.Equal(t, counters{
-		requestCount:   1,
-		successCount:   1,
-		totalLatencyMs: got.totalLatencyMs,
-		outputTokens:   4096,
-		generationMs:   got.totalLatencyMs,
+		requestCount:     1,
+		successCount:     1,
+		latencyCount:     1,
+		totalLatencyMs:   got.totalLatencyMs,
+		successLatencyMs: got.totalLatencyMs,
+		outputTokens:     4096,
+		generationMs:     got.totalLatencyMs,
 	}, got)
+}
+
+func TestFailedSamplesDoNotCountLatencyOrThroughput(t *testing.T) {
+	bucket := &atomicBucket{}
+	bucket.add(Sample{
+		LatencyMs:    5000,
+		Success:      false,
+		OutputTokens: 100,
+		GenerationMs: 1000,
+	})
+	bucket.add(Sample{
+		LatencyMs:    1500,
+		Success:      true,
+		OutputTokens: 90,
+		GenerationMs: 1200,
+	})
+	got := bucket.snapshot()
+	assert.Equal(t, int64(2), got.requestCount)
+	assert.Equal(t, int64(1), got.successCount)
+	assert.Equal(t, int64(5000+1500), got.totalLatencyMs)
+	assert.Equal(t, int64(1500), got.successLatencyMs)
+	assert.Equal(t, int64(1), got.latencyCount)
+	assert.Equal(t, int64(90), got.outputTokens)
+	assert.Equal(t, int64(1200), got.generationMs)
+	assert.Equal(t, int64(1500), avgLatencyMs(got))
+	assert.InDelta(t, 75.0, avgTps(got), 0.001)
 }
 
 func mergedHotBuckets() map[bucketKey]counters {
@@ -248,7 +278,7 @@ func TestPerformanceAggregationAndFlush(t *testing.T) {
 			before, err := Query(QueryParams{Model: "test-model", Hours: 24, AllowedGroups: groups})
 			require.NoError(t, err)
 			require.NotNil(t, before.Summary)
-			assert.Equal(t, Summary{SuccessRate: 99.01, AvgLatencyMs: 1009, AvgTps: 5}, *before.Summary)
+			assert.Equal(t, Summary{SuccessRate: 99.01, AvgLatencyMs: 1000, AvgTps: 5}, *before.Summary)
 			assert.Equal(t, start, before.WindowStart)
 			require.Len(t, before.Series, 1)
 			assert.Equal(t, hour, before.Series[0].Ts)
