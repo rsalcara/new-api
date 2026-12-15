@@ -203,6 +203,51 @@ func TestFailedSamplesDoNotCountLatencyOrThroughput(t *testing.T) {
 	assert.InDelta(t, 75.0, avgTps(got), 0.001)
 }
 
+func TestLegacyBucketsRequireStreamingTTFTForThroughput(t *testing.T) {
+	nonStream := model.PerfMetric{
+		RequestCount: 3, SuccessCount: 3, TotalLatencyMs: 96414,
+		OutputTokens: 243, GenerationMs: 96414,
+	}
+	got := countersFromPerfMetric(nonStream)
+	assert.Equal(t, int64(3), got.latencyCount)
+	assert.Equal(t, int64(96414), got.successLatencyMs)
+	assert.Zero(t, got.outputTokens)
+	assert.Zero(t, got.generationMs)
+
+	mixed := model.PerfMetric{
+		RequestCount: 7, SuccessCount: 7, TotalLatencyMs: 12293,
+		TtftCount: 3, TtftSumMs: 4309, OutputTokens: 581, GenerationMs: 7982,
+	}
+	got = countersFromPerfMetric(mixed)
+	assert.Zero(t, got.outputTokens)
+	assert.Zero(t, got.generationMs)
+
+	streamed := model.PerfMetric{
+		RequestCount: 4, SuccessCount: 4, TotalLatencyMs: 5000,
+		TtftCount: 4, TtftSumMs: 1000, OutputTokens: 400, GenerationMs: 4000,
+	}
+	got = countersFromPerfMetric(streamed)
+	assert.Equal(t, int64(400), got.outputTokens)
+	assert.Equal(t, int64(4000), got.generationMs)
+	assert.InDelta(t, 100.0, avgTps(got), 0.001)
+
+	summaryNonStream := model.PerfMetricSummaryBucket{
+		RequestCount: 3, SuccessCount: 3, TotalLatencyMs: 96414,
+		OutputTokens: 243, GenerationMs: 96414,
+	}
+	got = countersFromSummaryBucket(summaryNonStream)
+	assert.Zero(t, got.outputTokens)
+	assert.Zero(t, got.generationMs)
+
+	summaryStreamed := model.PerfMetricSummaryBucket{
+		RequestCount: 4, SuccessCount: 4, TotalLatencyMs: 5000,
+		TtftCount: 4, OutputTokens: 400, GenerationMs: 4000,
+	}
+	got = countersFromSummaryBucket(summaryStreamed)
+	assert.Equal(t, int64(400), got.outputTokens)
+	assert.Equal(t, int64(4000), got.generationMs)
+}
+
 func mergedHotBuckets() map[bucketKey]counters {
 	merged := map[bucketKey]counters{}
 	hotBuckets.Range(func(key, value any) bool {

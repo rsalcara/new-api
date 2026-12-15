@@ -572,9 +572,10 @@ func bucketPoint(ts int64, value counters) BucketPoint {
 
 // countersFromPerfMetric converts a persisted bucket into the in-memory
 // counters. Rows recorded before success_latency_ms existed are classified as
-// legacy: an all-success legacy bucket still keeps its original latency and
-// throughput values, while a bucket mixed with failures is skipped for those
-// two metrics so timeout/error waits do not distort successful-request speed.
+// legacy: an all-success legacy bucket still keeps its original latency, but
+// throughput is kept only when every successful request in the bucket was a
+// stream with TTFT. Legacy non-stream or mixed buckets would otherwise count
+// total latency (including prefill/queue time) as token generation time.
 func countersFromPerfMetric(row model.PerfMetric) counters {
 	c := counters{
 		requestCount:   row.RequestCount,
@@ -594,8 +595,10 @@ func countersFromPerfMetric(row model.PerfMetric) counters {
 	} else if row.SuccessCount == row.RequestCount {
 		c.latencyCount = row.SuccessCount
 		c.successLatencyMs = row.TotalLatencyMs
-		c.outputTokens = row.OutputTokens
-		c.generationMs = row.GenerationMs
+		if row.TtftCount > 0 && row.TtftCount == row.SuccessCount {
+			c.outputTokens = row.OutputTokens
+			c.generationMs = row.GenerationMs
+		}
 	}
 	return c
 }
@@ -605,6 +608,7 @@ func countersFromSummaryBucket(row model.PerfMetricSummaryBucket) counters {
 		requestCount:   row.RequestCount,
 		successCount:   row.SuccessCount,
 		totalLatencyMs: row.TotalLatencyMs,
+		ttftCount:      row.TtftCount,
 	}
 	if row.SuccessCount <= 0 {
 		return c
@@ -617,8 +621,10 @@ func countersFromSummaryBucket(row model.PerfMetricSummaryBucket) counters {
 	} else if row.SuccessCount == row.RequestCount {
 		c.latencyCount = row.SuccessCount
 		c.successLatencyMs = row.TotalLatencyMs
-		c.outputTokens = row.OutputTokens
-		c.generationMs = row.GenerationMs
+		if row.TtftCount > 0 && row.TtftCount == row.SuccessCount {
+			c.outputTokens = row.OutputTokens
+			c.generationMs = row.GenerationMs
+		}
 	}
 	return c
 }

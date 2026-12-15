@@ -9,18 +9,18 @@ import (
 
 // PerfMetric stores aggregated relay performance metrics for the model square.
 type PerfMetric struct {
-	Id             int    `json:"id" gorm:"primaryKey"`
-	ModelName      string `json:"model_name" gorm:"size:128;uniqueIndex:idx_perf_model_group_bucket,priority:1"`
-	Group          string `json:"group" gorm:"column:group;size:64;uniqueIndex:idx_perf_model_group_bucket,priority:2"`
-	BucketTs       int64  `json:"bucket_ts" gorm:"uniqueIndex:idx_perf_model_group_bucket,priority:3;index:idx_perf_bucket_ts"`
-	RequestCount     int64 `json:"-" gorm:"default:0"`
-	SuccessCount     int64 `json:"-" gorm:"default:0"`
-	TotalLatencyMs   int64 `json:"-" gorm:"default:0"`
-	SuccessLatencyMs int64 `json:"-" gorm:"column:success_latency_ms;default:0"`
-	TtftSumMs        int64 `json:"-" gorm:"default:0"`
-	TtftCount      int64  `json:"-" gorm:"default:0"`
-	OutputTokens   int64  `json:"-" gorm:"default:0"`
-	GenerationMs   int64  `json:"-" gorm:"default:0"`
+	Id               int    `json:"id" gorm:"primaryKey"`
+	ModelName        string `json:"model_name" gorm:"size:128;uniqueIndex:idx_perf_model_group_bucket,priority:1"`
+	Group            string `json:"group" gorm:"column:group;size:64;uniqueIndex:idx_perf_model_group_bucket,priority:2"`
+	BucketTs         int64  `json:"bucket_ts" gorm:"uniqueIndex:idx_perf_model_group_bucket,priority:3;index:idx_perf_bucket_ts"`
+	RequestCount     int64  `json:"-" gorm:"default:0"`
+	SuccessCount     int64  `json:"-" gorm:"default:0"`
+	TotalLatencyMs   int64  `json:"-" gorm:"default:0"`
+	SuccessLatencyMs int64  `json:"-" gorm:"column:success_latency_ms;default:0"`
+	TtftSumMs        int64  `json:"-" gorm:"default:0"`
+	TtftCount        int64  `json:"-" gorm:"default:0"`
+	OutputTokens     int64  `json:"-" gorm:"default:0"`
+	GenerationMs     int64  `json:"-" gorm:"default:0"`
 }
 
 func (PerfMetric) TableName() string {
@@ -43,9 +43,9 @@ func UpsertPerfMetric(metric *PerfMetric) error {
 			"total_latency_ms":   gorm.Expr("perf_metrics.total_latency_ms + ?", metric.TotalLatencyMs),
 			"success_latency_ms": gorm.Expr("perf_metrics.success_latency_ms + ?", metric.SuccessLatencyMs),
 			"ttft_sum_ms":        gorm.Expr("perf_metrics.ttft_sum_ms + ?", metric.TtftSumMs),
-			"ttft_count":       gorm.Expr("perf_metrics.ttft_count + ?", metric.TtftCount),
-			"output_tokens":    gorm.Expr("perf_metrics.output_tokens + ?", metric.OutputTokens),
-			"generation_ms":    gorm.Expr("perf_metrics.generation_ms + ?", metric.GenerationMs),
+			"ttft_count":         gorm.Expr("perf_metrics.ttft_count + ?", metric.TtftCount),
+			"output_tokens":      gorm.Expr("perf_metrics.output_tokens + ?", metric.OutputTokens),
+			"generation_ms":      gorm.Expr("perf_metrics.generation_ms + ?", metric.GenerationMs),
 		}),
 	}).Create(metric).Error
 }
@@ -67,6 +67,7 @@ type PerfMetricSummary struct {
 	SuccessCount     int64  `json:"success_count"`
 	TotalLatencyMs   int64  `json:"total_latency_ms"`
 	SuccessLatencyMs int64  `json:"success_latency_ms"`
+	TtftCount        int64  `json:"ttft_count"`
 	OutputTokens     int64  `json:"output_tokens"`
 	GenerationMs     int64  `json:"generation_ms"`
 }
@@ -78,6 +79,7 @@ type PerfMetricSummaryBucket struct {
 	SuccessCount     int64  `json:"success_count"`
 	TotalLatencyMs   int64  `json:"total_latency_ms"`
 	SuccessLatencyMs int64  `json:"success_latency_ms"`
+	TtftCount        int64  `json:"ttft_count"`
 	OutputTokens     int64  `json:"output_tokens"`
 	GenerationMs     int64  `json:"generation_ms"`
 }
@@ -85,7 +87,7 @@ type PerfMetricSummaryBucket struct {
 func GetPerfMetricsSummaryAll(startTs int64, endTs int64, groups []string) ([]PerfMetricSummary, error) {
 	var summaries []PerfMetricSummary
 	query := DB.Model(&PerfMetric{}).
-		Select("model_name, SUM(request_count) as request_count, SUM(success_count) as success_count, SUM(total_latency_ms) as total_latency_ms, SUM(success_latency_ms) as success_latency_ms, SUM(output_tokens) as output_tokens, SUM(generation_ms) as generation_ms").
+		Select("model_name, SUM(request_count) as request_count, SUM(success_count) as success_count, SUM(total_latency_ms) as total_latency_ms, SUM(success_latency_ms) as success_latency_ms, SUM(ttft_count) as ttft_count, SUM(output_tokens) as output_tokens, SUM(generation_ms) as generation_ms").
 		Where("bucket_ts >= ? AND bucket_ts <= ?", startTs, endTs)
 	if groups != nil {
 		if len(groups) == 0 {
@@ -103,7 +105,7 @@ func GetPerfMetricsSummaryAll(startTs int64, endTs int64, groups []string) ([]Pe
 func GetPerfMetricsSummaryBucketsAll(startTs int64, endTs int64, groups []string) ([]PerfMetricSummaryBucket, error) {
 	var summaries []PerfMetricSummaryBucket
 	query := DB.Model(&PerfMetric{}).
-		Select("model_name, bucket_ts, SUM(request_count) as request_count, SUM(success_count) as success_count, SUM(total_latency_ms) as total_latency_ms, SUM(success_latency_ms) as success_latency_ms, SUM(output_tokens) as output_tokens, SUM(generation_ms) as generation_ms").
+		Select("model_name, bucket_ts, SUM(request_count) as request_count, SUM(success_count) as success_count, SUM(total_latency_ms) as total_latency_ms, SUM(success_latency_ms) as success_latency_ms, SUM(ttft_count) as ttft_count, SUM(output_tokens) as output_tokens, SUM(generation_ms) as generation_ms").
 		Where("bucket_ts >= ? AND bucket_ts <= ?", startTs, endTs)
 	if groups != nil {
 		if len(groups) == 0 {
