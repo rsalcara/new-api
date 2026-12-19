@@ -177,9 +177,7 @@ export function UserAuthForm({
 
       if (res.success) {
         form.setValue('password', '')
-        if (await handleLoginResult(res.data, redirectTo)) {
-          toast.success(t('Welcome back!'))
-        }
+        await handleLoginResult(res.data, redirectTo)
       } else {
         handleServerError(createServerError(res, loginFailedMessage))
       }
@@ -218,9 +216,7 @@ export function UserAuthForm({
       const res = await wechatLoginByCode(wechatCode)
       if (res?.success) {
         handleWeChatDialogChange(false)
-        if (await handleLoginResult(res.data, redirectTo)) {
-          toast.success(t('Signed in via WeChat'))
-        }
+        await handleLoginResult(res.data, redirectTo)
       } else {
         handleServerError(createServerError(res, loginFailedMessage))
       }
@@ -270,9 +266,7 @@ export function UserAuthForm({
       }
 
       rememberPasskeyRPID(passkey.rpID)
-      if (await handleLoginResult(finish.data, redirectTo)) {
-        toast.success(t('Signed in with Passkey'))
-      }
+      await handleLoginResult(finish.data, redirectTo)
     } catch (error: unknown) {
       if (controller.signal.aborted) return
       if (error instanceof DOMException && error.name === 'NotAllowedError') {

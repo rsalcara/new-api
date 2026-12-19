@@ -99,6 +99,10 @@ func ValidateConsoleSettings(settingsStr string, settingType string) error {
 		return validateFAQ(settingsStr)
 	case "UptimeKumaGroups":
 		return validateUptimeKumaGroups(settingsStr)
+	case "Banner":
+		return validateBanner(settingsStr)
+	case "DashboardModels":
+		return validateDashboardModels(settingsStr)
 	default:
 		return common.NewMessage("Unknown setting type: {{type}}", map[string]any{"type": settingType})
 	}
@@ -327,4 +331,217 @@ func validateUptimeKumaGroups(groupsStr string) error {
 
 func GetUptimeKumaGroups() []map[string]any {
 	return getJSONList(GetConsoleSetting().UptimeKumaGroups)
+}
+
+// validateBanner validates the top promotional banner JSON object.
+// Shape: {"badge": "NEW", "text": "message", "link": "https://...", "link_text": "..."}
+func validateBanner(bannerStr string) error {
+	if strings.TrimSpace(bannerStr) == "" {
+		return nil
+	}
+	var banner map[string]any
+	if err := common.UnmarshalJsonStr(bannerStr, &banner); err != nil {
+		return common.NewMessage("Invalid banner format: {{error}}", map[string]any{"error": err.Error()})
+	}
+	if banner == nil {
+		return nil
+	}
+	textRaw, hasText := banner["text"]
+	text, textOK := textRaw.(string)
+	if hasText && textRaw != nil && !textOK {
+		return common.NewMessage("Banner message text must be a string")
+	}
+	if strings.TrimSpace(text) == "" {
+		return common.NewMessage("Banner message text is required")
+	}
+	if exceedsMaxCharacters(text, 200) {
+		return common.NewMessage("Banner message cannot exceed 200 characters")
+	}
+	if err := checkDangerousContent(text, 1, itemMessages{
+		unsafeContent: "Banner message contains disallowed content",
+	}); err != nil {
+		return err
+	}
+	badgeRaw, hasBadge := banner["badge"]
+	badge, badgeOK := badgeRaw.(string)
+	if hasBadge && badgeRaw != nil && !badgeOK {
+		return common.NewMessage("Banner badge must be a string")
+	}
+	if exceedsMaxCharacters(badge, 30) {
+		return common.NewMessage("Banner badge cannot exceed 30 characters")
+	}
+	if badge != "" {
+		if err := checkDangerousContent(badge, 1, itemMessages{
+			unsafeContent: "Banner badge contains disallowed content",
+		}); err != nil {
+			return err
+		}
+	}
+	linkRaw, hasLink := banner["link"]
+	link, linkOK := linkRaw.(string)
+	if hasLink && linkRaw != nil && !linkOK {
+		return common.NewMessage("Banner link must be a string")
+	}
+	if link != "" {
+		if exceedsMaxCharacters(link, 500) {
+			return common.NewMessage("Banner link cannot exceed 500 characters")
+		}
+		if strings.HasPrefix(link, "/") {
+			// Internal path (single slash only; "//host" would be protocol-relative,
+			// and browsers treat backslashes/control characters as separators).
+			if strings.HasPrefix(link, "//") || strings.ContainsAny(link, "\\\t\r\n") {
+				return common.NewMessage("Banner link has an invalid URL format")
+			}
+		} else {
+			if err := validateURL(link, 1, itemMessages{
+				invalidURL:    "Banner link has an invalid URL format",
+				unparsableURL: "Banner link has a URL that cannot be parsed: {{error}}",
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	linkTextRaw, hasLinkText := banner["link_text"]
+	linkText, linkTextOK := linkTextRaw.(string)
+	if hasLinkText && linkTextRaw != nil && !linkTextOK {
+		return common.NewMessage("Banner link text must be a string")
+	}
+	if exceedsMaxCharacters(linkText, 60) {
+		return common.NewMessage("Banner link text cannot exceed 60 characters")
+	}
+	if linkText != "" {
+		if err := checkDangerousContent(linkText, 1, itemMessages{
+			unsafeContent: "Banner link text contains disallowed content",
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// GetBanner returns the parsed promotional banner config, or nil when unset.
+func GetBanner() map[string]any {
+	bannerStr := GetConsoleSetting().Banner
+	if strings.TrimSpace(bannerStr) == "" {
+		return nil
+	}
+	var banner map[string]any
+	if err := common.UnmarshalJsonStr(bannerStr, &banner); err != nil {
+		return nil
+	}
+	return banner
+}
+
+// DashboardModelBoards holds the two independent model lists shown on the
+// dashboard overview. Abliterated models go to the orange table and
+// non-abliterated models go to the green table.
+type DashboardModelBoards struct {
+	Abliterated    []string `json:"abliterated"`
+	NonAbliterated []string `json:"non_abliterated"`
+}
+
+func uniqueDashboardModelNames(models []string) []string {
+	seen := make(map[string]struct{}, len(models))
+	result := make([]string, 0, len(models))
+	for _, model := range models {
+		name := strings.TrimSpace(model)
+		if name == "" {
+			continue
+		}
+		if _, exists := seen[name]; exists {
+			continue
+		}
+		seen[name] = struct{}{}
+		result = append(result, name)
+	}
+	return result
+}
+
+func splitLegacyDashboardModels(models []string) DashboardModelBoards {
+	boards := DashboardModelBoards{Abliterated: []string{}, NonAbliterated: []string{}}
+	for _, name := range uniqueDashboardModelNames(models) {
+		if strings.Contains(strings.ToLower(name), "abliterated") {
+			boards.Abliterated = append(boards.Abliterated, name)
+		} else {
+			boards.NonAbliterated = append(boards.NonAbliterated, name)
+		}
+	}
+	return boards
+}
+
+func parseDashboardModelBoards(modelsStr string) (DashboardModelBoards, error) {
+	empty := DashboardModelBoards{Abliterated: []string{}, NonAbliterated: []string{}}
+	trimmed := strings.TrimSpace(modelsStr)
+	if trimmed == "" {
+		return empty, nil
+	}
+	if strings.HasPrefix(trimmed, "[") {
+		var legacy []string
+		if err := common.UnmarshalJsonStr(trimmed, &legacy); err != nil {
+			return empty, err
+		}
+		return splitLegacyDashboardModels(legacy), nil
+	}
+	var boards DashboardModelBoards
+	if err := common.UnmarshalJsonStr(trimmed, &boards); err != nil {
+		return empty, err
+	}
+	boards.Abliterated = uniqueDashboardModelNames(boards.Abliterated)
+	boards.NonAbliterated = uniqueDashboardModelNames(boards.NonAbliterated)
+	if boards.Abliterated == nil {
+		boards.Abliterated = []string{}
+	}
+	if boards.NonAbliterated == nil {
+		boards.NonAbliterated = []string{}
+	}
+	return boards, nil
+}
+
+func validateDashboardModelList(models []string) error {
+	if len(models) > 200 {
+		return common.NewMessage("Dashboard models cannot exceed 200 entries")
+	}
+	for _, name := range models {
+		if exceedsMaxCharacters(name, 200) {
+			return common.NewMessage("Dashboard model name cannot exceed 200 characters")
+		}
+		if err := checkDangerousContent(name, 1, itemMessages{
+			unsafeContent: "Dashboard model name contains disallowed content",
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validateDashboardModels accepts both the legacy JSON array and the current
+// structured {abliterated, non_abliterated} object.
+func validateDashboardModels(modelsStr string) error {
+	boards, err := parseDashboardModelBoards(modelsStr)
+	if err != nil {
+		return common.NewMessage("Invalid dashboard models format: {{error}}", map[string]any{"error": err.Error()})
+	}
+	if err := validateDashboardModelList(boards.Abliterated); err != nil {
+		return err
+	}
+	return validateDashboardModelList(boards.NonAbliterated)
+}
+
+// GetDashboardModelBoards returns the configured dashboard boards (never nil).
+func GetDashboardModelBoards() DashboardModelBoards {
+	boards, err := parseDashboardModelBoards(GetConsoleSetting().DashboardModels)
+	if err != nil {
+		return DashboardModelBoards{Abliterated: []string{}, NonAbliterated: []string{}}
+	}
+	return boards
+}
+
+// GetDashboardModels returns the combined dashboard model list for legacy
+// consumers (never nil).
+func GetDashboardModels() []string {
+	boards := GetDashboardModelBoards()
+	all := make([]string, 0, len(boards.Abliterated)+len(boards.NonAbliterated))
+	all = append(all, boards.Abliterated...)
+	all = append(all, boards.NonAbliterated...)
+	return uniqueDashboardModelNames(all)
 }

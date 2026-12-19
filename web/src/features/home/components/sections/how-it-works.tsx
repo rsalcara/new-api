@@ -50,10 +50,10 @@ export function HowItWorks() {
   ]
 
   return (
-    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
+    <section className='border-border/40 relative z-10 border-t px-6 py-20 md:py-28'>
       <div className='mx-auto max-w-6xl'>
-        <AnimateInView className='mb-16 text-center md:mb-20'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
+        <AnimateInView className='mb-12 text-center md:mb-16'>
+          <p className='mb-3 text-xs font-semibold tracking-[0.2em] text-orange-700 uppercase dark:text-orange-400'>
             {t('How It Works')}
           </p>
           <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
@@ -70,10 +70,10 @@ export function HowItWorks() {
               className='relative flex flex-col items-center text-center'
             >
               <div className='relative mb-6'>
-                <div className='text-muted-foreground border-border/50 bg-muted/30 flex size-16 items-center justify-center rounded-2xl border transition-colors'>
+                <div className='border-orange-500/20 bg-gradient-to-br from-orange-500/10 to-amber-400/5 flex size-16 items-center justify-center rounded-2xl border text-orange-500 transition-colors dark:text-orange-400'>
                   {step.icon}
                 </div>
-                <div className='bg-foreground text-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-xs font-bold'>
+                <div className='absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-600 to-orange-700 text-xs font-bold text-white shadow-sm'>
                   {step.num}
                 </div>
               </div>

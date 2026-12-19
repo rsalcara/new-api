@@ -17,10 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2, Upload } from 'lucide-react'
+import { useRef, useState } from 'react'
 import type { Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import * as z from 'zod'
 
+import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
@@ -32,6 +36,10 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { handleServerError } from '@/lib/handle-server-error'
+import { DEFAULT_LOGO } from '@/lib/constants'
+
+import { uploadSystemLogo } from '../api'
 
 import { FormDirtyIndicator } from '../components/form-dirty-indicator'
 import { FormNavigationGuard } from '../components/form-navigation-guard'
@@ -46,11 +54,23 @@ import { useSettingsForm } from '../hooks/use-settings-form'
 import { useUpdateOption } from '../hooks/use-update-option'
 import { isValidTaskPublicAddress } from './task-public-address'
 
+function isValidLogoValue(value: string | undefined): boolean {
+  if (!value) return true
+  if (value.startsWith('/') && !value.startsWith('//')) return true
+  if (/^data:image\/(png|jpeg|webp|gif|ico);base64,/i.test(value)) return true
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 const _systemInfoSchema = z.object({
   SystemName: z.string().min(1),
   ServerAddress: z.string().optional(),
   TaskPublicAddress: z.string().refine(isValidTaskPublicAddress),
-  Logo: z.string().url().optional().or(z.literal('')),
+  Logo: z.string().refine(isValidLogoValue).optional().or(z.literal('')),
   Footer: z.string().optional(),
   About: z.string().optional(),
   HomePageContent: z.string().optional(),
@@ -106,7 +126,13 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
           'Enter an absolute HTTP(S) URL without credentials, query parameters, or fragments'
         ),
     }),
-    Logo: z.string().url().optional().or(z.literal('')),
+    Logo: z
+      .string()
+      .refine(isValidLogoValue, {
+        error: () => t('Enter a valid URL or a path starting with /'),
+      })
+      .optional()
+      .or(z.literal('')),
     Footer: z.string().optional(),
     About: z.string().optional(),
     HomePageContent: z.string().optional(),
@@ -141,6 +167,35 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
       },
     })
 
+  const [uploadingLogo, setUploadingLogo] = useState(false)
+  const logoFileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleLogoFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(t('Logo image must be at most 2MB'))
+      return
+    }
+    setUploadingLogo(true)
+    try {
+      const url = await uploadSystemLogo(file)
+      if (!url) {
+        toast.error(t('Failed to upload logo'))
+        return
+      }
+      form.setValue('Logo', url, { shouldDirty: true, shouldValidate: true })
+      toast.success(t('Logo uploaded. Click Save to apply.'))
+    } catch (error) {
+      handleServerError(error, t('Failed to upload logo'))
+    } finally {
+      setUploadingLogo(false)
+    }
+  }
+
   return (
     <>
       <FormNavigationGuard when={isDirty} />
@@ -151,7 +206,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
             <SettingsPageFormActions
               onSave={handleSubmit}
               onReset={handleReset}
-              isSaving={isSubmitting || updateOption.isPending}
+              isSaving={isSubmitting || updateOption.isPending || uploadingLogo}
               isResetDisabled={!isDirty}
             />
             <FormDirtyIndicator isDirty={isDirty} />
@@ -163,7 +218,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                   <FormItem>
                     <FormLabel>{t('System Name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t('New API')} {...field} />
+                      <Input placeholder='InfiniteHub' {...field} />
                     </FormControl>
                     <FormDescription>
                       {t('The name displayed across the application')}
@@ -220,12 +275,51 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('Logo URL')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t('https://example.com/logo.png')}
-                        {...field}
-                      />
-                    </FormControl>
+                    <div className='flex items-start gap-3'>
+                      <div className='border-border/60 bg-muted/20 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border'>
+                        <img
+                          src={field.value || DEFAULT_LOGO}
+                          alt={t('Logo')}
+                          className='size-full object-contain'
+                        />
+                      </div>
+                      <div className='min-w-0 flex-1 space-y-2'>
+                        <FormControl>
+                          <Input
+                            placeholder={t('https://example.com/logo.png')}
+                            {...field}
+                          />
+                        </FormControl>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          <input
+                            ref={logoFileInputRef}
+                            type='file'
+                            accept='image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/vnd.microsoft.icon'
+                            className='hidden'
+                            onChange={handleLogoFileChange}
+                          />
+                          <Button
+                            type='button'
+                            variant='outline'
+                            size='sm'
+                            onClick={() => logoFileInputRef.current?.click()}
+                            disabled={uploadingLogo}
+                          >
+                            {uploadingLogo ? (
+                              <Loader2 className='mr-1.5 size-4 animate-spin' />
+                            ) : (
+                              <Upload className='mr-1.5 size-4' />
+                            )}
+                            {uploadingLogo
+                              ? t('Uploading...')
+                              : t('Upload image')}
+                          </Button>
+                          <span className='text-muted-foreground text-xs'>
+                            {t('PNG, JPEG, WEBP, GIF or ICO, up to 2MB')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                     <FormDescription>
                       {t('URL to your logo image (optional)')}
                     </FormDescription>

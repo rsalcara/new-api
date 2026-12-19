@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -416,6 +418,8 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 		if user.Id == 0 {
 			return nil, nil, &OAuthUserDeletedError{}
 		}
+		maybeUpgradeOAuthUsername(user, provider, oauthUser)
+		maybeUpdateOAuthAvatar(user, oauthUser)
 		return user, nil, nil
 	}
 
@@ -480,17 +484,9 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 		return nil, nil, &OAuthRegistrationDisabledError{}
 	}
 
-	// Set up new user
-	user.Username = provider.GetProviderPrefix() + strconv.Itoa(model.GetMaxUserId()+1)
-
-	if oauthUser.Username != "" {
-		if exists, err := model.CheckUserExistOrDeleted(oauthUser.Username, ""); err == nil && !exists {
-			// 防止索引退化
-			if len(oauthUser.Username) <= model.UserNameMaxLength {
-				user.Username = oauthUser.Username
-			}
-		}
-	}
+	// Set up new user: prefer a readable username derived from the profile or
+	// the email local-part (before @); fall back to the provider prefix + id.
+	user.Username = pickOAuthUsername(provider, oauthUser)
 
 	if oauthUser.DisplayName != "" {
 		user.DisplayName = oauthUser.DisplayName
@@ -510,6 +506,7 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 	}
 	user.Role = common.RoleCommonUser
 	user.Status = common.UserStatusEnabled
+	user.AvatarUrl = normalizeOAuthAvatarURL(oauthUser.AvatarURL)
 
 	// Handle affiliate code
 	inviterId := 0
@@ -518,65 +515,73 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 	}
 	user.InviterId = inviterId
 
-	// Use transaction to ensure user creation and OAuth binding are atomic
-	if genericProvider, ok := provider.(*oauth.GenericOAuthProvider); ok {
-		// Custom provider: create user and binding in a transaction
-		err := model.DB.Transaction(func(tx *gorm.DB) error {
-			// Create user
-			if err := user.InsertWithTx(tx, inviterId); err != nil {
-				return err
-			}
-
-			// Create OAuth binding
-			binding := &model.UserOAuthBinding{
-				UserId:         user.Id,
-				ProviderId:     genericProvider.GetProviderId(),
-				ProviderUserId: oauthUser.ProviderUserID,
-			}
-			if err := model.CreateUserOAuthBindingWithTx(tx, binding); err != nil {
-				return err
-			}
-
-			return nil
-		})
-		if err != nil {
-			return nil, nil, err
+	// Use transaction to ensure user creation and OAuth binding are atomic.
+	// Two concurrent registrations can pick the same readable username before
+	// either commits; retry with the next available suffix on a username
+	// conflict instead of failing the login.
+	baseUser := *user
+	genericProvider, isGenericProvider := provider.(*oauth.GenericOAuthProvider)
+	var createErr error
+	for attempt := 0; attempt < 5; attempt++ {
+		if attempt > 0 {
+			*user = baseUser
+			user.Id = 0
+			user.Username = pickOAuthUsername(provider, oauthUser)
 		}
-
-		// Perform post-transaction tasks (logs, sidebar config, inviter rewards)
-		user.FinalizeOAuthUserCreation(inviterId)
-	} else {
-		// Built-in provider: create user and update provider ID in a transaction
-		err := model.DB.Transaction(func(tx *gorm.DB) error {
-			// Create user
-			if err := user.InsertWithTx(tx, inviterId); err != nil {
-				return err
-			}
-
-			// Set the provider user ID on the user model and update
-			provider.SetProviderUserID(user, oauthUser.ProviderUserID)
-			if err := tx.Model(user).Updates(map[string]any{
-				"github_id":   user.GitHubId,
-				"discord_id":  user.DiscordId,
-				"oidc_id":     user.OidcId,
-				"linux_do_id": user.LinuxDOId,
-				"wechat_id":   user.WeChatId,
-				"telegram_id": user.TelegramId,
-			}).Error; err != nil {
-				return err
-			}
-
-			return nil
-		})
-		if err != nil {
-			return nil, nil, err
+		if isGenericProvider {
+			createErr = model.DB.Transaction(func(tx *gorm.DB) error {
+				if err := user.InsertWithTx(tx, inviterId); err != nil {
+					return err
+				}
+				binding := &model.UserOAuthBinding{
+					UserId:         user.Id,
+					ProviderId:     genericProvider.GetProviderId(),
+					ProviderUserId: oauthUser.ProviderUserID,
+				}
+				return model.CreateUserOAuthBindingWithTx(tx, binding)
+			})
+		} else {
+			createErr = model.DB.Transaction(func(tx *gorm.DB) error {
+				if err := user.InsertWithTx(tx, inviterId); err != nil {
+					return err
+				}
+				provider.SetProviderUserID(user, oauthUser.ProviderUserID)
+				return tx.Model(user).Updates(map[string]any{
+					"github_id":   user.GitHubId,
+					"discord_id":  user.DiscordId,
+					"oidc_id":     user.OidcId,
+					"linux_do_id": user.LinuxDOId,
+					"wechat_id":   user.WeChatId,
+					"telegram_id": user.TelegramId,
+				}).Error
+			})
 		}
-
-		// Perform post-transaction tasks
-		user.FinalizeOAuthUserCreation(inviterId)
+		if createErr == nil {
+			break
+		}
+		if !isDuplicateUsernameError(createErr) {
+			break
+		}
+	}
+	if createErr != nil {
+		return nil, nil, createErr
 	}
 
+	// Perform post-transaction tasks (logs, sidebar config, inviter rewards)
+	user.FinalizeOAuthUserCreation(inviterId)
 	return user, nil, nil
+}
+
+func isDuplicateUsernameError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return true
+	}
+	message := strings.ToLower(err.Error())
+	return strings.Contains(message, "username") &&
+		(strings.Contains(message, "unique") || strings.Contains(message, "duplicate") || strings.Contains(message, "constraint"))
 }
 
 // recordLegacyGitHubBindingAudit records the outcome of a legacy GitHub binding
@@ -628,4 +633,188 @@ func handleOAuthError(c *gin.Context, err error) {
 	default:
 		writeSecurityOperationError(c, err)
 	}
+}
+
+var oauthUsernameInvalidChars = regexp.MustCompile(`[^a-zA-Z0-9._-]+`)
+
+// sanitizeOAuthUsername keeps only username-safe characters, trims separators
+// and enforces the username length limit.
+func sanitizeOAuthUsername(raw string) string {
+	name := strings.TrimSpace(raw)
+	if name == "" {
+		return ""
+	}
+	name = oauthUsernameInvalidChars.ReplaceAllString(name, "_")
+	name = strings.Trim(name, "._-")
+	if name == "" {
+		return ""
+	}
+	runes := []rune(name)
+	if len(runes) > model.UserNameMaxLength {
+		name = strings.TrimRight(string(runes[:model.UserNameMaxLength]), "._-")
+	}
+	return name
+}
+
+// oauthUsernameCandidate derives a readable username candidate from the OAuth
+// profile: the provider-provided username, or the email local-part (before @).
+func oauthUsernameCandidate(oauthUser *oauth.OAuthUser) string {
+	if oauthUser == nil {
+		return ""
+	}
+	var raw []string
+	if username := strings.TrimSpace(oauthUser.Username); username != "" {
+		if idx := strings.Index(username, "@"); idx > 0 {
+			raw = append(raw, username[:idx])
+		} else {
+			raw = append(raw, username)
+		}
+	}
+	if email := strings.TrimSpace(oauthUser.Email); email != "" {
+		if idx := strings.Index(email, "@"); idx > 0 {
+			raw = append(raw, email[:idx])
+		}
+	}
+	for _, candidate := range raw {
+		if name := sanitizeOAuthUsername(candidate); name != "" {
+			return name
+		}
+	}
+	return ""
+}
+
+// oauthUsernameAvailable reports whether the username is free for the given
+// user (excludeUserId = 0 checks against all users).
+func oauthUsernameAvailable(name string, excludeUserId int) bool {
+	query := model.DB.Model(&model.User{}).Unscoped().Where("username = ?", name)
+	if excludeUserId > 0 {
+		query = query.Where("id <> ?", excludeUserId)
+	}
+	var count int64
+	if err := query.Count(&count).Error; err != nil {
+		return false
+	}
+	return count == 0
+}
+
+// uniqueOAuthUsername returns base or a numeric-suffixed variant within the
+// username length limit.
+func uniqueOAuthUsername(base string, excludeUserId int) (string, bool) {
+	if base == "" {
+		return "", false
+	}
+	for i := 1; i <= 99; i++ {
+		candidate := base
+		if i > 1 {
+			suffix := "_" + strconv.Itoa(i)
+			trimmed := base
+			if r := []rune(trimmed); len(r)+len(suffix) > model.UserNameMaxLength {
+				trimmed = strings.TrimRight(string(r[:model.UserNameMaxLength-len(suffix)]), "._-")
+			}
+			candidate = trimmed + suffix
+		}
+		if oauthUsernameAvailable(candidate, excludeUserId) {
+			return candidate, true
+		}
+	}
+	return "", false
+}
+
+// pickOAuthUsername picks the username for a newly created OAuth user.
+func pickOAuthUsername(provider oauth.Provider, oauthUser *oauth.OAuthUser) string {
+	if base := oauthUsernameCandidate(oauthUser); base != "" {
+		if name, ok := uniqueOAuthUsername(base, 0); ok {
+			return name
+		}
+	}
+	return provider.GetProviderPrefix() + strconv.Itoa(model.GetMaxUserId()+1)
+}
+
+// isAutoGeneratedOAuthUsername matches the legacy fallback username
+// "<providerPrefix><digits>" (e.g. "google_54").
+func isAutoGeneratedOAuthUsername(username, prefix string) bool {
+	if prefix == "" || !strings.HasPrefix(username, prefix) {
+		return false
+	}
+	suffix := strings.TrimPrefix(username, prefix)
+	if suffix == "" {
+		return false
+	}
+	for _, r := range suffix {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// maybeUpgradeOAuthUsername renames users created with the legacy auto-generated
+// username (e.g. google_54) to a readable one derived from their profile/email,
+// so logs and admin views identify the person. Best effort: failures are logged
+// and ignored so login never breaks.
+func maybeUpgradeOAuthUsername(user *model.User, provider oauth.Provider, oauthUser *oauth.OAuthUser) {
+	if user == nil || user.Id == 0 || user.Username == "" || oauthUser == nil {
+		return
+	}
+	if !isAutoGeneratedOAuthUsername(user.Username, provider.GetProviderPrefix()) {
+		return
+	}
+	// Only upgrade accounts whose configured email matches the provider's
+	// verified email, and that have no password login that could depend on
+	// the old auto-generated username. This keeps user-chosen names safe.
+	userEmail := model.NormalizeEmail(user.Email)
+	oauthEmail := model.NormalizeEmail(oauthUser.Email)
+	if userEmail == "" || oauthEmail == "" || userEmail != oauthEmail {
+		return
+	}
+	if strings.TrimSpace(user.Password) != "" {
+		return
+	}
+	base := oauthUsernameCandidate(oauthUser)
+	if base == "" {
+		return
+	}
+	name, ok := uniqueOAuthUsername(base, user.Id)
+	if !ok || name == user.Username {
+		return
+	}
+	if err := model.DB.Model(&model.User{}).Where("id = ?", user.Id).Update("username", name).Error; err != nil {
+		common.SysError(common.LogText("[OAuth] Failed to rename auto-generated username for user %d: %s", user.Id, err.Error()))
+		return
+	}
+	if err := model.InvalidateUserCache(user.Id); err != nil {
+		common.SysError(common.LogText("[OAuth] Failed to invalidate user cache for user %d: %s", user.Id, err.Error()))
+	}
+	common.SysLog(common.LogText("[OAuth] Renamed auto-generated username for user %d: %s -> %s", user.Id, user.Username, name))
+	user.Username = name
+}
+
+// normalizeOAuthAvatarURL keeps only absolute http(s) URLs within the storage limit.
+func normalizeOAuthAvatarURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" || len(raw) > 512 {
+		return ""
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return ""
+	}
+	return raw
+}
+
+// maybeUpdateOAuthAvatar refreshes the stored profile picture when the provider
+// returns a usable URL. Best effort: failures never block login.
+func maybeUpdateOAuthAvatar(user *model.User, oauthUser *oauth.OAuthUser) {
+	if user == nil || user.Id == 0 || oauthUser == nil {
+		return
+	}
+	avatarURL := normalizeOAuthAvatarURL(oauthUser.AvatarURL)
+	if avatarURL == "" || avatarURL == user.AvatarUrl {
+		return
+	}
+	if err := model.UpdateUserAvatar(user.Id, avatarURL); err != nil {
+		common.SysError(common.LogText("[OAuth] Failed to update avatar for user %d: %s", user.Id, err.Error()))
+		return
+	}
+	user.AvatarUrl = avatarURL
 }

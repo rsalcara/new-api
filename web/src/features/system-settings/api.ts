@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { api } from '@/lib/api'
+import { requireServerSuccess } from '@/lib/server-error-message'
 
 import type {
   ConfirmPaymentComplianceResponse,
@@ -42,6 +43,22 @@ export async function getSystemOptions() {
 export async function updateSystemOption(request: UpdateOptionRequest) {
   const res = await api.put<UpdateOptionResponse>('/api/option/', request)
   return res.data
+}
+
+export interface UploadLogoResponse extends UpdateOptionResponse {
+  data?: { url: string }
+}
+
+/** Envia a imagem da logomarca e devolve a URL pública gerada. */
+export async function uploadSystemLogo(file: File): Promise<string> {
+  const formData = new FormData()
+  formData.append('file', file)
+  const res = await api.post<UploadLogoResponse>(
+    '/api/option/logo/upload',
+    formData
+  )
+  const body = requireServerSuccess(res.data)
+  return body.data?.url ?? ''
 }
 
 export async function updatePasskeyDomains(

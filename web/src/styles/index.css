@@ -745,3 +745,98 @@ For commercial licensing, please contact support@quantumnous.com
     display: none;
   }
 }
+
+/* Home landing accent switch:
+ *   Abliterated  -> orange (default tokens)
+ *   Originais    -> green (overrides the Tailwind orange/amber vars used by
+ *                   the landing sections, plus the inline glow rgb vars) */
+.home-theme-orange {
+  --home-glow-1: 249, 115, 22;
+  --home-glow-2: 245, 158, 11;
+  --home-glow-3: 234, 88, 12;
+}
+
+.home-theme-green {
+  --home-glow-1: 4, 120, 87;
+  --home-glow-2: 6, 95, 70;
+  --home-glow-3: 4, 120, 87;
+  --color-orange-300: oklch(0.845 0.143 164.978);
+  --color-orange-400: oklch(0.765 0.177 163.223);
+  --color-orange-500: oklch(0.696 0.17 162.48);
+  --color-orange-600: oklch(0.596 0.145 163.225);
+  --color-orange-700: oklch(0.508 0.118 165.612);
+  --color-amber-300: oklch(0.845 0.143 164.978);
+  --color-amber-400: oklch(0.765 0.177 163.223);
+  --color-amber-500: oklch(0.696 0.17 162.48);
+  --color-amber-600: oklch(0.596 0.145 163.225);
+  --color-amber-700: oklch(0.508 0.118 165.612);
+}
+
+/* Applied to <html> while the green (Originais) accent is active, so global
+ * tokens such as the header primary button follow the theme too. */
+.home-theme-green-root {
+  --primary: oklch(0.508 0.118 165.612);
+  --ring: oklch(0.508 0.118 165.612);
+  --home-glow-1: 4, 120, 87;
+  --home-glow-2: 6, 95, 70;
+  --home-glow-3: 4, 120, 87;
+}
+
+.dark.home-theme-green-root {
+  --primary: oklch(0.696 0.17 162.48);
+  --ring: oklch(0.696 0.17 162.48);
+}
+
+/* Theme presets declare their tokens on <body data-theme-preset>, which would
+ * otherwise shadow the inherited green overrides from <html>. */
+.home-theme-green-root body[data-theme-preset] {
+  --primary: oklch(0.508 0.118 165.612);
+  --ring: oklch(0.508 0.118 165.612);
+}
+
+.dark.home-theme-green-root body[data-theme-preset] {
+  --primary: oklch(0.696 0.17 162.48);
+  --ring: oklch(0.696 0.17 162.48);
+}
+
+/* Collapsed setup guide bar: subtle orange tint with a soft pulse. */
+@keyframes setup-guide-collapsed-pulse {
+  0%,
+  100% {
+    border-color: color-mix(in oklch, #f97316 32%, var(--border));
+    box-shadow:
+      0 1px 2px 0 rgba(0, 0, 0, 0.05),
+      0 0 0 0 rgba(249, 115, 22, 0);
+  }
+  50% {
+    border-color: color-mix(in oklch, #f97316 55%, var(--border));
+    box-shadow:
+      0 1px 2px 0 rgba(0, 0, 0, 0.05),
+      0 0 16px -2px rgba(249, 115, 22, 0.22);
+  }
+}
+
+.setup-guide-collapsed {
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklch, #f97316 12%, var(--card)) 0%,
+    color-mix(in oklch, #fb923c 6%, var(--card)) 45%,
+    var(--card) 100%
+  );
+  animation: setup-guide-collapsed-pulse 3s ease-in-out infinite;
+}
+
+.dark .setup-guide-collapsed {
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklch, #f97316 16%, var(--card)) 0%,
+    color-mix(in oklch, #fb923c 8%, var(--card)) 45%,
+    var(--card) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-guide-collapsed {
+    animation: none;
+  }
+}

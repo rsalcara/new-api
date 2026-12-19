@@ -7,10 +7,13 @@ type ConsoleSetting struct {
 	UptimeKumaGroups     string `json:"uptime_kuma_groups"`    // Uptime Kuma 分组配置 (JSON 数组字符串)
 	Announcements        string `json:"announcements"`         // 系统公告 (JSON 数组字符串)
 	FAQ                  string `json:"faq"`                   // 常见问题 (JSON 数组字符串)
+	Banner               string `json:"banner"`                // 顶部推广横幅 (JSON 对象字符串)
+	DashboardModels      string `json:"dashboard_models"`      // 控制台首页展示模型 (JSON 数组字符串)
 	ApiInfoEnabled       bool   `json:"api_info_enabled"`      // 是否启用 API 信息面板
 	UptimeKumaEnabled    bool   `json:"uptime_kuma_enabled"`   // 是否启用 Uptime Kuma 面板
 	AnnouncementsEnabled bool   `json:"announcements_enabled"` // 是否启用系统公告面板
 	FAQEnabled           bool   `json:"faq_enabled"`           // 是否启用常见问答面板
+	BannerEnabled        bool   `json:"banner_enabled"`        // 是否启用顶部推广横幅
 }
 
 // 默认配置
@@ -19,10 +22,13 @@ var defaultConsoleSetting = ConsoleSetting{
 	UptimeKumaGroups:     "",
 	Announcements:        "",
 	FAQ:                  "",
-	ApiInfoEnabled:       true,
-	UptimeKumaEnabled:    true,
-	AnnouncementsEnabled: true,
-	FAQEnabled:           true,
+	Banner:               "",
+	DashboardModels:      "",
+	ApiInfoEnabled:       false,
+	UptimeKumaEnabled:    false,
+	AnnouncementsEnabled: false,
+	FAQEnabled:           false,
+	BannerEnabled:        false,
 }
 
 // 全局实例
