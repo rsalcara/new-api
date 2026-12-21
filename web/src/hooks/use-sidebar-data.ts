@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import {
   Activity,
   Box,
+  Building2,
   ClipboardList,
   CreditCard,
   FileText,
@@ -143,6 +144,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Models'),
             url: '/models/metadata',
             icon: Box,
+          },
+          {
+            title: t('Vendors'),
+            url: '/models/vendors',
+            icon: Building2,
           },
           {
             title: t('Users'),

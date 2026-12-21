@@ -320,3 +320,36 @@ describe('model pricing badge', () => {
     expect(badgedEntries()).toHaveLength(0)
   })
 })
+
+describe('vendor management sidebar entry', () => {
+  it('shows Vendors next to Models and highlights only the active section', () => {
+    const { result } = sidebarFor()
+    const items =
+      result.current.find((group) => group.id === 'admin')?.items ?? []
+    const modelsIndex = items.findIndex((item) => item.title === 'Models')
+
+    expect(modelsIndex).toBeGreaterThanOrEqual(0)
+    expect(items[modelsIndex + 1]).toMatchObject({
+      title: 'Vendors',
+      url: '/models/vendors',
+    })
+    expect(
+      items
+        .filter((item) => checkIsActive('/models/vendors', item))
+        .map((item) => item.title)
+    ).toEqual(['Vendors'])
+  })
+
+  it.each([
+    [{ admin: { enabled: false } }, undefined],
+    [{ admin: { enabled: true, models: false } }, undefined],
+    [undefined, { admin: { enabled: true, models: false } }],
+  ])('follows the Models visibility settings (%j, %j)', (admin, user) => {
+    const { result } = sidebarFor(admin, user)
+    expect(
+      result.current
+        .flatMap((group) => group.items)
+        .some((item) => item.title === 'Vendors')
+    ).toBe(false)
+  })
+})
