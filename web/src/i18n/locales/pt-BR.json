@@ -8043,6 +8043,8 @@
     "Ranking": "Ranking",
     "Documentation": "Documentação",
     "Commercial name": "Nome comercial",
+    "Showcase tag": "Etiqueta da vitrine",
+    "Text shown next to the model on the home page showcase. Leave blank to use the default label.": "Texto exibido ao lado do modelo na vitrine da página inicial. Deixe em branco para usar o rótulo padrão.",
     "Shown in the catalog and dashboard. The model name remains the identifier used in API calls.": "Exibido no catálogo e no painel. O nome do modelo continua sendo o identificador usado nas chamadas de API.",
     "Model name copied": "Nome do modelo copiado",
     "GLM 5.3 Abliterated": "GLM 5.3 Abliterated",

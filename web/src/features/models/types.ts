@@ -45,6 +45,7 @@ export interface Model {
   description?: string
   icon?: string
   tags?: string
+  showcase_tag?: string
   vendor_id?: number
   endpoints?: string
   supported_endpoints?: string[]

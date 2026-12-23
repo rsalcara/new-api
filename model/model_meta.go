@@ -39,6 +39,7 @@ type Model struct {
 	Description        string         `json:"description,omitempty" gorm:"type:text"`
 	Icon               string         `json:"icon,omitempty" gorm:"type:varchar(128)"`
 	Tags               string         `json:"tags,omitempty" gorm:"type:varchar(255)"`
+	ShowcaseTag        string         `json:"showcase_tag,omitempty" gorm:"type:varchar(128)"`
 	VendorID           int            `json:"vendor_id,omitempty" gorm:"index"`
 	Endpoints          string         `json:"endpoints,omitempty" gorm:"type:text"`
 	SupportedEndpoints []string       `json:"supported_endpoints,omitempty" gorm:"-"`
@@ -266,7 +267,7 @@ func (mi *Model) Update() error {
 		}
 		mi.UpdatedTime = common.GetTimestamp()
 		return tx.Model(&Model{}).Where("id = ?", mi.Id).
-			Select("model_name", "display_name", "description", "icon", "tags", "vendor_id", "endpoints", "status", "sync_official", "name_rule", "updated_time").Updates(mi).Error
+			Select("model_name", "display_name", "description", "icon", "tags", "showcase_tag", "vendor_id", "endpoints", "status", "sync_official", "name_rule", "updated_time").Updates(mi).Error
 	})
 }
 
@@ -515,9 +516,9 @@ func SearchModels(keyword string, vendor string, status string, syncOfficial str
 		like := "%" + keyword + "%"
 		normalized := "%" + normalizeModelSearchText(keyword) + "%"
 		db = db.Where(
-			"model_name LIKE ? OR display_name LIKE ? OR description LIKE ? OR tags LIKE ? OR "+
+			"model_name LIKE ? OR display_name LIKE ? OR description LIKE ? OR tags LIKE ? OR showcase_tag LIKE ? OR "+
 				normalizedModelSearchSQL+" LIKE ? OR "+normalizedDisplayNameSearchSQL+" LIKE ?",
-			like, like, like, like, normalized, normalized,
+			like, like, like, like, like, normalized, normalized,
 		)
 	}
 	if vendor != "" {

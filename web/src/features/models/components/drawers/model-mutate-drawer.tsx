@@ -449,6 +449,29 @@ export function ModelMutateDrawer(props: {
                           </FormItem>
                         )}
                       />
+
+                      <FormField
+                        control={form.control}
+                        name='showcase_tag'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Showcase tag')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                maxLength={128}
+                                placeholder='topo de linha'
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Text shown next to the model on the home page showcase. Leave blank to use the default label.'
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </SideDrawerSection>
 
                     {/* Matching Configuration */}

@@ -7959,6 +7959,8 @@
     "Prices in USD per 1M tokens": "Prices in USD per 1M tokens",
     "Promotional bar shown at the top of the home page and dashboard.": "Promotional bar shown at the top of the home page and dashboard.",
     "Commercial name": "Commercial name",
+    "Showcase tag": "Showcase tag",
+    "Text shown next to the model on the home page showcase. Leave blank to use the default label.": "Text shown next to the model on the home page showcase. Leave blank to use the default label.",
     "Shown in the catalog and dashboard. The model name remains the identifier used in API calls.": "Shown in the catalog and dashboard. The model name remains the identifier used in API calls.",
     "Model name copied": "Model name copied",
     "GLM 5.3 Abliterated": "GLM 5.3 Abliterated",

@@ -264,6 +264,15 @@ function toStringList(raw: unknown): string[] {
   )
 }
 
+function applyShowcaseTag(
+  row: ShowcaseRow,
+  model: PricingModel | undefined
+): ShowcaseRow {
+  const label = model?.showcase_tag?.trim()
+  if (!label) return row
+  return { ...row, tagKey: undefined, tagLiteral: label, hot: true }
+}
+
 export function ModelsShowcase(props: ModelsShowcaseProps) {
   const { t, i18n } = useTranslation()
   const { status } = useStatus()
@@ -305,11 +314,14 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
     if (boardNames !== null) {
       const curatedById = new Map(curatedRows.map((row) => [row.id, row]))
       return boardNames.map((name) => {
+        const model = byName.get(name)
         const curated = curatedById.get(name)
-        if (curated) return curated
+        if (curated) return applyShowcaseTag(curated, model)
+        const label = model?.showcase_tag?.trim()
         return {
           id: name,
-          name: byName.get(name)?.display_name?.trim() || name,
+          name: model?.display_name?.trim() || name,
+          ...(label ? { tagLiteral: label, hot: true } : {}),
         }
       })
     }
@@ -322,12 +334,19 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
         return isOriginal ? !abliterated : abliterated
       })
       .filter((model) => !curatedIds.has(model.model_name))
-      .map((model) => ({
-        id: model.model_name,
-        name: model.display_name?.trim() || model.model_name,
-      }))
+      .map((model) => {
+        const label = model.showcase_tag?.trim()
+        return {
+          id: model.model_name,
+          name: model.display_name?.trim() || model.model_name,
+          ...(label ? { tagLiteral: label, hot: true } : {}),
+        }
+      })
       .sort((a, b) => a.name.localeCompare(b.name))
-    return [...curatedRows, ...extraRows]
+    return [
+      ...curatedRows.map((row) => applyShowcaseTag(row, byName.get(row.id))),
+      ...extraRows,
+    ]
   }, [boardNames, byName, curatedRows, isOriginal, models])
   const availableRows = rows.filter((row) => byName.has(row.id))
   const shownRows =
@@ -515,7 +534,9 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                             </strong>
                             <span className='text-muted-foreground'>
                               {' '}
-                              — {t(item.descKey)}
+                              —{' '}
+                              {byName.get(item.id)?.showcase_tag?.trim() ||
+                                t(item.descKey)}
                             </span>
                           </span>
                         </li>

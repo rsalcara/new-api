@@ -118,6 +118,11 @@ func CreateModelMeta(c *gin.Context) {
 		common.ApiErrorT(c, "Display name cannot exceed 128 characters")
 		return
 	}
+	m.ShowcaseTag = strings.TrimSpace(m.ShowcaseTag)
+	if len([]rune(m.ShowcaseTag)) > 128 {
+		common.ApiErrorT(c, "Showcase tag cannot exceed 128 characters")
+		return
+	}
 	if err := model.ValidateMetadataValues(model.MetadataValues{Endpoints: m.Endpoints, Status: m.Status, NameRule: m.NameRule}); err != nil {
 		common.ApiError(c, err)
 		return
@@ -172,6 +177,11 @@ func UpdateModelMeta(c *gin.Context) {
 		}
 		if len([]rune(strings.TrimSpace(m.DisplayName))) > 128 {
 			common.ApiErrorT(c, "Display name cannot exceed 128 characters")
+			return
+		}
+		m.ShowcaseTag = strings.TrimSpace(m.ShowcaseTag)
+		if len([]rune(m.ShowcaseTag)) > 128 {
+			common.ApiErrorT(c, "Showcase tag cannot exceed 128 characters")
 			return
 		}
 		if err := model.ValidateMetadataValues(model.MetadataValues{Endpoints: m.Endpoints, Status: m.Status, NameRule: m.NameRule}); err != nil {
