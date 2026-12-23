@@ -33,6 +33,7 @@ import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { getDisplayGroupRatio } from '@/features/pricing/lib/model-helpers'
 import { calculateTokenPrice } from '@/features/pricing/lib/price'
 import type { PricingModel } from '@/features/pricing/types'
+import { useStatus } from '@/hooks/use-status'
 import { toIntlLocale } from '@/i18n/languages'
 import { cn } from '@/lib/utils'
 
@@ -162,22 +163,37 @@ const ORIGINAL_ROWS: ShowcaseRow[] = [
 
 const ABLITERATED_HIGHLIGHTS = [
   {
+    id: 'glm-5.4-abliterated',
+    em: '✨',
+    name: 'GLM 5.4 Abliterated',
+    descKey: 'Reads images',
+  },
+  {
+    id: 'deepseek-v4.1-flash-abliterated-fast',
     em: '⚡',
     name: 'DeepSeek V4.1 Flash 1214 Fast Abliterated',
     descKey: '250 tok/s, the fastest',
   },
-  { em: '🔥', name: 'GLM 5.3 Abliterated', descKey: 'flagship' },
   {
+    id: 'glm-5.3-abliterated',
+    em: '🔥',
+    name: 'GLM 5.3 Abliterated',
+    descKey: 'flagship',
+  },
+  {
+    id: 'glm-5.3-flash-abliterated',
     em: '💰',
     name: 'GLM 5.3 Flash Abliterated',
     descKey: 'budget of the family',
   },
   {
+    id: 'qwen4-35b-abliterated',
     em: '🎯',
     name: 'Qwen4 35B Abliterated',
     descKey: 'cheapest, best value',
   },
   {
+    id: 'kimi-k3.1-pro-abliterated',
     em: '👑',
     name: 'Kimi K3.1 Pro Abliterated',
     descKey: 'maximum power',
@@ -241,9 +257,17 @@ function priceOf(
   return Number.isFinite(value) ? value : null
 }
 
+function toStringList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter(
+    (item): item is string => typeof item === 'string' && item.trim() !== ''
+  )
+}
+
 export function ModelsShowcase(props: ModelsShowcaseProps) {
   const { t, i18n } = useTranslation()
-  const { models } = usePricingData(true)
+  const { status } = useStatus()
+  const { models, isLoading } = usePricingData(true)
 
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const currency = useMemo(
@@ -263,7 +287,32 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
 
   const isOriginal = props.accent === 'green'
   const curatedRows = isOriginal ? ORIGINAL_ROWS : ABLITERATED_ROWS
-  const rows = useMemo(() => {
+  const boardNames = useMemo(() => {
+    const raw = isOriginal
+      ? status?.dashboard_models_non_abliterated
+      : status?.dashboard_models_abliterated
+    return Array.isArray(raw) ? toStringList(raw) : null
+  }, [
+    isOriginal,
+    status?.dashboard_models_abliterated,
+    status?.dashboard_models_non_abliterated,
+  ])
+  const selectedIds = useMemo(
+    () => (boardNames ? new Set(boardNames) : null),
+    [boardNames]
+  )
+  const rows = useMemo<ShowcaseRow[]>(() => {
+    if (boardNames !== null) {
+      const curatedById = new Map(curatedRows.map((row) => [row.id, row]))
+      return boardNames.map((name) => {
+        const curated = curatedById.get(name)
+        if (curated) return curated
+        return {
+          id: name,
+          name: byName.get(name)?.display_name?.trim() || name,
+        }
+      })
+    }
     const curatedIds = new Set(curatedRows.map((row) => row.id))
     const extraRows: ShowcaseRow[] = models
       .filter((model) => {
@@ -279,9 +328,23 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
       }))
       .sort((a, b) => a.name.localeCompare(b.name))
     return [...curatedRows, ...extraRows]
-  }, [curatedRows, isOriginal, models])
+  }, [boardNames, byName, curatedRows, isOriginal, models])
   const availableRows = rows.filter((row) => byName.has(row.id))
-  const shownRows = availableRows.length > 0 ? availableRows : rows
+  const shownRows =
+    boardNames !== null
+      ? isLoading && byName.size === 0
+        ? rows
+        : availableRows
+      : availableRows.length > 0
+        ? availableRows
+        : rows
+  const catalogCount =
+    boardNames !== null
+      ? availableRows.length
+      : availableRows.length || rows.length
+  const highlights = selectedIds
+    ? ABLITERATED_HIGHLIGHTS.filter((item) => selectedIds.has(item.id))
+    : ABLITERATED_HIGHLIGHTS
 
   const maxOutput = Math.max(
     ...shownRows.map((row) => {
@@ -433,33 +496,37 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                 </div>
               ) : (
                 <>
-                  <ul className='space-y-2.5'>
-                    {ABLITERATED_HIGHLIGHTS.map((item) => (
-                      <li
-                        key={item.name}
-                        className='flex items-baseline gap-2.5 text-sm'
-                      >
-                        <span
-                          aria-hidden
-                          className='w-5 shrink-0 text-center text-base'
+                  {highlights.length > 0 && (
+                    <ul className='space-y-2.5'>
+                      {highlights.map((item) => (
+                        <li
+                          key={item.name}
+                          className='flex items-baseline gap-2.5 text-sm'
                         >
-                          {item.em}
-                        </span>
-                        <span>
-                          <strong className='font-semibold'>{item.name}</strong>
-                          <span className='text-muted-foreground'>
-                            {' '}
-                            — {t(item.descKey)}
+                          <span
+                            aria-hidden
+                            className='w-5 shrink-0 text-center text-base'
+                          >
+                            {item.em}
                           </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                          <span>
+                            <strong className='font-semibold'>
+                              {item.name}
+                            </strong>
+                            <span className='text-muted-foreground'>
+                              {' '}
+                              — {t(item.descKey)}
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
                   <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
                     {[
                       {
-                        v: String(availableRows.length || rows.length),
+                        v: String(catalogCount),
                         s: '',
                         l: t('models in the catalog'),
                       },
@@ -547,6 +614,11 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                   </div>
 
                   {/* rows */}
+                  {shownRows.length === 0 && (
+                    <div className='text-muted-foreground border-border/30 border-b px-1 py-6 text-center text-xs'>
+                      {t('No models selected for this board.')}
+                    </div>
+                  )}
                   {shownRows.map((row) => {
                     const model = byName.get(row.id)
                     const input = priceOf(model, 'input')
