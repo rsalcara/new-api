@@ -265,7 +265,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
   const curatedRows = isOriginal ? ORIGINAL_ROWS : ABLITERATED_ROWS
   const rows = useMemo(() => {
     const curatedIds = new Set(curatedRows.map((row) => row.id))
-    const extraRows = models
+    const extraRows: ShowcaseRow[] = models
       .filter((model) => {
         const abliterated = model.model_name
           .toLowerCase()
