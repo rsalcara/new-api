@@ -17,16 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Save, Search } from 'lucide-react'
+import { Reorder } from 'motion/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AutoGroupOrderItem } from '@/components/auto-group-order-item'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 
 import { SettingsSection } from '../components/settings-section'
@@ -62,6 +61,20 @@ function uniqueStrings(value: unknown): string[] {
     result.push(name)
   }
   return result
+}
+
+function moveItem(
+  list: string[],
+  index: number,
+  direction: 'up' | 'down'
+): string[] {
+  const target = direction === 'up' ? index - 1 : index + 1
+  if (target < 0 || target >= list.length) return list
+  const next = [...list]
+  const current = next[index]
+  next[index] = next[target]
+  next[target] = current
+  return next
 }
 
 function parseSelection(raw: string): BoardSelection {
@@ -108,6 +121,11 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
     setSelected(parseSelection(data))
   }, [data, hasChanges, pending])
 
+  const modelsByName = useMemo(
+    () => new Map(models.map((model) => [model.model_name, model])),
+    [models]
+  )
+
   const vendorOptions = useMemo(() => {
     const vendors = new Set<string>()
     for (const model of models) {
@@ -124,7 +142,11 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
     )
     const visible = sorted.filter((model) => {
       if (!keyword) return true
-      return [model.model_name, model.display_name ?? '', model.vendor_name ?? '']
+      return [
+        model.model_name,
+        model.display_name ?? '',
+        model.vendor_name ?? '',
+      ]
         .join(' ')
         .toLowerCase()
         .includes(keyword)
@@ -154,6 +176,31 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
     setHasChanges(true)
   }
 
+  const setBoardOrder = (board: DashboardBoardKey, next: string[]) => {
+    setSelected((prev) => ({ ...prev, [board]: next }))
+    setHasChanges(true)
+  }
+
+  const moveSelected = (
+    board: DashboardBoardKey,
+    index: number,
+    direction: 'up' | 'down'
+  ) => {
+    setSelected((prev) => ({
+      ...prev,
+      [board]: moveItem(prev[board], index, direction),
+    }))
+    setHasChanges(true)
+  }
+
+  const removeSelected = (board: DashboardBoardKey, name: string) => {
+    setSelected((prev) => ({
+      ...prev,
+      [board]: prev[board].filter((item) => item !== name),
+    }))
+    setHasChanges(true)
+  }
+
   const handleClear = () => {
     setSelected({ abliterated: [], non_abliterated: [] })
     setHasChanges(true)
@@ -179,49 +226,107 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
     board: DashboardBoardKey,
     list: ModelOption[],
     extra?: ReactNode
-  ) => (
-    <div className='space-y-2'>
-      <div className='flex items-center justify-between gap-2'>
-        <div className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
-          {title} ({list.length})
-        </div>
-        <span className='text-muted-foreground text-[11px]'>
-          {t('Selected')}: {selected[board].length}
-        </span>
-      </div>
-      {extra}
-      <div className='border-border/50 bg-background/40 max-h-72 space-y-0.5 overflow-y-auto rounded-lg border p-1.5'>
-        {list.length === 0 ? (
-          <div className='text-muted-foreground px-2 py-3 text-xs'>
-            {t('No models found')}
+  ) => {
+    const selectedNames = selected[board]
+    return (
+      <div className='space-y-2'>
+        <div className='flex items-center justify-between gap-2'>
+          <div className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
+            {title} ({list.length})
           </div>
-        ) : (
-          list.map((model) => (
-            <label
-              key={model.model_name}
-              className='hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5'
+          <span className='text-muted-foreground text-[11px]'>
+            {t('Selected')}: {selectedNames.length}
+          </span>
+        </div>
+        {extra}
+        <div className='border-border/60 bg-muted/20 rounded-lg border p-1.5'>
+          <div className='text-muted-foreground flex items-center justify-between gap-2 px-1 pb-1 text-[11px]'>
+            <span className='font-semibold tracking-wider uppercase'>
+              {t('Display order')}
+            </span>
+            {selectedNames.length > 1 && <span>{t('Drag to reorder')}</span>}
+          </div>
+          {selectedNames.length === 0 ? (
+            <p className='text-muted-foreground px-1 py-1.5 text-[11px]'>
+              {t('Select models below to add them to the order.')}
+            </p>
+          ) : (
+            <Reorder.Group
+              as='ol'
+              axis='y'
+              values={selectedNames}
+              onReorder={(next) => setBoardOrder(board, next)}
+              aria-label={`${title} — ${t('Display order')}`}
+              className='flex max-h-64 flex-col gap-1 overflow-y-auto'
             >
-              <Checkbox
-                checked={selected[board].includes(model.model_name)}
-                disabled={pending}
-                onCheckedChange={() => toggle(board, model.model_name)}
-              />
-              <span className='flex min-w-0 flex-1 items-center justify-between gap-2'>
-                <span className='truncate font-mono text-xs'>
-                  {model.model_name}
-                </span>
-                {model.vendor_name && (
-                  <span className='text-muted-foreground shrink-0 text-[11px]'>
-                    {model.vendor_name}
+              {selectedNames.map((name, index) => {
+                const meta = modelsByName.get(name)
+                const displayName = meta?.display_name?.trim()
+                return (
+                  <AutoGroupOrderItem
+                    key={name}
+                    group={name}
+                    index={index}
+                    count={selectedNames.length}
+                    leading={
+                      <span className='text-muted-foreground w-5 shrink-0 text-center font-mono text-[11px] tabular-nums'>
+                        {index + 1}
+                      </span>
+                    }
+                    onMove={(itemIndex, direction) =>
+                      moveSelected(board, itemIndex, direction)
+                    }
+                    onRemove={(value) => removeSelected(board, value)}
+                  >
+                    {displayName && displayName !== name && (
+                      <span className='text-muted-foreground truncate text-[11px]'>
+                        {displayName}
+                      </span>
+                    )}
+                    {meta?.vendor_name && (
+                      <span className='text-muted-foreground shrink-0 text-[11px]'>
+                        {meta.vendor_name}
+                      </span>
+                    )}
+                  </AutoGroupOrderItem>
+                )
+              })}
+            </Reorder.Group>
+          )}
+        </div>
+        <div className='border-border/50 bg-background/40 max-h-72 space-y-0.5 overflow-y-auto rounded-lg border p-1.5'>
+          {list.length === 0 ? (
+            <div className='text-muted-foreground px-2 py-3 text-xs'>
+              {t('No models found')}
+            </div>
+          ) : (
+            list.map((model) => (
+              <label
+                key={model.model_name}
+                className='hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5'
+              >
+                <Checkbox
+                  checked={selectedNames.includes(model.model_name)}
+                  disabled={pending}
+                  onCheckedChange={() => toggle(board, model.model_name)}
+                />
+                <span className='flex min-w-0 flex-1 items-center justify-between gap-2'>
+                  <span className='truncate font-mono text-xs'>
+                    {model.model_name}
                   </span>
-                )}
-              </span>
-            </label>
-          ))
-        )}
+                  {model.vendor_name && (
+                    <span className='text-muted-foreground shrink-0 text-[11px]'>
+                      {model.vendor_name}
+                    </span>
+                  )}
+                </span>
+              </label>
+            ))
+          )}
+        </div>
       </div>
-    </div>
-  )
+    )
+  }
 
   return (
     <SettingsSection title={t('Dashboard Models')}>
@@ -232,6 +337,11 @@ export function DashboardModelsSection({ data }: DashboardModelsSectionProps) {
         <p className='text-muted-foreground text-xs'>
           {t(
             'Abliterated and non-abliterated models have separate lists. Only the models selected for each list appear in the corresponding table.'
+          )}
+        </p>
+        <p className='text-muted-foreground text-xs'>
+          {t(
+            'Drag the selected models to set the order shown on the dashboard.'
           )}
         </p>
 
