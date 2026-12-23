@@ -840,3 +840,62 @@ For commercial licensing, please contact support@quantumnous.com
     animation: none;
   }
 }
+
+/* NEW model tag: gold gradient with a soft glow and shimmer pulse. */
+@keyframes new-tag-gold-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(250, 204, 21, 0.55),
+      0 0 10px rgba(251, 191, 36, 0.45);
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(250, 204, 21, 0),
+      0 0 18px rgba(253, 224, 71, 0.9);
+    filter: brightness(1.14);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes new-tag-gold-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+.new-tag-gold {
+  color: #3b2500 !important;
+  border-color: rgba(254, 240, 138, 0.95) !important;
+  background-color: #facc15;
+  background-image: linear-gradient(
+    110deg,
+    #f59e0b 0%,
+    #fde047 22%,
+    #fffbeb 42%,
+    #facc15 62%,
+    #f59e0b 85%,
+    #fbbf24 100%
+  );
+  background-size: 220% 100%;
+  box-shadow:
+    0 0 0 1px rgba(250, 204, 21, 0.35),
+    0 0 12px rgba(250, 204, 21, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.06em;
+  animation:
+    new-tag-gold-pulse 1.8s ease-in-out infinite,
+    new-tag-gold-shimmer 3s linear infinite;
+  will-change: box-shadow, filter, transform, background-position;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-tag-gold {
+    animation: none;
+  }
+}

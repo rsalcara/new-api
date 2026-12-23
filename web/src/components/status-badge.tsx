@@ -174,6 +174,7 @@ export function StatusBadge({
     ) : null)
 
   const isBadge = type === 'badge'
+  const isNewTag = isBadge && label?.trim().toLowerCase() === 'new'
   const title = copyable
     ? `Click to copy: ${copyText || label || ''}`
     : label || undefined
@@ -189,7 +190,9 @@ export function StatusBadge({
               textSizeMap[size ?? 'sm'],
               type === 'underline' && 'border-b border-current pb-px'
             ),
-        textColorMap[computedVariant],
+        isNewTag
+          ? 'new-tag-gold tracking-wider uppercase'
+          : textColorMap[computedVariant],
         pulse && 'animate-pulse',
         copyable &&
           'cursor-copy hover:brightness-95 active:scale-95 dark:hover:brightness-110',

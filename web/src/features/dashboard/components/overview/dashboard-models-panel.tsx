@@ -31,8 +31,8 @@ import {
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { QUOTA_TYPE_VALUES } from '@/features/pricing/constants'
+import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { isDynamicPricingModel } from '@/features/pricing/lib/dynamic-price'
 import { calculateTokenPrice } from '@/features/pricing/lib/price'
 import type { PricingModel, PriceType } from '@/features/pricing/types'
@@ -99,7 +99,12 @@ const QUANTIZATION_PATTERN =
 
 type ModelBadgeTone = 'red' | 'amber' | 'orange'
 
-type ModelTagBadge = { label: string; tone: ModelBadgeTone; icon?: boolean }
+type ModelTagBadge = {
+  label: string
+  tone: ModelBadgeTone
+  icon?: boolean
+  isNew?: boolean
+}
 
 const MODEL_TOKEN_NAMES: Record<string, string> = {
   glm: 'GLM',
@@ -138,8 +143,9 @@ function humanizeModelName(modelName: string): string {
       }
       if (/^v\d/i.test(token)) return `V${token.slice(1)}`
       if (/^\d/i.test(token)) {
-        return token.replace(/^(\d+(?:\.\d+)?)([a-z]+)$/i, (_m, num, unit) =>
-          `${num}${String(unit).toUpperCase()}`
+        return token.replace(
+          /^(\d+(?:\.\d+)?)([a-z]+)$/i,
+          (_m, num, unit) => `${num}${String(unit).toUpperCase()}`
         )
       }
       if (/^[a-z]\d+[a-z]$/i.test(token)) return token.toUpperCase()
@@ -156,6 +162,8 @@ function parseModelTagBadges(raw?: string): ModelTagBadge[] {
     .filter(Boolean)
     .slice(0, 3)
     .map((label) => {
+      const normalized = label.toLowerCase()
+      const isNew = normalized === 'new'
       const isNumeric = /^\d+$/.test(label)
       const isUltra = /ultra/i.test(label)
       const isFast = /fast/i.test(label)
@@ -163,6 +171,7 @@ function parseModelTagBadges(raw?: string): ModelTagBadge[] {
         label,
         tone: isNumeric ? 'red' : isUltra ? 'orange' : 'amber',
         icon: !isNumeric && (isFast || isUltra),
+        isNew,
       }
     })
 }
@@ -300,14 +309,18 @@ function ModelRow(props: {
                   key={`${badge.label}-${index}`}
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-px text-[10px] leading-none font-semibold',
-                    MODEL_BADGE_TONE_CLASSES[badge.tone]
+                    badge.isNew
+                      ? 'new-tag-gold px-2 tracking-wider uppercase'
+                      : MODEL_BADGE_TONE_CLASSES[badge.tone]
                   )}
                 >
-                  {badge.icon ? (
-                    <Zap
+                  {badge.isNew ? (
+                    <Sparkles
                       className='size-2.5 fill-current'
                       aria-hidden='true'
                     />
+                  ) : badge.icon ? (
+                    <Zap className='size-2.5 fill-current' aria-hidden='true' />
                   ) : null}
                   {badge.label}
                 </span>
@@ -518,10 +531,7 @@ function toStringList(raw: unknown): string[] {
   return raw.filter((item): item is string => typeof item === 'string')
 }
 
-function pickModels(
-  names: string[],
-  models: PricingModel[]
-): PricingModel[] {
+function pickModels(names: string[], models: PricingModel[]): PricingModel[] {
   if (names.length === 0 || models.length === 0) return []
   const byName = new Map(models.map((model) => [model.model_name, model]))
   const seen = new Set<string>()
@@ -559,14 +569,10 @@ export function DashboardModelsPanel() {
 
   const abliteratedNames = hasExplicitBoards
     ? explicitAbliterated
-    : legacyNames.filter((name) =>
-        name.toLowerCase().includes('abliterated')
-      )
+    : legacyNames.filter((name) => name.toLowerCase().includes('abliterated'))
   const nonAbliteratedNames = hasExplicitBoards
     ? explicitNonAbliterated
-    : legacyNames.filter(
-        (name) => !name.toLowerCase().includes('abliterated')
-      )
+    : legacyNames.filter((name) => !name.toLowerCase().includes('abliterated'))
 
   const shouldFetch =
     abliteratedNames.length > 0 || nonAbliteratedNames.length > 0
