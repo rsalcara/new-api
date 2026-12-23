@@ -59,6 +59,12 @@ type ShowcaseRow = {
 
 const ABLITERATED_ROWS: ShowcaseRow[] = [
   {
+    id: 'glm-5.4-abliterated',
+    name: 'GLM 5.4 Abliterated',
+    badgeKey: 'NEW',
+    hot: true,
+  },
+  {
     id: 'glm-5.3-abliterated',
     name: 'GLM 5.3 Abliterated',
     tagKey: 'flagship',
@@ -256,16 +262,32 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
   )
 
   const isOriginal = props.accent === 'green'
-  const rows = isOriginal ? ORIGINAL_ROWS : ABLITERATED_ROWS
+  const curatedRows = isOriginal ? ORIGINAL_ROWS : ABLITERATED_ROWS
+  const rows = useMemo(() => {
+    const curatedIds = new Set(curatedRows.map((row) => row.id))
+    const extraRows = models
+      .filter((model) => {
+        const abliterated = model.model_name
+          .toLowerCase()
+          .includes('abliterated')
+        return isOriginal ? !abliterated : abliterated
+      })
+      .filter((model) => !curatedIds.has(model.model_name))
+      .map((model) => ({
+        id: model.model_name,
+        name: model.display_name?.trim() || model.model_name,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+    return [...curatedRows, ...extraRows]
+  }, [curatedRows, isOriginal, models])
   const availableRows = rows.filter((row) => byName.has(row.id))
   const shownRows = availableRows.length > 0 ? availableRows : rows
 
   const maxOutput = Math.max(
-    ...shownRows
-      .map((row) => {
-        const value = priceOf(byName.get(row.id), 'output')
-        return value ?? 0
-      }),
+    ...shownRows.map((row) => {
+      const value = priceOf(byName.get(row.id), 'output')
+      return value ?? 0
+    }),
     0.0001
   )
 
@@ -273,7 +295,10 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
     value === null ? '—' : currency.format(value)
 
   return (
-    <section id='modelos' className='relative z-10 px-6 pt-4 pb-16 md:pt-6 md:pb-24'>
+    <section
+      id='modelos'
+      className='relative z-10 px-6 pt-4 pb-16 md:pt-6 md:pb-24'
+    >
       <div className='mx-auto max-w-[1520px]'>
         {/* Mode switch — também troca o tema da página (laranja ↔ verde) */}
         <div className='mb-8 flex flex-col items-center gap-3'>
@@ -331,7 +356,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
           />
 
           {isOriginal && (
-            <div className='border-orange-500 bg-muted/20 relative -mx-6 -mt-6 mb-6 border-b-2 px-6 py-2 text-center font-mono text-[10px] font-bold tracking-[0.18em] text-orange-500 uppercase md:-mx-10 md:-mt-10'>
+            <div className='bg-muted/20 relative -mx-6 -mt-6 mb-6 border-b-2 border-orange-500 px-6 py-2 text-center font-mono text-[10px] font-bold tracking-[0.18em] text-orange-500 uppercase md:-mx-10 md:-mt-10'>
               {t('Original weights · unmodified')} · 300 tok/s · 1M{' '}
               {t('context tokens')}
             </div>
@@ -354,7 +379,9 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                 {t('Models')}
                 <br />
                 <span className='bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent'>
-                  {isOriginal ? t('Non-censored models') : t('Without censorship')}
+                  {isOriginal
+                    ? t('Non-censored models')
+                    : t('Without censorship')}
                 </span>
               </h2>
 
@@ -383,15 +410,14 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                             {t(feature.titleKey)}
                           </span>
                           <span className='text-muted-foreground block text-xs'>
-                            {feature.descLiteral ??
-                              t(feature.descKey ?? '')}
+                            {feature.descLiteral ?? t(feature.descKey ?? '')}
                           </span>
                         </span>
                       </div>
                     )
                   })}
 
-                  <div className='border-orange-500/30 bg-muted/30 mt-4 flex items-center gap-4 rounded-2xl border px-4 py-3'>
+                  <div className='bg-muted/30 mt-4 flex items-center gap-4 rounded-2xl border border-orange-500/30 px-4 py-3'>
                     <span className='bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-3xl font-extrabold text-transparent'>
                       300
                     </span>
@@ -504,7 +530,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
               <div className='overflow-x-auto'>
                 <div className='min-w-[600px]'>
                   {/* header */}
-                  <div className='text-muted-foreground grid grid-cols-[minmax(0,1fr)_92px_92px_92px_64px] gap-x-4 border-b border-border/50 pb-2 font-mono text-[10px] tracking-wider uppercase'>
+                  <div className='text-muted-foreground border-border/50 grid grid-cols-[minmax(0,1fr)_92px_92px_92px_64px] gap-x-4 border-b pb-2 font-mono text-[10px] tracking-wider uppercase'>
                     <span>{t('Model')}</span>
                     <span className='text-right whitespace-nowrap'>
                       {t('Input')}
@@ -538,7 +564,14 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                               {row.name}
                             </strong>
                             {row.badgeKey && (
-                              <span className='rounded border border-orange-500/40 bg-orange-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-orange-600 uppercase dark:text-orange-300'>
+                              <span
+                                className={cn(
+                                  'rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider uppercase',
+                                  row.badgeKey.toLowerCase() === 'new'
+                                    ? 'new-tag-gold'
+                                    : 'border-orange-500/40 bg-orange-500/15 text-orange-600 dark:text-orange-300'
+                                )}
+                              >
                                 {t(row.badgeKey)}
                               </span>
                             )}
@@ -580,7 +613,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                         <div className='text-right font-mono text-xs font-medium whitespace-nowrap text-orange-500 tabular-nums'>
                           {fmt(cache)}
                         </div>
-                        <div className='h-2.5 overflow-hidden rounded-full bg-foreground/10'>
+                        <div className='bg-foreground/10 h-2.5 overflow-hidden rounded-full'>
                           <i
                             className='block h-full rounded-full bg-gradient-to-r from-orange-500/50 to-orange-500'
                             style={{
@@ -611,8 +644,7 @@ export function ModelsShowcase(props: ModelsShowcaseProps) {
                             {t(feature.titleKey)}
                           </span>
                           <span className='text-muted-foreground block text-[11px] leading-tight'>
-                            {feature.descLiteral ??
-                              t(feature.descKey ?? '')}
+                            {feature.descLiteral ?? t(feature.descKey ?? '')}
                           </span>
                         </span>
                       </div>
