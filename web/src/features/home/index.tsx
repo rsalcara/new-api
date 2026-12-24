@@ -23,6 +23,7 @@ import { PublicLayout } from '@/components/layout'
 import { Footer } from '@/components/layout/components/footer'
 import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
+import { IntegrationsCarousel } from '@/features/connect/components/integrations-carousel'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -54,6 +55,7 @@ function LandingHome(props: { isAuthenticated: boolean }) {
           onAccentChange={setAccent}
           isAuthenticated={props.isAuthenticated}
         />
+        <IntegrationsCarousel />
         <Features />
         <ToolsCompat />
         <HowItWorks />
