@@ -34,6 +34,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { PromoBanner } from '@/features/home/components/promo-banner'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
+import { useStatus } from '@/hooks/use-status'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { CopyBlock } from './components/copy-block'
@@ -75,6 +76,38 @@ export function ConnectPage() {
   const { auth } = useAuthStore()
   const isAuthenticated = Boolean(auth.user)
   const { models, isLoading } = usePricingData(true)
+  const { status } = useStatus()
+
+  // The model picker mirrors the admin selection in "Modelos do painel":
+  // only models enabled there are offered here.
+  const boardModelNames = useMemo(() => {
+    const lists = [
+      status?.dashboard_models_abliterated,
+      status?.dashboard_models_non_abliterated,
+    ]
+    const names: string[] = []
+    const seen = new Set<string>()
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue
+      for (const item of list) {
+        if (typeof item !== 'string') continue
+        const name = item.trim()
+        if (!name || seen.has(name)) continue
+        seen.add(name)
+        names.push(name)
+      }
+    }
+    return names
+  }, [
+    status?.dashboard_models_abliterated,
+    status?.dashboard_models_non_abliterated,
+  ])
+
+  const availableModels = useMemo(() => {
+    if (boardModelNames.length === 0) return models
+    const allowed = new Set(boardModelNames)
+    return models.filter((model) => allowed.has(model.model_name))
+  }, [boardModelNames, models])
 
   const [toolId, setToolId] = useState<ConnectToolId>(readToolFromHash)
   const [modelName, setModelName] = useState<string | null>(null)
@@ -91,28 +124,34 @@ export function ConnectPage() {
 
   const modelOptions = useMemo(
     () =>
-      models.map((model) => ({
+      availableModels.map((model) => ({
         value: model.model_name,
         label: `${model.display_name?.trim() || model.model_name} — ${model.model_name}`,
       })),
-    [models]
+    [availableModels]
   )
 
   const effectiveModelName = useMemo(() => {
-    if (models.length === 0) return ''
-    if (modelName && models.some((model) => model.model_name === modelName)) {
+    if (availableModels.length === 0) return ''
+    if (
+      modelName &&
+      availableModels.some((model) => model.model_name === modelName)
+    ) {
       return modelName
     }
     const preferred = PREFERRED_MODELS.find((name) =>
-      models.some((model) => model.model_name === name)
+      availableModels.some((model) => model.model_name === name)
     )
-    return preferred ?? models[0].model_name
-  }, [modelName, models])
+    return preferred ?? availableModels[0].model_name
+  }, [availableModels, modelName])
 
   const selectedModel = useMemo(
-    () => models.find((model) => model.model_name === effectiveModelName),
-    [effectiveModelName, models]
+    () =>
+      availableModels.find((model) => model.model_name === effectiveModelName),
+    [availableModels, effectiveModelName]
   )
+  const emptyText =
+    boardModelNames.length > 0 ? copy.emptyBoardModels : copy.emptyModels
   const activeTool =
     CONNECT_TOOLS.find((tool) => tool.id === toolId) ?? CONNECT_TOOLS[0]
   const categoryTools = CONNECT_TOOLS.filter(
@@ -199,7 +238,7 @@ export function ConnectPage() {
                 <span className='text-muted-foreground font-mono text-xs'>
                   {copy.modelsAvailable.replace(
                     '{{count}}',
-                    String(models.length)
+                    String(availableModels.length)
                   )}
                 </span>
               </div>
@@ -284,7 +323,7 @@ export function ConnectPage() {
                       onValueChange={(value) => setModelName(value)}
                       placeholder={copy.model}
                       searchPlaceholder={copy.model}
-                      emptyText={copy.emptyModels}
+                      emptyText={emptyText}
                       disabled={isLoading || modelOptions.length === 0}
                       className='w-full'
                     />
@@ -303,7 +342,7 @@ export function ConnectPage() {
 
                 {!guide && (
                   <div className='border-border/50 bg-card/40 text-muted-foreground mt-6 rounded-2xl border p-6 text-center text-sm'>
-                    {copy.emptyModels}
+                    {emptyText}
                   </div>
                 )}
 
@@ -517,6 +556,12 @@ export function ConnectPage() {
                     {copy.sidebar.catalog}
                   </h2>
                   <dl className='mt-3 space-y-2 text-xs'>
+                    <div className='flex items-center justify-between gap-2'>
+                      <dt className='text-muted-foreground'>
+                        {copy.sidebar.boardModels}
+                      </dt>
+                      <dd className='font-mono'>{availableModels.length}</dd>
+                    </div>
                     <div className='flex items-center justify-between gap-2'>
                       <dt className='text-muted-foreground'>
                         {copy.sidebar.gatewayModels}

@@ -31,7 +31,7 @@ export const CONNECT_UI_COPY = {
     subtitle:
       'O endpoint, o provedor e o ID do modelo que um harness precisa: selecione um alvo, escolha um modelo e copie o bloco.',
     apiDocs: 'Documentação da API',
-    modelsAvailable: '{{count}} modelos disponíveis pelo gateway',
+    modelsAvailable: '{{count}} modelos selecionados no painel',
     model: 'Modelo',
     comparePrices: 'comparar preços',
     selectedModel: 'ID selecionado',
@@ -67,6 +67,7 @@ export const CONNECT_UI_COPY = {
       modelsEndpoint: 'Modelos de lista',
       catalog: 'Catálogo',
       gatewayModels: 'Gateway-servível',
+      boardModels: 'Modelos do painel',
       protocol: 'Protocolo',
       streaming: 'Streaming',
       docs: 'Documentação',
@@ -88,6 +89,7 @@ export const CONNECT_UI_COPY = {
       open: 'Abrir guia de {{name}}',
     },
     emptyModels: 'Nenhum modelo disponível no catálogo.',
+    emptyBoardModels: 'Nenhum modelo selecionado em Modelos do painel.',
     unsafeUrl: 'URL de API não permitida.',
   },
   en: {
@@ -96,7 +98,7 @@ export const CONNECT_UI_COPY = {
     subtitle:
       'The endpoint, provider and model ID a harness needs: pick a target, choose a model and copy the block.',
     apiDocs: 'API documentation',
-    modelsAvailable: '{{count}} models available through the gateway',
+    modelsAvailable: '{{count}} models selected in the dashboard',
     model: 'Model',
     comparePrices: 'compare prices',
     selectedModel: 'Selected ID',
@@ -132,6 +134,7 @@ export const CONNECT_UI_COPY = {
       modelsEndpoint: 'List models',
       catalog: 'Catalog',
       gatewayModels: 'Gateway-served',
+      boardModels: 'Dashboard models',
       protocol: 'Protocol',
       streaming: 'Streaming',
       docs: 'Documentation',
@@ -153,6 +156,7 @@ export const CONNECT_UI_COPY = {
       open: 'Open {{name}} guide',
     },
     emptyModels: 'No models available in the catalog.',
+    emptyBoardModels: 'No model selected in Dashboard models.',
     unsafeUrl: 'API URL is not allowed.',
   },
 } as const

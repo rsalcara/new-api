@@ -17,24 +17,119 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CONNECT_UI_COPY, resolveConnectLanguage } from '../copy'
 import { CONNECT_TOOLS } from '../data'
 import { IntegrationIcon } from './integration-icon'
 
+/** Pixels per animation frame — slow enough to read, fast enough to feel alive. */
+const AUTOSCROLL_STEP = 0.6
+/** Gap between cards (Tailwind `gap-3`). */
+const CARD_GAP = 12
+const DRAG_THRESHOLD = 4
+
 export function IntegrationsCarousel() {
   const { i18n } = useTranslation()
   const lang = resolveConnectLanguage(i18n.resolvedLanguage || i18n.language)
   const copy = CONNECT_UI_COPY[lang].carousel
   const trackRef = useRef<HTMLDivElement>(null)
+  const firstListRef = useRef<HTMLDivElement>(null)
   const dragState = useRef({ active: false, startX: 0, startScroll: 0 })
+  const didDragRef = useRef(false)
+  const pausedRef = useRef(false)
   const [dragging, setDragging] = useState(false)
+  const [paused, setPaused] = useState(false)
+
+  const prefersReducedMotion = useMemo(() => {
+    if (typeof window === 'undefined') return false
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }, [])
+
+  useEffect(() => {
+    pausedRef.current = paused || dragging
+  }, [paused, dragging])
+
+  // Seamless marquee: the list is rendered twice and the scroll position wraps
+  // at the width of the first copy, so the motion never jumps.
+  useEffect(() => {
+    if (prefersReducedMotion) return
+    let frame = 0
+    const step = () => {
+      const track = trackRef.current
+      const first = firstListRef.current
+      if (track && first && !pausedRef.current && !document.hidden) {
+        const wrap = first.offsetWidth + CARD_GAP
+        if (wrap > 0) {
+          track.scrollLeft += AUTOSCROLL_STEP
+          if (track.scrollLeft >= wrap) track.scrollLeft -= wrap
+        }
+      }
+      frame = window.requestAnimationFrame(step)
+    }
+    frame = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(frame)
+  }, [prefersReducedMotion])
 
   const scrollBy = (direction: number) => {
     trackRef.current?.scrollBy({ left: direction * 360, behavior: 'smooth' })
   }
+
+  const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    const track = trackRef.current
+    if (!track || event.button !== 0) return
+    dragState.current = {
+      active: true,
+      startX: event.clientX,
+      startScroll: track.scrollLeft,
+    }
+    didDragRef.current = false
+  }
+
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    const track = trackRef.current
+    if (!track || !dragState.current.active) return
+    const delta = event.clientX - dragState.current.startX
+    if (Math.abs(delta) > DRAG_THRESHOLD) {
+      didDragRef.current = true
+      setDragging(true)
+    }
+    if (didDragRef.current) {
+      track.scrollLeft = dragState.current.startScroll - delta
+    }
+  }
+
+  const stopDrag = () => {
+    dragState.current.active = false
+    setDragging(false)
+  }
+
+  const renderCards = (clone: boolean) =>
+    CONNECT_TOOLS.map((tool) => (
+      <a
+        key={`${clone ? 'clone-' : ''}${tool.id}`}
+        href={`/connect#${tool.id}`}
+        aria-hidden={clone ? 'true' : undefined}
+        tabIndex={clone ? -1 : undefined}
+        aria-label={copy.open.replace('{{name}}', tool.name)}
+        onClick={(event) => {
+          if (didDragRef.current) {
+            event.preventDefault()
+            didDragRef.current = false
+          }
+        }}
+        className='border-border/50 bg-card/40 flex w-44 shrink-0 flex-col items-center gap-3 rounded-2xl border px-4 py-5 text-center transition-colors hover:border-orange-500/40 sm:w-48'
+      >
+        <span className='bg-muted/30 text-foreground flex size-12 items-center justify-center rounded-xl'>
+          <IntegrationIcon id={tool.id} size={26} />
+        </span>
+        <span className='text-sm font-semibold'>{tool.name}</span>
+        <span className='text-muted-foreground line-clamp-2 text-xs leading-relaxed'>
+          {tool.summary[lang]}
+        </span>
+      </a>
+    ))
 
   return (
     <section className='relative z-10 px-6 pb-16 md:pb-20'>
@@ -69,56 +164,26 @@ export function IntegrationsCarousel() {
             ref={trackRef}
             role='region'
             aria-label={copy.title}
-            onPointerDown={(event) => {
-              const track = trackRef.current
-              if (!track) return
-              dragState.current = {
-                active: true,
-                startX: event.clientX,
-                startScroll: track.scrollLeft,
-              }
-              setDragging(true)
-              track.setPointerCapture(event.pointerId)
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => {
+              setPaused(false)
+              stopDrag()
             }}
-            onPointerMove={(event) => {
-              const track = trackRef.current
-              if (!track || !dragState.current.active) return
-              track.scrollLeft =
-                dragState.current.startScroll -
-                (event.clientX - dragState.current.startX)
-            }}
-            onPointerUp={(event) => {
-              const track = trackRef.current
-              dragState.current.active = false
-              setDragging(false)
-              if (track?.hasPointerCapture(event.pointerId)) {
-                track.releasePointerCapture(event.pointerId)
-              }
-            }}
-            onPointerCancel={() => {
-              dragState.current.active = false
-              setDragging(false)
-            }}
-            className={`flex snap-x snap-mandatory [scrollbar-width:thin] gap-3 overflow-x-auto pb-3 ${
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={() => setPaused(false)}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={stopDrag}
+            className={`flex [scrollbar-width:thin] gap-3 overflow-x-auto pb-3 ${
               dragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
-            {CONNECT_TOOLS.map((tool) => (
-              <a
-                key={tool.id}
-                href={`/connect#${tool.id}`}
-                aria-label={copy.open.replace('{{name}}', tool.name)}
-                className='border-border/50 bg-card/40 flex w-44 shrink-0 snap-start flex-col items-center gap-3 rounded-2xl border px-4 py-5 text-center transition-colors hover:border-orange-500/40 sm:w-48'
-              >
-                <span className='bg-muted/30 text-foreground flex size-12 items-center justify-center rounded-xl'>
-                  <IntegrationIcon id={tool.id} size={26} />
-                </span>
-                <span className='text-sm font-semibold'>{tool.name}</span>
-                <span className='text-muted-foreground line-clamp-2 text-xs leading-relaxed'>
-                  {tool.summary[lang]}
-                </span>
-              </a>
-            ))}
+            <div ref={firstListRef} className='flex shrink-0 gap-3'>
+              {renderCards(false)}
+            </div>
+            <div className='flex shrink-0 gap-3' aria-hidden='true'>
+              {renderCards(true)}
+            </div>
           </div>
 
           <button
