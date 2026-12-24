@@ -517,6 +517,7 @@
     "Alipay": "Alipay",
     "All": "All",
     "All API tokens": "All API tokens",
+    "All amounts are in US dollars (US$). The charge is made in USD; if your card uses another currency, the conversion is done by your bank or Stripe.": "All amounts are in US dollars (US$). The charge is made in USD; if your card uses another currency, the conversion is done by your bank or Stripe.",
     "All balances updated": "All balances updated",
     "All categories": "All categories",
     "All channels": "All channels",

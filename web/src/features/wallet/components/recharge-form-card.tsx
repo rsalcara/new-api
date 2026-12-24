@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils'
 
 import { PAYMENT_TYPES } from '../constants'
 import {
-  formatCurrency,
+  formatUsdAmount,
   getDiscountLabel,
   getPaymentIcon,
   getLowestTopupAmount,
@@ -214,6 +214,11 @@ export function RechargeFormCard({
       {/* Online Topup Section */}
       {hasAnyTopup ? (
         <div className='space-y-4 sm:space-y-6'>
+          <p className='border-border/60 bg-muted/30 text-muted-foreground rounded-md border px-3 py-2 text-xs leading-relaxed'>
+            {t(
+              'All amounts are in US dollars (US$). The charge is made in USD; if your card uses another currency, the conversion is done by your bank or Stripe.'
+            )}
+          </p>
           {hasConfigurableTopup && (
             <>
               {presetAmounts.length > 0 && (
@@ -252,7 +257,7 @@ export function RechargeFormCard({
                         >
                           <div className='flex w-full items-center justify-between'>
                             <div className='text-base font-semibold sm:text-lg'>
-                              {formatNumber(displayValue)}
+                              US$ {formatNumber(displayValue)}
                             </div>
                             {hasDiscount && (
                               <div className='text-xs font-medium text-green-600'>
@@ -266,8 +271,8 @@ export function RechargeFormCard({
                                 t={t}
                                 i18nKey='Pay {{amount}} <savings>• Save {{saved}}</savings>'
                                 values={{
-                                  amount: formatCurrency(actualPrice),
-                                  saved: formatCurrency(savedAmount),
+                                  amount: formatUsdAmount(actualPrice),
+                                  saved: formatUsdAmount(savedAmount),
                                 }}
                                 components={{
                                   savings: <span className='text-green-600' />,
@@ -275,7 +280,7 @@ export function RechargeFormCard({
                               />
                             ) : (
                               t('Pay {{amount}}', {
-                                amount: formatCurrency(actualPrice),
+                                amount: formatUsdAmount(actualPrice),
                               })
                             )}
                           </div>
@@ -311,7 +316,7 @@ export function RechargeFormCard({
                       <Skeleton className='h-5 w-16' />
                     ) : (
                       <span className='text-sm font-semibold'>
-                        {formatCurrency(paymentAmount)}
+                        {formatUsdAmount(paymentAmount)}
                       </span>
                     )}
                   </div>

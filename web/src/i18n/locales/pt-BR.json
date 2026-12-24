@@ -345,6 +345,7 @@
     "Alipay": "Alipay",
     "All": "Todos",
     "All API tokens": "Todos API tokens",
+    "All amounts are in US dollars (US$). The charge is made in USD; if your card uses another currency, the conversion is done by your bank or Stripe.": "Todos os valores são em dólares (US$). A cobrança é feita em dólar; se o seu cartão for de outra moeda, a conversão é do banco ou do Stripe.",
     "All categories": "Todas as categorias",
     "All combinations are priced at zero. Matching requests will be billed as free.": "Todas as combinações custam zero. As solicitações correspondentes serão cobradas como gratuitas.",
     "All conditions must match before this tier is used.": "Todas as condições devem corresponder antes que esta camada seja usada.",
