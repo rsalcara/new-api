@@ -68,6 +68,7 @@ import { ApiInfoPanel } from './api-info-panel'
 import { DashboardModelsPanel } from './dashboard-models-panel'
 import { FAQPanel } from './faq-panel'
 import { PerformanceHealthPanel } from './performance-health-panel'
+import { PlatformUsagePanel } from './platform-usage-panel'
 import { SummaryCards } from './summary-cards'
 import { UptimePanel } from './uptime-panel'
 
@@ -787,6 +788,8 @@ export function OverviewDashboard() {
               </CardStaggerItem>
             </CardStaggerContainer>
           )}
+
+          {isAdmin && <PlatformUsagePanel />}
 
           <SummaryCards />
 

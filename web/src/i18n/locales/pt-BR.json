@@ -2935,7 +2935,7 @@
     "Module availability": "Disponibilidade do módulo",
     "MokaAI": "Moka AI",
     "Monitor": "Monitore",
-    "Monitor balance, usage, and request volume": "Acompanhe saldo, uso e volume de requisições",
+    "Monitor balance, usage, and request volume": "Acompanhe seu saldo, uso e volume de requisições",
     "Monitored relay requests": "Solicitações relay monitoradas",
     "Monitoring & Alerts": "Monitoring & Alerts",
     "Month": "Mês",
@@ -5251,7 +5251,7 @@
     "URL is required": "URL é obrigatório",
     "URL to your logo image (optional)": "URL para a imagem do seu logotipo (opcional)",
     "Usage": "Uso",
-    "Usage at a glance": "Visão geral do uso",
+    "Usage at a glance": "Seu saldo e uso",
     "Usage guide": "Guia de uso",
     "Usage logs": "Uso logs",
     "Usage Logs": "Logs de uso",
@@ -8093,6 +8093,15 @@
     "Invalid JSON for {{field}}": "JSON inválido para {{field}}",
     "Manage all groups, billing ratios, visibility and auto routing in one place. Changes here apply to users, channels, models and API keys.": "Gerencie todos os grupos, multiplicadores de cobrança, visibilidade e roteamento automático em um só lugar. As alterações aqui se aplicam a usuários, canais, modelos e chaves de API.",
     "Hello! How can I help you today?": "Olá! Como posso ajudar hoje?",
-    "Hello! How can I help?": "Olá! Em que posso ajudar?"
+    "Hello! How can I help?": "Olá! Em que posso ajudar?",
+    "Platform overview": "Visão geral da plataforma",
+    "Consolidated balance and usage of the selected accounts": "Saldo e uso consolidados das contas selecionadas",
+    "All accounts": "Todas as contas",
+    "Clients": "Clientes",
+    "Admins": "Administradores",
+    "My account": "Minha conta",
+    "Accounts in scope": "Contas no escopo",
+    "Balance in scope": "Saldo no escopo",
+    "Failed to load the platform overview": "Falha ao carregar a visão geral da plataforma"
   }
 }

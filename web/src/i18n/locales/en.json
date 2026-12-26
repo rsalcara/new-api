@@ -4095,7 +4095,7 @@
     "Module availability": "Module availability",
     "MokaAI": "MokaAI",
     "Monitor": "Monitor",
-    "Monitor balance, usage, and request volume": "Monitor balance, usage, and request volume",
+    "Monitor balance, usage, and request volume": "Track your balance, usage and request volume",
     "Monitored relay requests": "Monitored relay requests",
     "Month": "Month",
     "Month number": "Month number",
@@ -7401,7 +7401,7 @@
     "US dollar (USD)": "US dollar (USD)",
     "Usage": "Usage",
     "Usage \u00b7 {{price}}": "Usage \u00b7 {{price}}",
-    "Usage at a glance": "Usage at a glance",
+    "Usage at a glance": "Your balance and usage",
     "Usage guide": "Usage guide",
     "Usage logs": "Usage logs",
     "Usage Logs": "Usage Logs",
@@ -8009,6 +8009,15 @@
     "Invalid JSON for {{field}}": "Invalid JSON for {{field}}",
     "Manage all groups, billing ratios, visibility and auto routing in one place. Changes here apply to users, channels, models and API keys.": "Manage all groups, billing ratios, visibility and auto routing in one place. Changes here apply to users, channels, models and API keys.",
     "Hello! How can I help you today?": "Hello! How can I help you today?",
-    "Hello! How can I help?": "Hello! How can I help?"
+    "Hello! How can I help?": "Hello! How can I help?",
+    "Platform overview": "Platform overview",
+    "Consolidated balance and usage of the selected accounts": "Consolidated balance and usage of the selected accounts",
+    "All accounts": "All accounts",
+    "Clients": "Clients",
+    "Admins": "Admins",
+    "My account": "My account",
+    "Accounts in scope": "Accounts in scope",
+    "Balance in scope": "Balance in scope",
+    "Failed to load the platform overview": "Failed to load the platform overview"
   }
 }

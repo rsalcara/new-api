@@ -91,3 +91,24 @@ export async function getUptimeStatus() {
   )
   return res.data
 }
+
+export type PlatformUsageOverview = {
+  scope: string
+  users: number
+  quota: number
+  used_quota: number
+  request_count: number
+  last_24h_quota: number
+  last_24h_requests: number
+}
+
+// Get the aggregated balance and consumption of a scope of accounts:
+// all (default), clients, admins or me.
+export async function getPlatformUsageOverview(scope: string) {
+  const res = await api.get<{
+    success: boolean
+    data: PlatformUsageOverview
+    message?: string
+  }>('/api/data/overview', { params: { scope } })
+  return res.data
+}
