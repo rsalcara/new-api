@@ -36,8 +36,7 @@ export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
   const isOriginal = props.accent === 'green'
-  const docsUrl =
-    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+  const docsUrl = (status?.docs_link as string | undefined) || '/docs'
 
   const renderDocsButton = () => {
     const isExternal = docsUrl.startsWith('http')
@@ -186,7 +185,7 @@ export function Hero(props: HeroProps) {
           </div>
 
           <div
-            className='landing-animate-fade-up border-emerald-500/25 bg-emerald-500/[0.08] text-foreground/85 dark:border-emerald-400/20 dark:bg-emerald-400/[0.08] mt-4 flex max-w-xl items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed opacity-0'
+            className='landing-animate-fade-up text-foreground/85 mt-4 flex max-w-xl items-start gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-3.5 py-2.5 text-xs leading-relaxed opacity-0 dark:border-emerald-400/20 dark:bg-emerald-400/[0.08]'
             style={{ animationDelay: '260ms' }}
           >
             <ShieldCheck

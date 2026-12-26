@@ -194,8 +194,11 @@ var GeminiSafetySetting string
 var CohereSafetySetting string
 
 const (
-	RequestIdKey         = "X-Oneapi-Request-Id"
+	RequestIdKey         = "X-Infinitehub-Request-Id"
 	UpstreamRequestIdKey = "X-Upstream-Request-Id"
+	// LegacyRequestIdKey is the header name an upstream gateway built on the
+	// same codebase still sends. It is only read from upstream responses.
+	LegacyRequestIdKey = "X-Oneapi-Request-Id"
 )
 
 const (

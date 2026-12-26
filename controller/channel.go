@@ -594,7 +594,7 @@ func GetChannelKey(c *gin.Context) {
 	})
 }
 
-// maxTaskExtendPluginKeys bounds the plugins one New API channel can be
+// maxTaskExtendPluginKeys bounds the plugins one gateway channel can be
 // extended with; it comfortably covers every built-in and installed plugin.
 const maxTaskExtendPluginKeys = 32
 
@@ -678,13 +678,13 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 		}
 	}
 	if channel.Type != constant.ChannelTypeNewAPI && len(setting.TaskExtendPluginKeys) > 0 {
-		return fmt.Errorf("task_extend_plugin_keys is only supported on New API channels")
+		return fmt.Errorf("task_extend_plugin_keys is only supported on InfiniteHub gateway channels")
 	}
 	if channel.Type == constant.ChannelTypeNewAPI {
 		if len(setting.TaskExtendPluginKeys) > maxTaskExtendPluginKeys {
 			return fmt.Errorf("task_extend_plugin_keys must not exceed %d plugins", maxTaskExtendPluginKeys)
 		}
-		// The single key stays valid on a New API channel, so both bindings are
+		// The single key stays valid on a gateway channel, so both bindings are
 		// checked as one set.
 		keys := setting.TaskExtendPluginKeys
 		if setting.TaskPluginKey != "" {
@@ -706,14 +706,14 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 				return fmt.Errorf("task plugin %q is not registered", key)
 			}
 			if !plugin.Meta.SupportsUpstream(jsplugin.UpstreamKindNewAPI) {
-				return fmt.Errorf("task plugin %q does not support a New API upstream and cannot be bound to a New API channel", key)
+				return fmt.Errorf("task plugin %q does not support an InfiniteHub gateway upstream and cannot be bound to a gateway channel", key)
 			}
 			bound[key] = struct{}{}
 		}
 	}
 
 	if channel.Type == constant.ChannelTypeNewAPI && strings.TrimSpace(channel.GetBaseURL()) == "" {
-		return fmt.Errorf("New API channel base URL cannot be empty")
+		return fmt.Errorf("InfiniteHub gateway channel base URL cannot be empty")
 	}
 	if channel.Type == constant.ChannelTypeVLLM && strings.TrimSpace(channel.GetBaseURL()) == "" {
 		return fmt.Errorf("vLLM channel base URL cannot be empty")
