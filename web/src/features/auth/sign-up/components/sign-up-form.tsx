@@ -234,9 +234,7 @@ export function SignUpForm({
       const res = await wechatLoginByCode(wechatCode)
       if (res?.success) {
         handleWeChatDialogChange(false)
-        if (await handleLoginResult(res.data)) {
-          toast.success(t('Signed in via WeChat'))
-        }
+        await handleLoginResult(res.data)
       } else {
         handleServerError(createServerError(res, t('Login failed')))
       }

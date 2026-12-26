@@ -156,6 +156,100 @@ function parseNestedRatioMap(
   })
 }
 
+export type GroupSettingsJsonFields = {
+  groupRatio: string
+  topupGroupRatio: string
+  userUsableGroups: string
+  groupGroupRatio: string
+  autoGroups: string
+  groupSpecialUsableGroup: string
+}
+
+function removeMapKey(raw: string, groupName: string): string {
+  const map = safeJsonParse<Record<string, unknown>>(raw, {
+    fallback: {},
+    silent: true,
+  })
+  delete map[groupName]
+  return JSON.stringify(map, null, 2)
+}
+
+function removeNestedGroupReferences(raw: string, groupName: string): string {
+  const map = parseNestedRatioMap(raw)
+  delete map[groupName]
+  for (const [owner, targets] of Object.entries(map)) {
+    if (!targets || typeof targets !== 'object') {
+      delete map[owner]
+      continue
+    }
+    delete targets[groupName]
+    if (Object.keys(targets).length === 0) {
+      delete map[owner]
+    }
+  }
+  return JSON.stringify(map, null, 2)
+}
+
+function removeSpecialUsableReferences(raw: string, groupName: string): string {
+  const map = safeJsonParse<Record<string, Record<string, string>>>(raw, {
+    fallback: {},
+    silent: true,
+  })
+  delete map[groupName]
+  for (const [owner, rules] of Object.entries(map)) {
+    if (!rules || typeof rules !== 'object') {
+      delete map[owner]
+      continue
+    }
+    for (const key of Object.keys(rules)) {
+      const target =
+        key.startsWith('-:') || key.startsWith('+:') ? key.slice(2) : key
+      if (target === groupName) {
+        delete rules[key]
+      }
+    }
+    if (Object.keys(rules).length === 0) {
+      delete map[owner]
+    }
+  }
+  return JSON.stringify(map, null, 2)
+}
+
+function removeAutoGroupReference(raw: string, groupName: string): string {
+  const parsed = safeJsonParse<unknown>(raw, {
+    fallback: [],
+    silent: true,
+  })
+  const list = Array.isArray(parsed)
+    ? parsed.filter((item) => item !== groupName)
+    : []
+  return JSON.stringify(list, null, 2)
+}
+
+/**
+ * Removes a group from every group-related settings map/array so it does not
+ * remain as an orphan entry in the overview after deletion.
+ */
+export function removeGroupFromSettingsData(
+  data: GroupSettingsJsonFields,
+  groupName: string
+): GroupSettingsJsonFields {
+  return {
+    groupRatio: removeMapKey(data.groupRatio, groupName),
+    topupGroupRatio: removeMapKey(data.topupGroupRatio, groupName),
+    userUsableGroups: removeMapKey(data.userUsableGroups, groupName),
+    groupGroupRatio: removeNestedGroupReferences(
+      data.groupGroupRatio,
+      groupName
+    ),
+    autoGroups: removeAutoGroupReference(data.autoGroups, groupName),
+    groupSpecialUsableGroup: removeSpecialUsableReferences(
+      data.groupSpecialUsableGroup,
+      groupName
+    ),
+  }
+}
+
 function buildGroupPricingRows(
   groupRatio: string,
   userUsableGroups: string,
@@ -343,6 +437,37 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
     [registryNames, autoGroupsList]
   )
 
+  const handleDeleteGroup = useCallback(
+    (groupName: string) => {
+      const cleaned = removeGroupFromSettingsData(
+        {
+          groupRatio,
+          topupGroupRatio,
+          userUsableGroups,
+          groupGroupRatio,
+          autoGroups,
+          groupSpecialUsableGroup,
+        },
+        groupName
+      )
+      onChange('GroupRatio', cleaned.groupRatio)
+      onChange('TopupGroupRatio', cleaned.topupGroupRatio)
+      onChange('UserUsableGroups', cleaned.userUsableGroups)
+      onChange('GroupGroupRatio', cleaned.groupGroupRatio)
+      onChange('AutoGroups', cleaned.autoGroups)
+      onChange('GroupSpecialUsableGroup', cleaned.groupSpecialUsableGroup)
+    },
+    [
+      groupRatio,
+      topupGroupRatio,
+      userUsableGroups,
+      groupGroupRatio,
+      autoGroups,
+      groupSpecialUsableGroup,
+      onChange,
+    ]
+  )
+
   return (
     <Tabs
       value={section}
@@ -372,6 +497,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
           topupGroupRatio={topupGroupRatio}
           onChange={onChange}
           onShowDetail={setDetailGroup}
+          onDeleteGroup={handleDeleteGroup}
         />
       </TabsContent>
       <TabsContent value='overrides' keepMounted>
@@ -477,6 +603,7 @@ type GroupPricingTableProps = {
   topupGroupRatio: string
   onChange: (field: string, value: string) => void
   onShowDetail: (name: string) => void
+  onDeleteGroup: (name: string) => void
 }
 
 function GroupPricingTable({
@@ -485,6 +612,7 @@ function GroupPricingTable({
   topupGroupRatio,
   onChange,
   onShowDetail,
+  onDeleteGroup,
 }: GroupPricingTableProps) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
@@ -558,9 +686,16 @@ function GroupPricingTable({
 
   const removeRow = useCallback(
     (id: string) => {
-      emitRows(rows.filter((row) => row._id !== id))
+      const row = rows.find((item) => item._id === id)
+      if (!row) return
+      const name = row.name.trim()
+      if (name) {
+        onDeleteGroup(name)
+      } else {
+        emitRows(rows.filter((item) => item._id !== id))
+      }
     },
-    [emitRows, rows]
+    [emitRows, onDeleteGroup, rows]
   )
 
   const duplicateNames = useMemo(() => {
@@ -594,6 +729,11 @@ function GroupPricingTable({
                 'All group names live here. Ratio applies when calls are billed as this group; top-up ratio applies to users whose account is in this group.'
               )}
             </CardDescription>
+            <p className='text-muted-foreground mt-1 text-xs'>
+              {t(
+                'Group names are technical identifiers and cannot be changed. Edit the description to change the display name.'
+              )}
+            </p>
           </div>
           <Button onClick={addRow} size='sm' className='sm:self-start'>
             <Plus className='mr-2 h-4 w-4' />
@@ -661,9 +801,11 @@ function GroupPricingTable({
                   <Input
                     value={row.name}
                     aria-label={t('Group name')}
-                    onChange={(event) =>
-                      updateRow(row._id, 'name', event.target.value)
-                    }
+                    readOnly
+                    title={t(
+                      'Group names are technical identifiers and cannot be changed. Edit the description to change the display name.'
+                    )}
+                    className='bg-muted/30 cursor-default font-mono'
                     aria-invalid={duplicateNames.includes(row.name.trim())}
                   />
                 ),

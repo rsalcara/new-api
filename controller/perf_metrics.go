@@ -27,12 +27,23 @@ func usablePerfMetricGroups(c *gin.Context) []string {
 	return groups
 }
 
+func excludeFreePerfMetricGroups(groups []string) []string {
+	filtered := make([]string, 0, len(groups))
+	for _, group := range groups {
+		if !perfmetrics.IsExcludedPerfMetricGroup(group) {
+			filtered = append(filtered, group)
+		}
+	}
+	return filtered
+}
+
 func GetPerfMetricsSummary(c *gin.Context) {
-	getPerfMetricsSummary(c, usablePerfMetricGroups(c))
+	getPerfMetricsSummary(c, excludeFreePerfMetricGroups(usablePerfMetricGroups(c)))
 }
 
 func GetDashboardPerfMetricsSummary(c *gin.Context) {
-	getPerfMetricsSummary(c, append(lo.Keys(ratio_setting.GetGroupRatioCopy()), "auto"))
+	groups := append(lo.Keys(ratio_setting.GetGroupRatioCopy()), "auto")
+	getPerfMetricsSummary(c, excludeFreePerfMetricGroups(groups))
 }
 
 func getPerfMetricsSummary(c *gin.Context, groups []string) {

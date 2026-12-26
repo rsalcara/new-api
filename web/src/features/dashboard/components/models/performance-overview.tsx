@@ -103,18 +103,27 @@ export function PerformanceOverview() {
                 summary?.success_rate ?? Number.NaN
               )}
               tone='success'
+              title={t(
+                'Successful requests divided by all counted requests in the last 24 hours. Business rejections and client cancellations are excluded.'
+              )}
             />
             <InlineMetric
               icon={Timer}
               label={t('Average latency')}
               value={formatLatency(summary?.avg_latency_ms ?? 0)}
               tone='warning'
+              title={t(
+                'Average total duration of successful requests (TTFT + generation) over the last 24 hours.'
+              )}
             />
             <InlineMetric
               icon={Gauge}
               label={t('Throughput')}
               value={formatThroughput(summary?.avg_tps ?? 0)}
               tone='info'
+              title={t(
+                'Decode speed of successful streaming responses: output tokens divided by time after the first token.'
+              )}
             />
           </div>
         )}
@@ -141,11 +150,12 @@ function InlineMetric(props: {
   value: string
   valueClassName?: string
   tone: IconBadgeTone
+  title?: string
 }) {
   const Icon = props.icon
 
   return (
-    <div className='flex items-center gap-1.5'>
+    <div className='flex items-center gap-1.5' title={props.title}>
       <IconBadge tone={props.tone} size='xs'>
         <Icon />
       </IconBadge>

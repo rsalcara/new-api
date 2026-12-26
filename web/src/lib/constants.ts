@@ -21,8 +21,15 @@ For commercial licensing, please contact support@quantumnous.com
  */
 
 // System Configuration Defaults
-export const DEFAULT_SYSTEM_NAME = 'New API'
-export const DEFAULT_LOGO = '/logo.png'
+export const BRAND_NAME = 'InfiniteHUB'
+export const DEFAULT_SYSTEM_NAME = 'InfiniteHub'
+export const DEFAULT_LOGO = '/logo.png?v=2'
+const LEGACY_DEFAULT_LOGO = '/logo.png'
+
+/** Match both the current default logo and the legacy path stored by older installs. */
+export function isDefaultLogo(logo?: string | null): boolean {
+  return !logo || logo === DEFAULT_LOGO || logo === LEGACY_DEFAULT_LOGO
+}
 
 // LocalStorage Keys
 export const STORAGE_KEYS = {

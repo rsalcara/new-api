@@ -22,6 +22,11 @@ import { SkipToMain } from '@/components/skip-to-main'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
+import {
+  PROMO_BANNER_HEIGHT,
+  PromoBanner,
+  usePromoBanner,
+} from '@/features/home/components/promo-banner'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -36,15 +41,30 @@ type AuthenticatedLayoutProps = {
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
   const signedIn = useAuthStore((s) => !!s.auth.user)
+  const promoBanner = usePromoBanner()
   // Unmount pages on sign-out, otherwise their queries refetch and toast "Session expired!" / "invalid access token"
   if (!signedIn) return null
+
+  const headerHeight = promoBanner.visible
+    ? `calc(3rem + ${PROMO_BANNER_HEIGHT})`
+    : undefined
 
   return (
     <LayoutProvider>
       <SearchProvider>
-        <SidebarProvider defaultOpen={defaultOpen} className='flex-col'>
+        <SidebarProvider
+          defaultOpen={defaultOpen}
+          className='flex-col'
+          style={
+            headerHeight
+              ? ({ '--app-header-height': headerHeight } as React.CSSProperties)
+              : undefined
+          }
+        >
           <SkipToMain />
-          <AppHeader />
+          <AppHeader
+            topBanner={<PromoBanner controller={promoBanner} />}
+          />
           <div className='flex min-h-0 w-full flex-1'>
             <AppSidebar />
             <SidebarInset

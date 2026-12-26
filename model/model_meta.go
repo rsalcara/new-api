@@ -35,9 +35,11 @@ type BoundChannel struct {
 type Model struct {
 	Id                 int            `json:"id"`
 	ModelName          string         `json:"model_name" gorm:"size:128;not null;uniqueIndex:uk_model_name_delete_at,priority:1"`
+	DisplayName        string         `json:"display_name,omitempty" gorm:"type:varchar(128)"`
 	Description        string         `json:"description,omitempty" gorm:"type:text"`
 	Icon               string         `json:"icon,omitempty" gorm:"type:varchar(128)"`
 	Tags               string         `json:"tags,omitempty" gorm:"type:varchar(255)"`
+	ShowcaseTag        string         `json:"showcase_tag,omitempty" gorm:"type:varchar(128)"`
 	VendorID           int            `json:"vendor_id,omitempty" gorm:"index"`
 	Endpoints          string         `json:"endpoints,omitempty" gorm:"type:text"`
 	SupportedEndpoints []string       `json:"supported_endpoints,omitempty" gorm:"-"`
@@ -210,7 +212,7 @@ func SearchModelsWithChannels(keyword, vendor, status, syncOfficial string, offs
 		}
 		names := make([]string, 0, len(configured))
 		for name := range configured {
-			if keyword == "" || strings.Contains(strings.ToLower(name), strings.ToLower(keyword)) {
+			if modelNameMatchesKeyword(name, keyword) {
 				names = append(names, name)
 			}
 		}
@@ -265,7 +267,7 @@ func (mi *Model) Update() error {
 		}
 		mi.UpdatedTime = common.GetTimestamp()
 		return tx.Model(&Model{}).Where("id = ?", mi.Id).
-			Select("model_name", "description", "icon", "tags", "vendor_id", "endpoints", "status", "sync_official", "name_rule", "updated_time").Updates(mi).Error
+			Select("model_name", "display_name", "description", "icon", "tags", "showcase_tag", "vendor_id", "endpoints", "status", "sync_official", "name_rule", "updated_time").Updates(mi).Error
 	})
 }
 
@@ -483,12 +485,41 @@ func GetPreferredModelOwnerChannelTypes(modelNames []string, groups []string) (m
 	return result, nil
 }
 
+const normalizedModelSearchSQL = "LOWER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(model_name, ''), '-', ''), '_', ''), ' ', ''), '.', ''))"
+const normalizedDisplayNameSearchSQL = "LOWER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(display_name, ''), '-', ''), '_', ''), ' ', ''), '.', ''))"
+
+func normalizeModelSearchText(value string) string {
+	normalized := strings.ToLower(strings.TrimSpace(value))
+	normalized = strings.NewReplacer("-", "", "_", "", " ", "", ".", "").Replace(normalized)
+	return normalized
+}
+
+func modelNameMatchesKeyword(name, keyword string) bool {
+	if keyword == "" {
+		return true
+	}
+	trimmedKeyword := strings.TrimSpace(keyword)
+	if strings.Contains(strings.ToLower(name), strings.ToLower(trimmedKeyword)) {
+		return true
+	}
+	normalizedKeyword := normalizeModelSearchText(trimmedKeyword)
+	if normalizedKeyword == "" {
+		return true
+	}
+	return strings.Contains(normalizeModelSearchText(name), normalizedKeyword)
+}
+
 func SearchModels(keyword string, vendor string, status string, syncOfficial string, offset int, limit int) ([]*Model, int64, error) {
 	var models []*Model
 	db := DB.Model(&Model{})
 	if keyword != "" {
 		like := "%" + keyword + "%"
-		db = db.Where("model_name LIKE ? OR description LIKE ? OR tags LIKE ?", like, like, like)
+		normalized := "%" + normalizeModelSearchText(keyword) + "%"
+		db = db.Where(
+			"model_name LIKE ? OR display_name LIKE ? OR description LIKE ? OR tags LIKE ? OR showcase_tag LIKE ? OR "+
+				normalizedModelSearchSQL+" LIKE ? OR "+normalizedDisplayNameSearchSQL+" LIKE ?",
+			like, like, like, like, like, normalized, normalized,
+		)
 	}
 	if vendor != "" {
 		if vid, err := strconv.Atoi(vendor); err == nil {

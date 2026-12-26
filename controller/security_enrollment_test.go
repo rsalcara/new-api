@@ -458,10 +458,22 @@ func TestSecurityEnrollmentAccessTokenStepUpDisablesTwoFA(t *testing.T) {
 	var audits []model.AuditLog
 	require.NoError(t, model.LOG_DB.Where("action IN ?", []string{"user.security_verify", "user.2fa_disable_self"}).Order("id").Find(&audits).Error)
 	require.Len(t, audits, 2)
-	encoded, err := common.Marshal(audits)
-	require.NoError(t, err)
-	for _, secret := range []string{raw, proof.ProofToken, code} {
-		assert.NotContains(t, string(encoded), secret)
+	// Only fields that can carry payload are searched. event_id and request_id
+	// embed the current timestamp, so a 6-digit TOTP code can collide with them
+	// by coincidence without any secret ever reaching the audit log.
+	for _, audit := range audits {
+		other, err := common.Marshal(audit.Other)
+		require.NoError(t, err)
+		searchable := strings.Join([]string{
+			audit.Content,
+			audit.TokenRef,
+			audit.UserAgent,
+			audit.Route,
+			string(other),
+		}, "\n")
+		for _, secret := range []string{raw, proof.ProofToken, code} {
+			assert.NotContains(t, searchable, secret)
+		}
 	}
 	for _, audit := range audits {
 		assert.Equal(t, "access_token", audit.AuthMethod)

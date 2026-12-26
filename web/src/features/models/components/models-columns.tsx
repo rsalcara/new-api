@@ -260,6 +260,21 @@ export function useModelsColumns(
         ),
       },
       {
+        accessorKey: 'showcase_tag',
+        header: t('Showcase tag'),
+        size: 170,
+        enableSorting: false,
+        meta: { mobileHidden: true },
+        cell: ({ row }) => {
+          const label = row.original.showcase_tag?.trim()
+          return label ? (
+            <StatusBadge label={label} variant='warning' size='sm' />
+          ) : (
+            <span className='text-muted-foreground text-xs'>—</span>
+          )
+        },
+      },
+      {
         accessorKey: 'sync_official',
         header: () => (
           <TruncatedCell className='max-w-[120px]'>

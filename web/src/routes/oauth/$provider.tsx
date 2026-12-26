@@ -228,14 +228,10 @@ function OAuthCallback() {
         if (!active) return
         if (response.data?.success) {
           completedLogin.current = loginKey
-          if (
-            await handleLoginResult(
-              response.data.data,
-              search.redirect ?? consumeOAuthLoginRedirect(state) ?? undefined
-            )
-          ) {
-            toast.success(i18next.t('Signed in successfully!'))
-          }
+          await handleLoginResult(
+            response.data.data,
+            search.redirect ?? consumeOAuthLoginRedirect(state) ?? undefined
+          )
           return
         }
         const messageKey = getServerErrorMessageKey(response.data)

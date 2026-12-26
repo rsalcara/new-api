@@ -284,11 +284,19 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         </div>
         <div className='min-w-0 flex-1'>
           <h3
-            className='line-clamp-2 font-mono text-[15px] leading-snug font-semibold [overflow-wrap:anywhere]'
-            title={props.model.model_name}
+            className='line-clamp-2 text-[15px] leading-snug font-semibold [overflow-wrap:anywhere]'
+            title={props.model.display_name || props.model.model_name}
           >
-            {props.model.model_name}
+            {props.model.display_name || props.model.model_name}
           </h3>
+          {props.model.display_name ? (
+            <p
+              className='text-muted-foreground mt-0.5 truncate font-mono text-[11px]'
+              title={props.model.model_name}
+            >
+              {props.model.model_name}
+            </p>
+          ) : null}
           {props.model.vendor_name && (
             <p
               className='text-muted-foreground mt-1 truncate text-xs'

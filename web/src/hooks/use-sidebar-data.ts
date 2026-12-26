@@ -19,11 +19,13 @@ For commercial licensing, please contact support@quantumnous.com
 import {
   Activity,
   Box,
+  Building2,
   ClipboardList,
   CreditCard,
   FileText,
   FlaskConical,
   Key,
+  Layers,
   LayoutDashboard,
   ListTodo,
   MessageSquare,
@@ -144,9 +146,20 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             icon: Box,
           },
           {
+            title: t('Vendors'),
+            url: '/models/vendors',
+            icon: Building2,
+          },
+          {
             title: t('Users'),
             url: '/users',
             icon: Users,
+          },
+          {
+            title: t('Groups'),
+            url: '/groups',
+            icon: Layers,
+            requiredRole: ROLE.SUPER_ADMIN,
           },
           {
             title: t('Redemption Codes'),

@@ -65,8 +65,10 @@ import {
 } from '../../hooks/use-status-data'
 import { AnnouncementsPanel } from './announcements-panel'
 import { ApiInfoPanel } from './api-info-panel'
+import { DashboardModelsPanel } from './dashboard-models-panel'
 import { FAQPanel } from './faq-panel'
 import { PerformanceHealthPanel } from './performance-health-panel'
+import { PlatformUsagePanel } from './platform-usage-panel'
 import { SummaryCards } from './summary-cards'
 import { UptimePanel } from './uptime-panel'
 
@@ -426,7 +428,7 @@ function QuickActionItem(props: { action: QuickAction }) {
   return (
     <Button
       variant='outline'
-      className='h-auto justify-start rounded-xl px-3 py-3 text-left'
+      className='h-auto w-full min-w-0 justify-start rounded-xl px-3 py-3 text-left whitespace-normal'
       render={<Link to={props.action.to} />}
     >
       <span className='bg-muted flex size-9 shrink-0 items-center justify-center rounded-lg'>
@@ -733,14 +735,14 @@ export function OverviewDashboard() {
           </div>
           {!setupGuideExpanded && !setupComplete && (
             <CardStaggerContainer>
-              <CardStaggerItem className='bg-card overflow-hidden rounded-2xl border shadow-xs'>
+              <CardStaggerItem className='setup-guide-collapsed bg-card overflow-hidden rounded-2xl border shadow-xs'>
                 <div className='relative overflow-hidden px-4 py-3 sm:px-5'>
                   <SetupGuideBackdrop compact />
                   <div className='relative flex flex-wrap items-center justify-between gap-3'>
                     <div className='flex min-w-0 items-center gap-3'>
-                      <span className='bg-background/70 flex size-9 shrink-0 items-center justify-center rounded-xl border shadow-xs'>
+                      <span className='flex size-9 shrink-0 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 shadow-xs'>
                         <Check
-                          className='text-success size-4'
+                          className='size-4 text-orange-500'
                           aria-hidden='true'
                         />
                       </span>
@@ -749,7 +751,7 @@ export function OverviewDashboard() {
                           <h3 className='truncate text-sm font-semibold'>
                             {t('Setup guide')}
                           </h3>
-                          <span className='text-muted-foreground bg-background/60 rounded-md border px-2 py-0.5 text-xs'>
+                          <span className='rounded-md border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-xs text-orange-700 dark:text-orange-300'>
                             {t('Setup progress: {{completed}}/{{total}}', {
                               completed: completedStepCount,
                               total: startSteps.length,
@@ -786,6 +788,8 @@ export function OverviewDashboard() {
               </CardStaggerItem>
             </CardStaggerContainer>
           )}
+
+          {isAdmin && <PlatformUsagePanel />}
 
           <SummaryCards />
 
@@ -837,6 +841,8 @@ export function OverviewDashboard() {
               )}
             </CardStaggerContainer>
           )}
+
+          <DashboardModelsPanel />
         </div>
       </SectionPageLayout.Content>
     </SectionPageLayout>

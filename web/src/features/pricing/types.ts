@@ -61,6 +61,7 @@ export type PricingModel = {
   ordinary_pricing?: boolean
   id: number
   model_name: string
+  display_name?: string
   description?: string
   icon?: string
   vendor_id?: number
@@ -78,6 +79,7 @@ export type PricingModel = {
   audio_completion_ratio?: number | null
   enable_groups: string[]
   tags?: string
+  showcase_tag?: string
   supported_endpoint_types?: string[]
   key?: string
   group_ratio?: Record<string, number>

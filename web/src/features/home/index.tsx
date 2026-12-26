@@ -23,11 +23,48 @@ import { PublicLayout } from '@/components/layout'
 import { Footer } from '@/components/layout/components/footer'
 import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
+import { IntegrationsCarousel } from '@/features/connect/components/integrations-carousel'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import {
+  CTA,
+  Features,
+  Hero,
+  HowItWorks,
+  ModelsShowcase,
+  ToolsCompat,
+} from './components'
+import { PromoBanner } from './components/promo-banner'
 import { useHomePageContent } from './hooks'
+import { useHomeAccent } from './lib/accent'
+
+function LandingHome(props: { isAuthenticated: boolean }) {
+  // Abliterated = orange, Originais = green (switches the whole landing accent)
+  const [accent, setAccent] = useHomeAccent()
+  return (
+    <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
+      <div
+        className={
+          accent === 'green' ? 'home-theme-green' : 'home-theme-orange'
+        }
+      >
+        <Hero isAuthenticated={props.isAuthenticated} accent={accent} />
+        <ModelsShowcase
+          accent={accent}
+          onAccentChange={setAccent}
+          isAuthenticated={props.isAuthenticated}
+        />
+        <IntegrationsCarousel />
+        <Features />
+        <ToolsCompat />
+        <HowItWorks />
+        <CTA isAuthenticated={props.isAuthenticated} />
+      </div>
+      <Footer />
+    </PublicLayout>
+  )
+}
 
 export function Home() {
   const { i18n, t } = useTranslation()
@@ -71,7 +108,7 @@ export function Home() {
   if (content) {
     if (isUrl) {
       return (
-        <PublicLayout showMainContainer={false}>
+        <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
           {/*
             allow-top-navigation-by-user-activation: the custom home page URL is
             admin-configured (trusted); this lets its target="_top" nav/menu links
@@ -83,7 +120,7 @@ export function Home() {
           <iframe
             ref={iframeRef}
             src={content}
-            className='h-screen w-full border-none'
+            className='mt-[var(--promo-banner-height,0px)] h-[calc(100svh-var(--promo-banner-height,0px))] w-full border-none'
             title={t('Custom Home Page')}
             sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation-by-user-activation'
             onLoad={syncIframePreferences}
@@ -96,19 +133,21 @@ export function Home() {
 
     if (contentIsHtml) {
       return (
-        <PublicLayout showMainContainer={false}>
-          <RichContent
-            mode='html'
-            htmlVariant='isolated'
-            content={content}
-            className='custom-home-content'
-          />
+        <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
+          <div className='pt-[var(--promo-banner-height,0px)]'>
+            <RichContent
+              mode='html'
+              htmlVariant='isolated'
+              content={content}
+              className='custom-home-content'
+            />
+          </div>
         </PublicLayout>
       )
     }
 
     return (
-      <PublicLayout>
+      <PublicLayout topBanner={<PromoBanner />}>
         <div className='mx-auto max-w-6xl px-4 py-8'>
           <RichContent
             mode='markdown'
@@ -120,14 +159,5 @@ export function Home() {
     )
   }
 
-  return (
-    <PublicLayout showMainContainer={false}>
-      <Hero isAuthenticated={isAuthenticated} />
-      <Stats />
-      <Features />
-      <HowItWorks />
-      <CTA isAuthenticated={isAuthenticated} />
-      <Footer />
-    </PublicLayout>
-  )
+  return <LandingHome isAuthenticated={isAuthenticated} />
 }

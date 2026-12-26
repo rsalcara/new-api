@@ -343,6 +343,28 @@ export function ModelMutateDrawer(props: {
 
                       <FormField
                         control={form.control}
+                        name='display_name'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Commercial name')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder={t('GLM 5.3 Abliterated')}
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Shown in the catalog and dashboard. The model name remains the identifier used in API calls.'
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
                         name='description'
                         render={({ field }) => (
                           <FormItem>
@@ -422,6 +444,29 @@ export function ModelMutateDrawer(props: {
                             </FormControl>
                             <FormDescription>
                               {t('Press Enter or comma to add tags')}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name='showcase_tag'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Showcase tag')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                maxLength={128}
+                                placeholder='topo de linha'
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Text shown next to the model on the home page showcase. Leave blank to use the default label.'
+                              )}
                             </FormDescription>
                             <FormMessage />
                           </FormItem>

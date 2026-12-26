@@ -66,8 +66,16 @@ export function PerformanceHealthPanel() {
         <IconBadge tone='success' size='sm'>
           <HeartPulse />
         </IconBadge>
-        <h3 className='text-sm font-semibold'>{t('Performance health')}</h3>
-        <span className='text-muted-foreground ml-auto text-xs'>
+        <h3
+          className='text-sm font-semibold'
+          title={t('Aggregated across all models and groups')}
+        >
+          {t('Performance health')}
+        </h3>
+        <span
+          className='text-muted-foreground ml-auto text-xs'
+          title={t('Aggregated across all models and groups')}
+        >
           {t('Performance metrics for the last 24 hours')}
         </span>
       </div>
@@ -83,6 +91,9 @@ export function PerformanceHealthPanel() {
               summary?.success_rate ?? Number.NaN
             )}
             tone='success'
+            title={t(
+              'Successful requests divided by all counted requests in the last 24 hours. Business rejections and client cancellations are excluded.'
+            )}
           />
           <MetricCell
             icon={Timer}
@@ -90,6 +101,9 @@ export function PerformanceHealthPanel() {
             value={formatLatency(summary?.avg_latency_ms ?? 0)}
             loading={loading}
             tone='warning'
+            title={t(
+              'Average total duration of successful requests (TTFT + generation) over the last 24 hours.'
+            )}
           />
           <MetricCell
             icon={Gauge}
@@ -97,6 +111,9 @@ export function PerformanceHealthPanel() {
             value={formatThroughput(summary?.avg_tps ?? 0)}
             loading={loading}
             tone='info'
+            title={t(
+              'Decode speed of successful streaming responses: output tokens divided by time after the first token.'
+            )}
           />
         </div>
 
@@ -156,10 +173,11 @@ function MetricCell(props: {
   loading: boolean
   valueClassName?: string
   tone: IconBadgeTone
+  title?: string
 }) {
   const Icon = props.icon
   return (
-    <div className='bg-muted/40 rounded-xl px-3 py-2.5'>
+    <div className='bg-muted/40 rounded-xl px-3 py-2.5' title={props.title}>
       <div className='text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium'>
         <IconBadge tone={props.tone} size='xs'>
           <Icon />
