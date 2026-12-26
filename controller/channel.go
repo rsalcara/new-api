@@ -866,7 +866,7 @@ func AddChannel(c *gin.Context) {
 		return
 	}
 
-	// Binding a plugin needs the same permission on a New API channel as the
+	// Binding a plugin needs the same permission on a gateway channel as the
 	// type-61 channel dedicated to it.
 	if addChannelRequest.Channel != nil &&
 		(addChannelRequest.Channel.Type == constant.ChannelTypeTaskPlugin || len(addChannelRequest.Channel.GetSetting().TaskPluginBindings()) > 0) &&
@@ -1308,7 +1308,7 @@ func UpdateChannel(c *gin.Context) {
 		proxyChanged = originProxyErr != nil || normalizedOriginProxy != newProxy
 	}
 	// Changing which plugins a channel binds needs the bind permission on any
-	// channel type; resubmitting an unchanged New API binding list does not, so
+	// channel type; resubmitting an unchanged gateway binding list does not, so
 	// administrators without it can still edit the rest of a gateway channel.
 	if settingProvided &&
 		!slices.Equal(channel.GetSetting().TaskPluginBindings(), originChannel.GetSetting().TaskPluginBindings()) &&

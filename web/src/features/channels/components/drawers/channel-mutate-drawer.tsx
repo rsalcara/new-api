@@ -1237,7 +1237,7 @@ export function ChannelMutateDrawer({
     const timer = setTimeout(() => {
       toast.warning(
         t(
-          'Warning: Base URL should not end with /v1. New API will handle it automatically. This may cause request failures.'
+          'Warning: Base URL should not end with /v1. InfiniteHub will handle it automatically. This may cause request failures.'
         ),
         { duration: 5000 }
       )
@@ -3337,7 +3337,7 @@ export function ChannelMutateDrawer({
                       </FormControl>
                       <FormDescription>
                         {t(
-                          'This channel serves the models of every selected plugin. The upstream New API gateway must have the same plugins installed.'
+                          'This channel serves the models of every selected plugin. The upstream InfiniteHub gateway must have the same plugins installed.'
                         )}
                       </FormDescription>
                       <FormMessage />
