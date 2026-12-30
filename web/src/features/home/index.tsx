@@ -29,11 +29,11 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import {
   CTA,
+  CreditSimulator,
   Features,
   Hero,
   HowItWorks,
   ModelsShowcase,
-  ToolsCompat,
 } from './components'
 import { PromoBanner } from './components/promo-banner'
 import { useHomePageContent } from './hooks'
@@ -55,9 +55,9 @@ function LandingHome(props: { isAuthenticated: boolean }) {
           onAccentChange={setAccent}
           isAuthenticated={props.isAuthenticated}
         />
+        <CreditSimulator />
         <IntegrationsCarousel />
         <Features />
-        <ToolsCompat />
         <HowItWorks />
         <CTA isAuthenticated={props.isAuthenticated} />
       </div>

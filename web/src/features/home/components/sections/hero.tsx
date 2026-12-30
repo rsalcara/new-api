@@ -126,10 +126,10 @@ export function Hero(props: HeroProps) {
             </strong>{' '}
             {isOriginal
               ? t(
-                  'For those who need the model exactly as released — 1M context, vision and smart cache. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.'
+                  'For those who need the model exactly as released — 1M context, vision and smart cache. All through a single OpenAI-compatible API, with redundant infrastructure, transparent per-token billing and a complete dashboard.'
                 )
               : t(
-                  'We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.'
+                  'We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with redundant infrastructure, transparent per-token billing and a complete dashboard.'
                 )}
           </p>
 

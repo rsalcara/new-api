@@ -96,7 +96,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
               {t('We are specialists in abliterated models.')}
             </strong>{' '}
             {t(
-              'We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with automatic failover, transparent per-token billing and a complete dashboard.'
+              'We relentlessly test refusals, prompt by prompt, to guarantee precise accuracy — no false positives, no surprises. All through a single OpenAI-compatible API, with redundant infrastructure, transparent per-token billing and a complete dashboard.'
             )}
           </p>
 

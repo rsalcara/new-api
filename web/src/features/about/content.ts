@@ -39,7 +39,7 @@ A **InfiniteHub** é uma API unificada que conecta sua aplicação aos melhores 
 
 ## Modelos abliterated
 
-Servimos modelos com refusals removidos (GLM 5.3 e DeepSeek V4.1) via fila dedicada no nosso gateway — para pesquisa, red teaming e casos de uso sem censura.
+Servimos modelos com refusals removidos (GLM, DeepSeek, Qwen4 e Kimi) direto da nossa infraestrutura dedicada — para pesquisa, red teaming e casos de uso sem censura.
 
 ## Contato
 
@@ -65,7 +65,7 @@ const DEFAULT_ABOUT_EN = `# About InfiniteHub
 
 ## Abliterated models
 
-We serve models with refusals removed (GLM 5.3 and DeepSeek V4.1) via a dedicated queue on our gateway — for research, red teaming, and uncensored use cases.
+We serve models with refusals removed (GLM, DeepSeek, Qwen4 and Kimi) directly from our dedicated infrastructure — for research, red teaming, and uncensored use cases.
 
 ## Contact
 

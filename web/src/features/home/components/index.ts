@@ -17,8 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 export { CTA } from './sections/cta'
+export { CreditSimulator } from './sections/credit-simulator'
 export { Features } from './sections/features'
 export { Hero } from './sections/hero'
 export { HowItWorks } from './sections/how-it-works'
 export { ModelsShowcase } from './sections/models-showcase'
-export { ToolsCompat } from './sections/tools-compat'
