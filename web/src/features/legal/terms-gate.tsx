@@ -48,7 +48,7 @@ export function TermsGate({ version }: TermsGateProps) {
   const queryClient = useQueryClient()
   const { logo, systemName } = useSystemConfig()
   const user = useAuthStore((state) => state.auth.user)
-  const setUser = useAuthStore((state) => state.setUser)
+  const setUser = useAuthStore((state) => state.auth.setUser)
 
   const [checked, setChecked] = useState(false)
   const [submitting, setSubmitting] = useState(false)
