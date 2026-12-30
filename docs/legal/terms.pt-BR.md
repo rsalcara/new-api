@@ -30,13 +30,13 @@
 
 ## 3. Os serviços
 
-3.1. A InfiniteHub é um gateway de API que intermedia requisições a modelos de inteligência artificial de terceiros, oferecendo endpoint único compatível com o padrão OpenAI (`https://api.infinitehub.io/v1`), sistema de créditos pré-pagos e painel de gestão com saldo, chaves e logs de consumo.
+3.1. A InfiniteHub é um gateway de API que intermedia requisições a modelos de inteligência artificial, operado em **infraestrutura própria** da InfiniteHub (servidores, gateway, painel e banco de dados), oferecendo endpoint único compatível com o padrão OpenAI (`https://api.infinitehub.io/v1`), sistema de créditos pré-pagos e painel de gestão com saldo, chaves e logs de consumo.
 
-3.2. As requisições são processadas por provedores de modelos operados por terceiros. A InfiniteHub pode adicionar, modificar ou descontinuar modelos, recursos, regiões, capacidade ou os serviços como um todo, inclusive quando um provedor altera ou retira um modelo, ou por motivos de segurança, legais, operacionais ou comerciais. Mudanças materiais serão anunciadas no painel, na documentação ou por e-mail sempre que possível.
+3.2. As requisições são recebidas e processadas na infraestrutura própria da InfiniteHub e, quando o modelo escolhido é fornecido por terceiros, encaminhadas de forma anonimizada ao provedor desse modelo. A InfiniteHub pode adicionar, modificar ou descontinuar modelos, recursos, regiões, capacidade ou os serviços como um todo, inclusive quando um provedor altera ou retira um modelo, ou por motivos de segurança, legais, operacionais ou comerciais. Mudanças materiais serão anunciadas no painel, na documentação ou por e-mail sempre que possível.
 
 3.3. Não há nível de serviço padrão: a InfiniteHub não se compromete com disponibilidade, latência, vazão ou tempo de resposta de suporte específicos. Podem ocorrer indisponibilidades, limites de taxa e restrições de capacidade.
 
-3.4. Os serviços dependem de redes, infraestrutura e provedores de modelos de terceiros. A InfiniteHub não responde por atrasos, falhas ou indisponibilidade causados por eles ou pela internet pública.
+3.4. Os serviços dependem de redes e da infraestrutura própria da InfiniteHub e, quando aplicável, de provedores de modelos de terceiros. A InfiniteHub não responde por atrasos, falhas ou indisponibilidade causados por terceiros ou pela internet pública.
 
 ## 4. Conta e acesso
 
@@ -52,7 +52,7 @@
 
 5.1. Entre as partes, e ressalvados os direitos de licenciadores de modelos e de terceiros sobre uma Saída, o Cliente mantém todos os direitos sobre as Entradas e é proprietário das Saídas. A InfiniteHub não reivindica propriedade sobre o Conteúdo do Cliente, mas isso não garante que uma Saída seja única, original ou não infrinja direitos de terceiros.
 
-5.2. O Cliente concede à InfiniteHub licença mundial, não exclusiva e sem royalties para hospedar, processar, transmitir, reproduzir e utilizar o Conteúdo do Cliente apenas para: (a) prestar, manter, proteger e suportar os serviços; (b) prevenir, detectar e tratar incidentes de segurança, fraude e violações da AUP; (c) cumprir obrigações legais; e (d) exercer os demais direitos expressos nestes Termos.
+5.2. O Cliente concede à InfiniteHub licença mundial, não exclusiva e sem royalties para processar, transmitir e utilizar o Conteúdo do Cliente apenas para: (a) prestar, manter, proteger e suportar os serviços; (b) prevenir, detectar e tratar incidentes de segurança, fraude e violações da AUP; (c) cumprir obrigações legais; e (d) exercer os demais direitos expressos nestes Termos.
 
 5.3. O Cliente declara e garante que possui os direitos, consentimentos e licenças necessários para submeter o Conteúdo do Cliente, e que esse conteúdo e seu uso não violam a lei, estes Termos, a AUP ou direitos de terceiros. O Cliente é o único responsável pelo Conteúdo do Cliente, pelas Saídas que utilizar ou distribuir e por seu backup.
 
@@ -60,11 +60,13 @@
 
 6.1. A InfiniteHub **não utiliza** o Conteúdo do Cliente, as Entradas ou as Saídas para treinar, ajustar ou desenvolver modelos de aprendizado de máquina ou inteligência artificial.
 
-6.2. O Conteúdo do Cliente é processado pelos provedores dos modelos solicitados, conforme as políticas e termos desses provedores. A InfiniteHub não controla nem responde pelas práticas de dados dos provedores.
+6.2. As requisições são recebidas e processadas na infraestrutura própria da InfiniteHub e, quando o modelo escolhido é fornecido por terceiros, são **anonimizadas antes do encaminhamento**: o provedor não recebe identificador da conta, endereço IP nem qualquer dado que permita vincular a requisição ao Cliente. A InfiniteHub não controla nem responde pelas práticas de dados desses provedores.
 
-6.3. A InfiniteHub registra metadados técnicos de uso (identificador da requisição, modelo, quantidade de tokens, tempo de resposta, canal utilizado, status e identificador da conta) para cobrança, qualidade, segurança e antifraude. O conteúdo das conversas não é armazenado para uso próprio da InfiniteHub.
+6.3. **Política de retenção zero:** a InfiniteHub não armazena o conteúdo das requisições nem das respostas (Entradas e Saídas). Esses dados existem apenas durante o processamento, pelo tempo necessário para entregar a resposta, e são descartados em seguida.
 
-6.4. A InfiniteHub pode gerar e utilizar métricas agregadas ou anonimizadas (volume, latência, taxas de erro e modelos utilizados) para operar, proteger, cobrar e melhorar os serviços, desde que não identifiquem o Cliente nem permitam reconstruir Entradas ou Saídas.
+6.4. A InfiniteHub registra apenas metadados técnicos de uso (identificador da requisição, modelo, quantidade de tokens, tempo de resposta, canal utilizado, status e identificador da conta) para cobrança, qualidade, segurança e antifraude, sem o conteúdo das conversas.
+
+6.5. A InfiniteHub pode gerar e utilizar métricas agregadas ou anonimizadas (volume, latência, taxas de erro e modelos utilizados) para operar, proteger, cobrar e melhorar os serviços, desde que não identifiquem o Cliente nem permitam reconstruir Entradas ou Saídas.
 
 ## 7. Modelos de terceiros
 
@@ -128,7 +130,7 @@ O tratamento de dados pessoais é descrito na Política de Privacidade, em confo
 
 15.3. O Cliente pode encerrar o uso e fechar a Conta a qualquer momento pelo painel ou por aviso a suporte@infinitehub.io. O encerramento não exonera o Cliente dos valores já incorridos.
 
-15.4. Após o término: (a) as licenças cessam e o Cliente deve parar de usar os serviços e excluir suas chaves; (b) os valores pendentes tornam-se imediatamente devidos; (c) a InfiniteHub disponibilizará, mediante solicitação escrita em até 30 dias, o Conteúdo do Cliente então mantido nos serviços por 30 dias, salvo obrigação legal, após o que poderá excluí-lo; e (d) as seções 5.1, 6.1, 7, 9, 10, 11, 12, 13.1, 13.3, 16, 17, 18, 19, 20, 22, 23 e 24 sobrevivem.
+15.4. Após o término: (a) as licenças cessam e o Cliente deve parar de usar os serviços e excluir suas chaves; (b) os valores pendentes tornam-se imediatamente devidos; (c) como a InfiniteHub não armazena o conteúdo das requisições nem das respostas (retenção zero), não há Conteúdo do Cliente a ser disponibilizado após o término; os metadados de uso, cobrança e auditoria seguem os prazos da Política de Privacidade; e (d) as seções 5.1, 6.1, 7, 9, 10, 11, 12, 13.1, 13.3, 16, 17, 18, 19, 20, 22, 23 e 24 sobrevivem.
 
 ## 16. Avisos sobre saídas e uso de alto risco
 

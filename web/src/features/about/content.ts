@@ -27,8 +27,8 @@ A **InfiniteHub** é uma API unificada que conecta sua aplicação aos melhores 
 ## O que a gente entrega
 
 - **Um endpoint para tudo** — GLM, Claude, GPT, Gemini, MiMo e modelos abliterated com a mesma API
-- **Failover automático** — se um provedor cai, sua requisição continua no próximo canal
-- **Identidade real** — cada modelo responde como ele mesmo, sem se passar por outro
+- **Infraestrutura redundante** — servidores próprios em redundância: se um nó falha, outro assume e o modelo continua disponível
+- **Privacidade por padrão** — solicitações anonimizadas antes do encaminhamento e retenção zero de dados
 - **Cobrança transparente** — preço por 1M de tokens detalhado em cada request, leitura de cache a 10%
 
 ## Como começar
@@ -53,8 +53,8 @@ const DEFAULT_ABOUT_EN = `# About InfiniteHub
 ## What we deliver
 
 - **One endpoint for everything** — GLM, Claude, GPT, Gemini, MiMo, and abliterated models through the same API
-- **Automatic failover** — if a provider goes down, your request continues on the next channel
-- **True identity** — each model responds as itself, without pretending to be another
+- **Redundant infrastructure** — our own servers in redundancy: if a node fails, another takes over and the model stays available
+- **Privacy by default** — requests anonymized before forwarding and zero data retention
 - **Transparent billing** — price per 1M tokens detailed on every request, cache reads at 10%
 
 ## Getting started

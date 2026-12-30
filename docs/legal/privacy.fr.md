@@ -6,7 +6,7 @@ La présente Politique de confidentialité décrit comment **InfiniteHub**, opé
 
 ## 1. Responsable du traitement et délégué à la protection des données
 
-1.1. InfiniteHub est le responsable du traitement des données personnelles traitées dans le tableau de bord, lors de l'inscription et dans l'exploitation de la plateforme. Le Client est le responsable du traitement des données personnelles présentes dans le Contenu du Client qu'il soumet aux services, et InfiniteHub agit comme sous-traitant dans ce traitement.
+1.1. InfiniteHub est le responsable du traitement des données personnelles traitées dans le tableau de bord, lors de l'inscription et dans l'exploitation de la plateforme, qui fonctionne sur l'**infrastructure propre** d'InfiniteHub (serveurs, passerelle, tableau de bord et base de données). Le Client est le responsable du traitement des données personnelles présentes dans le Contenu du Client qu'il soumet aux services, et InfiniteHub agit comme sous-traitant dans ce traitement.
 
 1.2. Délégué à la protection des données (DPO) : contact à **lgpd@infinitehub.io**. Questions générales : **suporte@infinitehub.io**.
 
@@ -17,18 +17,22 @@ La présente Politique de confidentialité décrit comment **InfiniteHub**, opé
 | Inscription et compte | nom d'utilisateur, e-mail, mot de passe (stocké sous forme de hachage), groupe, langue, fuseau horaire | créer et maintenir le compte, authentifier, communiquer | exécution du contrat (art. 7º, V) ; intérêt légitime (art. 7º, IX) |
 | Paiements et solde | identifiant de client chez Stripe, événements de paiement, montant, devise, solde et historique des crédits | traiter les paiements, créditer le solde, émettre les écritures comptables | exécution du contrat ; obligation légale (art. 7º, II) |
 | Utilisation de l'API | modèle, nombre de jetons, heure, statut, canal, identifiant de la requête, temps de réponse, adresse IP | facturation, qualité, capacité, sécurité et lutte contre la fraude | exécution du contrat ; intérêt légitime |
-| Contenu des requêtes | prompts, paramètres et Sorties envoyés aux fournisseurs de modèles | transmettre au fournisseur du modèle demandé et livrer la réponse | exécution du contrat |
+| Contenu des requêtes | prompts, paramètres et Sorties | traiter la requête sur l'infrastructure propre d'InfiniteHub et livrer la réponse ; lorsque le modèle choisi est fourni par des tiers, la transmettre de manière anonymisée au fournisseur de ce modèle. **Il n'est pas stocké (rétention zéro)** | exécution du contrat |
 | Journaux et sécurité | journaux d'accès, événements d'audit, acceptation des conditions (version, date et heure, IP), tentatives d'authentification | sécurité, audit, respect d'une obligation légale et défense dans le cadre d'une procédure | intérêt légitime ; obligation légale |
 | Appareil et navigation | adresse IP, navigateur, système d'exploitation, pages consultées, cookies de session | exploiter le tableau de bord, diagnostiquer les erreurs, prévenir la fraude | intérêt légitime ; exécution du contrat |
 | Communications | messages de support, e-mails transactionnels, avis de modification des conditions | service client, assistance et communication obligatoire | exécution du contrat ; intérêt légitime |
+
+L'adresse IP et l'identifiant du compte sont utilisés uniquement en interne (sécurité, lutte contre la fraude et facturation) et **ne sont pas envoyés aux fournisseurs de modèles** : les requêtes sont anonymisées avant leur transmission.
 
 Nous ne collectons pas intentionnellement de données personnelles sensibles (origine raciale, conviction religieuse, donnée relative à la santé, orientation sexuelle, donnée génétique ou biométrique). Le Client ne doit pas soumettre ce type de données sans base légale et sans accord spécifique.
 
 ## 3. Comment nous utilisons les données
 
-Nous utilisons les données pour : (a) créer, authentifier et maintenir le compte ; (b) traiter les requêtes et les transmettre au fournisseur du modèle choisi ; (c) calculer la consommation, débiter les crédits et traiter les paiements ; (d) exploiter, surveiller, mesurer et améliorer la plateforme ; (e) prévenir la fraude, les abus et les incidents de sécurité, et enquêter sur les violations de l'AUP ; (f) envoyer des communications transactionnelles et des avis sur les modifications des conditions ou des prix ; (g) répondre aux demandes des personnes concernées et des autorités ; et (h) exercer des droits dans le cadre de procédures administratives ou judiciaires.
+Nous utilisons les données pour : (a) créer, authentifier et maintenir le compte ; (b) traiter les requêtes sur l'infrastructure propre d'InfiniteHub et, lorsque le modèle choisi est fourni par des tiers, les transmettre de manière anonymisée au fournisseur de ce modèle ; (c) calculer la consommation, débiter les crédits et traiter les paiements ; (d) exploiter, surveiller, mesurer et améliorer la plateforme ; (e) prévenir la fraude, les abus et les incidents de sécurité, et enquêter sur les violations de l'AUP ; (f) envoyer des communications transactionnelles et des avis sur les modifications des conditions ou des prix ; (g) répondre aux demandes des personnes concernées et des autorités ; et (h) exercer des droits dans le cadre de procédures administratives ou judiciaires.
 
 **Nous n'utilisons pas le Contenu du Client, les Entrées ou les Sorties pour entraîner, ajuster ou développer nos propres modèles d'apprentissage automatique ou d'intelligence artificielle.**
+
+**Toutes les requêtes sont anonymisées avant leur transmission aux fournisseurs de modèles : aucun identifiant du compte, aucune adresse IP ni aucune donnée permettant de les relier au Client n'est envoyé. Nous appliquons une politique de rétention zéro : nous ne stockons pas le contenu des requêtes ni des réponses.**
 
 ## 4. Partage
 
@@ -36,7 +40,8 @@ Nous ne partageons les données qu'avec les personnes nécessaires à l'exploita
 
 | Destinataire | Données partagées | Finalité |
 | --- | --- | --- |
-| Fournisseurs de modèles d'IA (par exemple, OpenAI, Anthropic, Google, entre autres disponibles dans le tableau de bord) | contenu de la requête (prompts, paramètres) et métadonnées techniques de l'appel | traiter la requête du modèle demandé, selon les politiques du fournisseur |
+| Infrastructure propre d'InfiniteHub (serveurs de la passerelle, tableau de bord et base de données) | données nécessaires à l'exploitation de la plateforme | exploiter la plateforme, traiter les requêtes, livrer les réponses et conserver les registres de facturation et d'audit |
+| Fournisseurs de modèles d'IA (par exemple, OpenAI, Anthropic, Google, entre autres disponibles dans le tableau de bord), lorsque le modèle choisi est fourni par des tiers | contenu nécessaire à l'inférence, **anonymisé** (sans identifiant du compte et sans adresse IP), et métadonnées techniques de l'appel | traiter la requête du modèle demandé, selon les politiques du fournisseur |
 | Stripe | nom, e-mail, données de paiement et identifiant de la transaction | traiter les paiements et prévenir la fraude |
 | Fournisseurs d'infrastructure et de réseau (par exemple, Cloudflare) | adresse IP, en-têtes de requête et données de navigation | distribution, sécurité, atténuation des attaques et CDN |
 | Fournisseurs d'authentification sociale (par exemple, Google) | identifiant et e-mail du compte, lorsque la connexion sociale est utilisée | authentifier l'utilisateur |
@@ -51,7 +56,7 @@ La plateforme, les fournisseurs de modèles et les moyens de paiement peuvent op
 
 ## 6. Conservation
 
-Nous conservons les données pendant la durée nécessaire aux finalités décrites : (a) données d'inscription et de compte : tant que le compte existe et pendant 6 mois au maximum après sa clôture, sauf obligation légale ; (b) registres d'utilisation et de facturation : pendant la durée nécessaire à des fins comptables, fiscales et de défense, en règle générale 5 ans ; (c) journaux de sécurité et d'audit : en règle générale 6 mois, pouvant être prolongés en cas d'incident ou d'enquête ; (d) registres d'acceptation des conditions : tant que le compte existe, à des fins de preuve ; (e) contenu des requêtes : il n'est pas conservé par InfiniteHub pour son propre usage — il est transmis au fournisseur du modèle, qui applique sa propre politique de conservation.
+Nous conservons les données pendant la durée nécessaire aux finalités décrites : (a) données d'inscription et de compte : tant que le compte existe et pendant 6 mois au maximum après sa clôture, sauf obligation légale ; (b) registres d'utilisation et de facturation : pendant la durée nécessaire à des fins comptables, fiscales et de défense, en règle générale 5 ans ; (c) journaux de sécurité et d'audit : en règle générale 6 mois, pouvant être prolongés en cas d'incident ou d'enquête ; (d) registres d'acceptation des conditions : tant que le compte existe, à des fins de preuve ; (e) contenu des requêtes et des réponses : **rétention zéro** — il n'est pas stocké par InfiniteHub ; il n'existe que pendant le traitement, pendant la durée nécessaire pour fournir la réponse. Lorsque le modèle choisi est fourni par des tiers, le contenu anonymisé est transmis au fournisseur, qui applique sa propre politique de conservation.
 
 ## 7. Sécurité
 

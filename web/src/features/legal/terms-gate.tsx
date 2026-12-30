@@ -128,10 +128,21 @@ export function TermsGate({ version }: TermsGateProps) {
             <Check className='mt-0.5 size-4 shrink-0 text-emerald-500' />
             <span>
               <strong className='font-semibold'>
-                {t('Requests reach the model providers:')}
+                {t('Zero data retention:')}
               </strong>{' '}
               {t(
-                'your prompts are forwarded to the provider of the model you choose, under their own policies.'
+                'we do not store the content of your requests or responses.'
+              )}
+            </span>
+          </li>
+          <li className='flex gap-2'>
+            <Check className='mt-0.5 size-4 shrink-0 text-emerald-500' />
+            <span>
+              <strong className='font-semibold'>
+                {t('Anonymized before forwarding:')}
+              </strong>{' '}
+              {t(
+                'model providers receive no account identifier and no IP address.'
               )}
             </span>
           </li>

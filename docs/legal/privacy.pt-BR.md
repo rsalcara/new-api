@@ -6,7 +6,7 @@ Esta Política de Privacidade descreve como a **InfiniteHub**, operadora da plat
 
 ## 1. Controlador e encarregado
 
-1.1. A InfiniteHub é controladora dos dados pessoais tratados no painel, no cadastro e na operação da plataforma. O Cliente é controlador dos dados pessoais presentes no Conteúdo do Cliente que submete aos serviços, e a InfiniteHub atua como operadora nesse tratamento.
+1.1. A InfiniteHub é controladora dos dados pessoais tratados no painel, no cadastro e na operação da plataforma, que roda em **infraestrutura própria** da InfiniteHub (servidores, gateway, painel e banco de dados). O Cliente é controlador dos dados pessoais presentes no Conteúdo do Cliente que submete aos serviços, e a InfiniteHub atua como operadora nesse tratamento.
 
 1.2. Encarregado pelo tratamento de dados (DPO): contato em **lgpd@infinitehub.io**. Dúvidas gerais: **suporte@infinitehub.io**.
 
@@ -17,18 +17,22 @@ Esta Política de Privacidade descreve como a **InfiniteHub**, operadora da plat
 | Cadastro e conta | nome de usuário, e-mail, senha (armazenada com hash), grupo, idioma, fuso horário | criar e manter a conta, autenticar, comunicar | execução de contrato (art. 7º, V); legítimo interesse (art. 7º, IX) |
 | Pagamentos e saldo | identificador de cliente na Stripe, eventos de pagamento, valor, moeda, saldo e histórico de créditos | processar pagamentos, creditar saldo, emitir registros contábeis | execução de contrato; obrigação legal (art. 7º, II) |
 | Uso da API | modelo, quantidade de tokens, horário, status, canal, identificador da requisição, tempo de resposta, endereço IP | cobrança, qualidade, capacidade, segurança e antifraude | execução de contrato; legítimo interesse |
-| Conteúdo das requisições | prompts, parâmetros e Saídas enviadas aos provedores de modelos | encaminhar ao provedor do modelo solicitado e entregar a resposta | execução de contrato |
+| Conteúdo das requisições | prompts, parâmetros e Saídas | processar a requisição na infraestrutura própria da InfiniteHub e entregar a resposta; quando o modelo escolhido for fornecido por terceiros, encaminhar de forma anonimizada ao provedor desse modelo. **Não é armazenado (retenção zero)** | execução de contrato |
 | Registros e segurança | logs de acesso, eventos de auditoria, aceite de termos (versão, data e hora, IP), tentativas de autenticação | segurança, auditoria, cumprimento de obrigação legal e defesa em processo | legítimo interesse; obrigação legal |
 | Dispositivo e navegação | endereço IP, navegador, sistema operacional, páginas acessadas, cookies de sessão | operar o painel, diagnosticar erros, prevenir fraude | legítimo interesse; execução de contrato |
 | Comunicações | mensagens de suporte, e-mails transacionais, avisos de alteração de termos | atendimento, suporte e comunicação obrigatória | execução de contrato; legítimo interesse |
+
+O endereço IP e o identificador da conta são usados apenas internamente (segurança, antifraude e cobrança) e **não são enviados aos provedores de modelos**: as solicitações são anonimizadas antes do encaminhamento.
 
 Não coletamos intencionalmente dados pessoais sensíveis (origem racial, convicção religiosa, dado referente à saúde, orientação sexual, dado genético ou biométrico). O Cliente não deve submeter esse tipo de dado sem base legal e sem acordo específico.
 
 ## 3. Como usamos os dados
 
-Usamos os dados para: (a) criar, autenticar e manter a conta; (b) processar requisições e encaminhá-las ao provedor do modelo escolhido; (c) calcular consumo, debitar créditos e processar pagamentos; (d) operar, monitorar, medir e melhorar a plataforma; (e) prevenir fraude, abuso e incidentes de segurança, e investigar violações da AUP; (f) enviar comunicações transacionais e avisos sobre alterações de termos ou preços; (g) atender solicitações de titulares e autoridades; e (h) exercer direitos em processos administrativos ou judiciais.
+Usamos os dados para: (a) criar, autenticar e manter a conta; (b) processar requisições na infraestrutura própria da InfiniteHub e, quando o modelo escolhido for fornecido por terceiros, encaminhá-las de forma anonimizada ao provedor desse modelo; (c) calcular consumo, debitar créditos e processar pagamentos; (d) operar, monitorar, medir e melhorar a plataforma; (e) prevenir fraude, abuso e incidentes de segurança, e investigar violações da AUP; (f) enviar comunicações transacionais e avisos sobre alterações de termos ou preços; (g) atender solicitações de titulares e autoridades; e (h) exercer direitos em processos administrativos ou judiciais.
 
 **Não usamos o Conteúdo do Cliente, as Entradas ou as Saídas para treinar, ajustar ou desenvolver modelos de aprendizado de máquina ou inteligência artificial próprios.**
+
+**Todas as solicitações são anonimizadas antes do encaminhamento aos provedores de modelos: não é enviado identificador da conta, endereço IP nem qualquer dado que permita vinculá-las ao Cliente. Adotamos política de retenção zero: não armazenamos o conteúdo das solicitações nem das respostas.**
 
 ## 4. Compartilhamento
 
@@ -36,7 +40,8 @@ Compartilhamos dados apenas com quem é necessário para operar a plataforma, na
 
 | Destinatário | Dados compartilhados | Finalidade |
 | --- | --- | --- |
-| Provedores de modelos de IA (por exemplo, OpenAI, Anthropic, Google, entre outros disponíveis no painel) | conteúdo da requisição (prompts, parâmetros) e metadados técnicos da chamada | processar a requisição do modelo solicitado, segundo as políticas do provedor |
+| Infraestrutura própria da InfiniteHub (servidores do gateway, painel e banco de dados) | dados necessários à operação da plataforma | operar a plataforma, processar as requisições, entregar as respostas e manter os registros de cobrança e auditoria |
+| Provedores de modelos de IA (por exemplo, OpenAI, Anthropic, Google, entre outros disponíveis no painel), quando o modelo escolhido é fornecido por terceiros | conteúdo necessário à inferência, **anonimizado** (sem identificador da conta e sem endereço IP), e metadados técnicos da chamada | processar a requisição do modelo solicitado, segundo as políticas do provedor |
 | Stripe | nome, e-mail, dados de pagamento e identificador da transação | processar pagamentos e prevenir fraude |
 | Provedores de infraestrutura e rede (por exemplo, Cloudflare) | endereço IP, cabeçalhos de requisição e dados de navegação | entrega, segurança, mitigação de ataques e CDN |
 | Provedores de autenticação social (por exemplo, Google) | identificador e e-mail da conta, quando o login social é usado | autenticar o usuário |
@@ -51,7 +56,7 @@ A plataforma, os provedores de modelos e os meios de pagamento podem operar fora
 
 ## 6. Retenção
 
-Mantemos os dados pelo tempo necessário para as finalidades descritas: (a) dados de cadastro e conta: enquanto a conta existir e por até 6 meses após o encerramento, salvo obrigação legal; (b) registros de uso e cobrança: pelo prazo necessário para fins contábeis, fiscais e de defesa, em regra 5 anos; (c) logs de segurança e auditoria: em regra 6 meses, podendo ser estendido em caso de incidente ou investigação; (d) registros de aceite de termos: enquanto a conta existir, para comprovação; (e) conteúdo das requisições: não é armazenado pela InfiniteHub para uso próprio — é encaminhado ao provedor do modelo, que aplica sua própria política de retenção.
+Mantemos os dados pelo tempo necessário para as finalidades descritas: (a) dados de cadastro e conta: enquanto a conta existir e por até 6 meses após o encerramento, salvo obrigação legal; (b) registros de uso e cobrança: pelo prazo necessário para fins contábeis, fiscais e de defesa, em regra 5 anos; (c) logs de segurança e auditoria: em regra 6 meses, podendo ser estendido em caso de incidente ou investigação; (d) registros de aceite de termos: enquanto a conta existir, para comprovação; (e) conteúdo das requisições e das respostas: **retenção zero** — não é armazenado pela InfiniteHub; existe apenas durante o processamento, pelo tempo necessário para entregar a resposta. Quando o modelo escolhido é fornecido por terceiros, o conteúdo anonimizado é encaminhado ao provedor, que aplica sua própria política de retenção.
 
 ## 7. Segurança
 

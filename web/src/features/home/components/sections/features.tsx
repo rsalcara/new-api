@@ -17,12 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Fingerprint,
   Flame,
   LayoutDashboard,
   Plug,
   Receipt,
   RefreshCw,
+  ShieldCheck,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,9 +39,9 @@ export function Features(_props: FeaturesProps) {
     {
       id: 'failover',
       icon: RefreshCw,
-      title: t('Automatic failover'),
+      title: t('Redundant infrastructure'),
       desc: t(
-        'If a channel goes down, the request automatically continues on the next one. No intervention, no downtime.'
+        'Our own servers run in redundancy: if a node fails, another takes over automatically and the model stays available. No intervention, no downtime.'
       ),
     },
     {
@@ -49,15 +49,15 @@ export function Features(_props: FeaturesProps) {
       icon: Flame,
       title: t('Abliterated models'),
       desc: t(
-        'GLM and DeepSeek without safety refusals, served directly from our gateway with a dedicated queue.'
+        'GLM, DeepSeek, Qwen4 and Kimi without safety refusals, served directly from our dedicated infrastructure.'
       ),
     },
     {
-      id: 'identity',
-      icon: Fingerprint,
-      title: t('True identity'),
+      id: 'privacy',
+      icon: ShieldCheck,
+      title: t('Privacy by default'),
       desc: t(
-        'Each model responds as itself — GLM talks like GLM, Claude like Claude. No confusion.'
+        'Requests are anonymized before forwarding and we keep zero data retention: we do not store the content of your requests or responses.'
       ),
     },
     {

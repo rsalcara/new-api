@@ -30,13 +30,13 @@
 
 ## 3. Les services
 
-3.1. InfiniteHub est une passerelle d'API qui sert d'intermédiaire pour les requêtes adressées aux modèles d'intelligence artificielle de tiers, en offrant un point de terminaison unique compatible avec le standard OpenAI (`https://api.infinitehub.io/v1`), un système de crédits prépayés et un tableau de bord de gestion avec solde, clés et journaux de consommation.
+3.1. InfiniteHub est une passerelle d'API qui sert d'intermédiaire pour les requêtes adressées aux modèles d'intelligence artificielle, exploitée sur l'**infrastructure propre** d'InfiniteHub (serveurs, passerelle, tableau de bord et base de données), en offrant un point de terminaison unique compatible avec le standard OpenAI (`https://api.infinitehub.io/v1`), un système de crédits prépayés et un tableau de bord de gestion avec solde, clés et journaux de consommation.
 
-3.2. Les requêtes sont traitées par des fournisseurs de modèles exploités par des tiers. InfiniteHub peut ajouter, modifier ou retirer des modèles, des fonctionnalités, des régions, de la capacité ou les services dans leur ensemble, y compris lorsqu'un fournisseur modifie ou retire un modèle, ou pour des motifs de sécurité, juridiques, opérationnels ou commerciaux. Les modifications substantielles seront annoncées dans le tableau de bord, dans la documentation ou par e-mail chaque fois que possible.
+3.2. Les requêtes sont reçues et traitées sur l'infrastructure propre d'InfiniteHub et, lorsque le modèle choisi est fourni par des tiers, transmises de manière anonymisée au fournisseur de ce modèle. InfiniteHub peut ajouter, modifier ou retirer des modèles, des fonctionnalités, des régions, de la capacité ou les services dans leur ensemble, y compris lorsqu'un fournisseur modifie ou retire un modèle, ou pour des motifs de sécurité, juridiques, opérationnels ou commerciaux. Les modifications substantielles seront annoncées dans le tableau de bord, dans la documentation ou par e-mail chaque fois que possible.
 
 3.3. Il n'existe aucun niveau de service standard : InfiniteHub ne s'engage sur aucune disponibilité, latence, débit ou délai de réponse du support spécifiques. Des indisponibilités, des limites de débit et des restrictions de capacité peuvent survenir.
 
-3.4. Les services dépendent de réseaux, d'infrastructures et de fournisseurs de modèles tiers. InfiniteHub ne répond pas des retards, défaillances ou indisponibilités causés par ceux-ci ou par l'internet public.
+3.4. Les services dépendent des réseaux et de l'infrastructure propre d'InfiniteHub et, le cas échéant, de fournisseurs de modèles tiers. InfiniteHub ne répond pas des retards, défaillances ou indisponibilités causés par des tiers ou par l'internet public.
 
 ## 4. Compte et accès
 
@@ -52,7 +52,7 @@
 
 5.1. Entre les parties, et sous réserve des droits des concédants de licences de modèles et des tiers sur une Sortie, le Client conserve tous les droits sur les Entrées et est propriétaire des Sorties. InfiniteHub ne revendique aucun droit de propriété sur le Contenu du Client, mais cela ne garantit pas qu'une Sortie soit unique, originale ou qu'elle ne porte pas atteinte aux droits de tiers.
 
-5.2. Le Client concède à InfiniteHub une licence mondiale, non exclusive et libre de redevances pour héberger, traiter, transmettre, reproduire et utiliser le Contenu du Client uniquement aux fins de : (a) fournir, maintenir, protéger et assister les services ; (b) prévenir, détecter et traiter les incidents de sécurité, la fraude et les violations de l'AUP ; (c) respecter les obligations légales ; et (d) exercer les autres droits exprès prévus dans les présentes Conditions.
+5.2. Le Client concède à InfiniteHub une licence mondiale, non exclusive et libre de redevances pour traiter, transmettre et utiliser le Contenu du Client uniquement aux fins de : (a) fournir, maintenir, protéger et assister les services ; (b) prévenir, détecter et traiter les incidents de sécurité, la fraude et les violations de l'AUP ; (c) respecter les obligations légales ; et (d) exercer les autres droits exprès prévus dans les présentes Conditions.
 
 5.3. Le Client déclare et garantit qu'il dispose des droits, consentements et licences nécessaires pour soumettre le Contenu du Client, et que ce contenu ainsi que son utilisation ne violent ni la loi, ni les présentes Conditions, ni l'AUP, ni les droits de tiers. Le Client est seul responsable du Contenu du Client, des Sorties qu'il utilise ou distribue et de leur sauvegarde.
 
@@ -60,11 +60,13 @@
 
 6.1. InfiniteHub **n'utilise pas** le Contenu du Client, les Entrées ou les Sorties pour entraîner, ajuster ou développer des modèles d'apprentissage automatique ou d'intelligence artificielle.
 
-6.2. Le Contenu du Client est traité par les fournisseurs des modèles demandés, conformément aux politiques et conditions de ces fournisseurs. InfiniteHub ne contrôle pas les pratiques de données des fournisseurs et n'en répond pas.
+6.2. Les requêtes sont reçues et traitées sur l'infrastructure propre d'InfiniteHub et, lorsque le modèle choisi est fourni par des tiers, elles sont **anonymisées avant leur transmission** : le fournisseur ne reçoit ni identifiant du compte, ni adresse IP, ni aucune donnée permettant de relier la requête au Client. InfiniteHub ne contrôle pas les pratiques de données de ces fournisseurs et n'en répond pas.
 
-6.3. InfiniteHub enregistre les métadonnées techniques d'utilisation (identifiant de la requête, modèle, nombre de jetons, temps de réponse, canal utilisé, statut et identifiant du compte) à des fins de facturation, de qualité, de sécurité et de lutte contre la fraude. Le contenu des conversations n'est pas conservé pour l'usage propre d'InfiniteHub.
+6.3. **Politique de rétention zéro :** InfiniteHub ne stocke pas le contenu des requêtes ni des réponses (Entrées et Sorties). Ces données n'existent que pendant le traitement, pendant la durée nécessaire pour fournir la réponse, et sont ensuite éliminées.
 
-6.4. InfiniteHub peut générer et utiliser des métriques agrégées ou anonymisées (volume, latence, taux d'erreur et modèles utilisés) pour exploiter, protéger, facturer et améliorer les services, à condition qu'elles n'identifient pas le Client et ne permettent pas de reconstituer les Entrées ou les Sorties.
+6.4. InfiniteHub enregistre uniquement les métadonnées techniques d'utilisation (identifiant de la requête, modèle, nombre de jetons, temps de réponse, canal utilisé, statut et identifiant du compte) à des fins de facturation, de qualité, de sécurité et de lutte contre la fraude, sans le contenu des conversations.
+
+6.5. InfiniteHub peut générer et utiliser des métriques agrégées ou anonymisées (volume, latence, taux d'erreur et modèles utilisés) pour exploiter, protéger, facturer et améliorer les services, à condition qu'elles n'identifient pas le Client et ne permettent pas de reconstituer les Entrées ou les Sorties.
 
 ## 7. Modèles de tiers
 
@@ -128,7 +130,7 @@ Le traitement des données personnelles est décrit dans la Politique de confide
 
 15.3. Le Client peut cesser l'utilisation et fermer le Compte à tout moment via le tableau de bord ou par notification adressée à suporte@infinitehub.io. La résiliation ne libère pas le Client des montants déjà encourus.
 
-15.4. Après le terme : (a) les licences cessent et le Client doit cesser d'utiliser les services et supprimer ses clés ; (b) les montants en attente deviennent immédiatement exigibles ; (c) InfiniteHub mettra à disposition, sur demande écrite présentée dans un délai de 30 jours, le Contenu du Client alors conservé dans les services pendant 30 jours, sauf obligation légale, après quoi elle pourra le supprimer ; et (d) les sections 5.1, 6.1, 7, 9, 10, 11, 12, 13.1, 13.3, 16, 17, 18, 19, 20, 22, 23 et 24 survivent.
+15.4. Après le terme : (a) les licences cessent et le Client doit cesser d'utiliser les services et supprimer ses clés ; (b) les montants en attente deviennent immédiatement exigibles ; (c) comme InfiniteHub ne stocke pas le contenu des requêtes ni des réponses (rétention zéro), il n'y a aucun Contenu du Client à mettre à disposition après le terme ; les métadonnées d'utilisation, de facturation et d'audit suivent les durées prévues par la Politique de confidentialité ; et (d) les sections 5.1, 6.1, 7, 9, 10, 11, 12, 13.1, 13.3, 16, 17, 18, 19, 20, 22, 23 et 24 survivent.
 
 ## 16. Avertissements sur les sorties et les utilisations à haut risque
 

@@ -30,13 +30,13 @@
 
 ## 3. Các dịch vụ
 
-3.1. InfiniteHub là một cổng API trung gian chuyển tiếp các yêu cầu tới các mô hình trí tuệ nhân tạo của bên thứ ba, cung cấp một endpoint duy nhất tương thích với chuẩn OpenAI (`https://api.infinitehub.io/v1`), hệ thống tín dụng trả trước và bảng điều khiển quản lý có số dư, khóa và nhật ký tiêu thụ.
+3.1. InfiniteHub là một cổng API trung gian chuyển tiếp các yêu cầu tới các mô hình trí tuệ nhân tạo, được vận hành trên **hạ tầng riêng** của InfiniteHub (máy chủ, cổng API, bảng điều khiển và cơ sở dữ liệu), cung cấp một endpoint duy nhất tương thích với chuẩn OpenAI (`https://api.infinitehub.io/v1`), hệ thống tín dụng trả trước và bảng điều khiển quản lý có số dư, khóa và nhật ký tiêu thụ.
 
-3.2. Các yêu cầu được xử lý bởi các nhà cung cấp mô hình do bên thứ ba vận hành. InfiniteHub có thể thêm, sửa đổi hoặc ngừng cung cấp các mô hình, tính năng, khu vực, dung lượng hoặc toàn bộ các dịch vụ, kể cả khi một nhà cung cấp thay đổi hoặc rút một mô hình, hoặc vì các lý do về an ninh, pháp lý, vận hành hoặc thương mại. Các thay đổi trọng yếu sẽ được thông báo trên bảng điều khiển, trong tài liệu hoặc qua e-mail bất cứ khi nào có thể.
+3.2. Các yêu cầu được tiếp nhận và xử lý trên hạ tầng riêng của InfiniteHub và, khi mô hình được chọn do bên thứ ba cung cấp, được chuyển tiếp tới nhà cung cấp của mô hình đó dưới dạng đã ẩn danh. InfiniteHub có thể thêm, sửa đổi hoặc ngừng cung cấp các mô hình, tính năng, khu vực, dung lượng hoặc toàn bộ các dịch vụ, kể cả khi một nhà cung cấp thay đổi hoặc rút một mô hình, hoặc vì các lý do về an ninh, pháp lý, vận hành hoặc thương mại. Các thay đổi trọng yếu sẽ được thông báo trên bảng điều khiển, trong tài liệu hoặc qua e-mail bất cứ khi nào có thể.
 
 3.3. Không có mức dịch vụ tiêu chuẩn: InfiniteHub không cam kết về tính sẵn sàng, độ trễ, thông lượng hoặc thời gian phản hồi hỗ trợ cụ thể. Có thể xảy ra tình trạng không sẵn sàng, các giới hạn tốc độ và các hạn chế về dung lượng.
 
-3.4. Các dịch vụ phụ thuộc vào mạng, hạ tầng và các nhà cung cấp mô hình của bên thứ ba. InfiniteHub không chịu trách nhiệm về sự chậm trễ, lỗi hoặc tình trạng không sẵn sàng do các bên đó hoặc do internet công cộng gây ra.
+3.4. Các dịch vụ phụ thuộc vào mạng và hạ tầng riêng của InfiniteHub và, khi áp dụng, vào các nhà cung cấp mô hình của bên thứ ba. InfiniteHub không chịu trách nhiệm về sự chậm trễ, lỗi hoặc tình trạng không sẵn sàng do các bên thứ ba hoặc do internet công cộng gây ra.
 
 ## 4. Tài khoản và truy cập
 
@@ -52,7 +52,7 @@
 
 5.1. Giữa các bên, và với sự bảo lưu các quyền của bên cấp phép mô hình và của bên thứ ba đối với một Đầu ra, Khách hàng giữ mọi quyền đối với Đầu vào và là chủ sở hữu của các Đầu ra. InfiniteHub không yêu sách quyền sở hữu đối với Nội dung của Khách hàng, nhưng điều đó không bảo đảm rằng một Đầu ra là duy nhất, nguyên bản hoặc không xâm phạm quyền của bên thứ ba.
 
-5.2. Khách hàng cấp cho InfiniteHub giấy phép toàn cầu, không độc quyền và không phải trả tiền bản quyền để lưu trữ, xử lý, truyền tải, sao chép và sử dụng Nội dung của Khách hàng chỉ nhằm: (a) cung cấp, duy trì, bảo vệ và hỗ trợ các dịch vụ; (b) ngăn ngừa, phát hiện và xử lý các sự cố an ninh, gian lận và các vi phạm AUP; (c) tuân thủ các nghĩa vụ pháp lý; và (d) thực hiện các quyền khác được nêu rõ trong các Điều khoản này.
+5.2. Khách hàng cấp cho InfiniteHub giấy phép toàn cầu, không độc quyền và không phải trả tiền bản quyền để xử lý, truyền tải và sử dụng Nội dung của Khách hàng chỉ nhằm: (a) cung cấp, duy trì, bảo vệ và hỗ trợ các dịch vụ; (b) ngăn ngừa, phát hiện và xử lý các sự cố an ninh, gian lận và các vi phạm AUP; (c) tuân thủ các nghĩa vụ pháp lý; và (d) thực hiện các quyền khác được nêu rõ trong các Điều khoản này.
 
 5.3. Khách hàng tuyên bố và bảo đảm rằng mình có các quyền, sự đồng ý và giấy phép cần thiết để gửi Nội dung của Khách hàng, và rằng nội dung đó cùng việc sử dụng nó không vi phạm pháp luật, các Điều khoản này, AUP hoặc quyền của bên thứ ba. Khách hàng là bên duy nhất chịu trách nhiệm về Nội dung của Khách hàng, về các Đầu ra mà mình sử dụng hoặc phân phối và về việc sao lưu của mình.
 
@@ -60,11 +60,13 @@
 
 6.1. InfiniteHub **không sử dụng** Nội dung của Khách hàng, Đầu vào hoặc Đầu ra để huấn luyện, tinh chỉnh hoặc phát triển các mô hình học máy hoặc trí tuệ nhân tạo.
 
-6.2. Nội dung của Khách hàng được xử lý bởi các nhà cung cấp của các mô hình được yêu cầu, theo các chính sách và điều khoản của các nhà cung cấp đó. InfiniteHub không kiểm soát cũng như không chịu trách nhiệm về các thực tiễn dữ liệu của các nhà cung cấp.
+6.2. Các yêu cầu được tiếp nhận và xử lý trên hạ tầng riêng của InfiniteHub và, khi mô hình được chọn do bên thứ ba cung cấp, được **ẩn danh trước khi chuyển tiếp**: nhà cung cấp không nhận được mã định danh tài khoản, địa chỉ IP hay bất kỳ dữ liệu nào cho phép liên kết yêu cầu với Khách hàng. InfiniteHub không kiểm soát cũng như không chịu trách nhiệm về các thực tiễn dữ liệu của các nhà cung cấp đó.
 
-6.3. InfiniteHub ghi nhận siêu dữ liệu kỹ thuật về việc sử dụng (mã định danh yêu cầu, mô hình, số lượng token, thời gian phản hồi, kênh được sử dụng, trạng thái và mã định danh tài khoản) cho mục đích tính phí, chất lượng, an ninh và chống gian lận. Nội dung của các cuộc trò chuyện không được lưu trữ để InfiniteHub sử dụng cho mục đích riêng.
+6.3. **Chính sách lưu giữ bằng không:** InfiniteHub không lưu trữ nội dung của các yêu cầu cũng như nội dung của các phản hồi (Đầu vào và Đầu ra). Các dữ liệu đó chỉ tồn tại trong quá trình xử lý, trong thời gian cần thiết để trả lại phản hồi, và bị loại bỏ ngay sau đó.
 
-6.4. InfiniteHub có thể tạo và sử dụng các chỉ số tổng hợp hoặc đã ẩn danh (khối lượng, độ trễ, tỷ lệ lỗi và các mô hình được sử dụng) để vận hành, bảo vệ, tính phí và cải thiện các dịch vụ, với điều kiện các chỉ số đó không nhận diện được Khách hàng và không cho phép tái tạo lại Đầu vào hoặc Đầu ra.
+6.4. InfiniteHub chỉ ghi nhận siêu dữ liệu kỹ thuật về việc sử dụng (mã định danh yêu cầu, mô hình, số lượng token, thời gian phản hồi, kênh được sử dụng, trạng thái và mã định danh tài khoản) cho mục đích tính phí, chất lượng, an ninh và chống gian lận, mà không có nội dung của các cuộc trò chuyện.
+
+6.5. InfiniteHub có thể tạo và sử dụng các chỉ số tổng hợp hoặc đã ẩn danh (khối lượng, độ trễ, tỷ lệ lỗi và các mô hình được sử dụng) để vận hành, bảo vệ, tính phí và cải thiện các dịch vụ, với điều kiện các chỉ số đó không nhận diện được Khách hàng và không cho phép tái tạo lại Đầu vào hoặc Đầu ra.
 
 ## 7. Mô hình của bên thứ ba
 
@@ -128,7 +130,7 @@ Việc xử lý dữ liệu cá nhân được mô tả trong Chính sách quy�
 
 15.3. Khách hàng có thể chấm dứt việc sử dụng và đóng Tài khoản bất cứ lúc nào thông qua bảng điều khiển hoặc bằng thông báo gửi tới suporte@infinitehub.io. Việc chấm dứt không miễn trừ cho Khách hàng các khoản đã phát sinh.
 
-15.4. Sau khi chấm dứt: (a) các giấy phép chấm dứt và Khách hàng phải ngừng sử dụng các dịch vụ và xóa các khóa của mình; (b) các khoản còn nợ trở nên đến hạn thanh toán ngay lập tức; (c) InfiniteHub sẽ cung cấp, theo yêu cầu bằng văn bản trong vòng 30 ngày, Nội dung của Khách hàng đang được lưu giữ trong các dịch vụ trong 30 ngày, trừ nghĩa vụ pháp lý, sau đó có thể xóa nội dung đó; và (d) các mục 5.1, 6.1, 7, 9, 10, 11, 12, 13.1, 13.3, 16, 17, 18, 19, 20, 22, 23 và 24 vẫn tiếp tục có hiệu lực.
+15.4. Sau khi chấm dứt: (a) các giấy phép chấm dứt và Khách hàng phải ngừng sử dụng các dịch vụ và xóa các khóa của mình; (b) các khoản còn nợ trở nên đến hạn thanh toán ngay lập tức; (c) vì InfiniteHub không lưu trữ nội dung của các yêu cầu cũng như nội dung của các phản hồi (lưu giữ bằng không), nên không có Nội dung của Khách hàng nào được cung cấp sau khi chấm dứt; siêu dữ liệu về việc sử dụng, tính phí và kiểm toán tuân theo các thời hạn của Chính sách quyền riêng tư; và (d) các mục 5.1, 6.1, 7, 9, 10, 11, 12, 13.1, 13.3, 16, 17, 18, 19, 20, 22, 23 và 24 vẫn tiếp tục có hiệu lực.
 
 ## 16. Lưu ý về đầu ra và việc sử dụng rủi ro cao
 
