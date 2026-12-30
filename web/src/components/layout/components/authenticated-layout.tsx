@@ -27,6 +27,8 @@ import {
   PromoBanner,
   usePromoBanner,
 } from '@/features/home/components/promo-banner'
+import { TermsGate } from '@/features/legal'
+import { useStatus } from '@/hooks/use-status'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -40,10 +42,18 @@ type AuthenticatedLayoutProps = {
 
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
-  const signedIn = useAuthStore((s) => !!s.auth.user)
+  const user = useAuthStore((s) => s.auth.user)
+  const signedIn = Boolean(user)
   const promoBanner = usePromoBanner()
+  const { status } = useStatus()
   // Unmount pages on sign-out, otherwise their queries refetch and toast "Session expired!" / "invalid access token"
   if (!signedIn) return null
+
+  // The console stays closed until the account accepts the current terms.
+  const termsVersion = status?.terms_version?.trim()
+  if (termsVersion && user?.terms_accepted_version !== termsVersion) {
+    return <TermsGate version={termsVersion} />
+  }
 
   const headerHeight = promoBanner.visible
     ? `calc(3rem + ${PROMO_BANNER_HEIGHT})`
@@ -62,9 +72,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
           }
         >
           <SkipToMain />
-          <AppHeader
-            topBanner={<PromoBanner controller={promoBanner} />}
-          />
+          <AppHeader topBanner={<PromoBanner controller={promoBanner} />} />
           <div className='flex min-h-0 w-full flex-1'>
             <AppSidebar />
             <SidebarInset

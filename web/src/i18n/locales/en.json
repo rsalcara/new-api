@@ -8018,6 +8018,22 @@
     "My account": "My account",
     "Accounts in scope": "Accounts in scope",
     "Balance in scope": "Balance in scope",
-    "Failed to load the platform overview": "Failed to load the platform overview"
+    "Failed to load the platform overview": "Failed to load the platform overview",
+    "One last step": "One last step",
+    "Confirm the {{brand}} terms to open your dashboard and your API key.": "Confirm the {{brand}} terms to open your dashboard and your API key.",
+    "No training on your data:": "No training on your data:",
+    "we never use your requests to train our own models.": "we never use your requests to train our own models.",
+    "Requests reach the model providers:": "Requests reach the model providers:",
+    "your prompts are forwarded to the provider of the model you choose, under their own policies.": "your prompts are forwarded to the provider of the model you choose, under their own policies.",
+    "Business and professional use:": "Business and professional use:",
+    "you must be 18 or older and authorized to accept on behalf of your account.": "you must be 18 or older and authorized to accept on behalf of your account.",
+    "I agree to the": "I agree to the",
+    "Terms of Service": "Terms of Service",
+    "Acceptable Use Policy": "Acceptable Use Policy",
+    "Accept and continue": "Accept and continue",
+    "of {{brand}} (effective {{version}}).": "of {{brand}} (effective {{version}}).",
+    "Not ready to accept?": "Not ready to accept?",
+    "Failed to accept the terms": "Failed to accept the terms",
+    "The administrator has not configured an acceptable use policy yet.": "The administrator has not configured an acceptable use policy yet."
   }
 }

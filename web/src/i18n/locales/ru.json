@@ -7841,6 +7841,22 @@
     "01.AI": "01.AI",
     "Microsoft": "Microsoft",
     "Google": "Google",
-    "Meta": "Meta"
+    "Meta": "Meta",
+    "One last step": "Последний шаг",
+    "Confirm the {{brand}} terms to open your dashboard and your API key.": "Подтвердите условия {{brand}}, чтобы открыть панель управления и API-ключ.",
+    "No training on your data:": "Мы не обучаем модели на ваших данных:",
+    "we never use your requests to train our own models.": "мы никогда не используем ваши запросы для обучения собственных моделей.",
+    "Requests reach the model providers:": "Запросы передаются провайдерам моделей:",
+    "your prompts are forwarded to the provider of the model you choose, under their own policies.": "ваши промпты пересылаются провайдеру выбранной модели и регулируются его политиками.",
+    "Business and professional use:": "Коммерческое и профессиональное использование:",
+    "you must be 18 or older and authorized to accept on behalf of your account.": "вам должно быть 18 лет или больше, и вы должны быть уполномочены принять условия от имени своей учётной записи.",
+    "I agree to the": "Я согласен с",
+    "Terms of Service": "Условиями обслуживания",
+    "Acceptable Use Policy": "Политикой допустимого использования",
+    "Accept and continue": "Принять и продолжить",
+    "of {{brand}} (effective {{version}}).": "компании {{brand}} (редакция от {{version}}).",
+    "Not ready to accept?": "Ещё не готовы принять?",
+    "Failed to accept the terms": "Не удалось принять условия",
+    "The administrator has not configured an acceptable use policy yet.": "Администратор ещё не настроил политику допустимого использования."
   }
 }

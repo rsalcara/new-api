@@ -111,6 +111,8 @@ type User struct {
 	StripeCustomer       string                     `json:"stripe_customer" gorm:"type:varchar(64);column:stripe_customer;index"`
 	CreatedAt            int64                      `json:"created_at" gorm:"autoCreateTime;column:created_at"`
 	LastLoginAt          int64                      `json:"last_login_at" gorm:"default:0;column:last_login_at"`
+	TermsAcceptedVersion string                     `json:"terms_accepted_version" gorm:"type:varchar(64);default:'';column:terms_accepted_version"`
+	TermsAcceptedAt      int64                      `json:"terms_accepted_at" gorm:"type:bigint;default:0;column:terms_accepted_at"`
 	AuthVersion          int64                      `json:"-" gorm:"type:bigint;not null;default:1;column:auth_version"`
 	AdminPermissions     map[string]map[string]bool `json:"admin_permissions,omitempty" gorm:"-:all"`
 }
@@ -534,11 +536,23 @@ func GetSelfUserById(id int) (*User, error) {
 		"github_id", "discord_id", "oidc_id", "wechat_id", "telegram_id",
 		"group", "quota", "used_quota", "request_count", "aff_code", "aff_count",
 		"aff_quota", "aff_history", "inviter_id", "linux_do_id", "setting",
-		"stripe_customer", "auth_version",
+		"stripe_customer", "auth_version", "terms_accepted_version", "terms_accepted_at",
 		"CASE WHEN password <> '' THEN 1 ELSE 0 END AS has_password",
 	}).First(&profile, "id = ?", id).Error
 	profile.User.HasPassword = profile.HasPassword
 	return &profile.User, err
+}
+
+// UpdateUserTermsAcceptance records the legal terms version the user accepted
+// and when the acceptance happened.
+func UpdateUserTermsAcceptance(id int, version string, acceptedAt int64) error {
+	if id == 0 {
+		return errors.New("user id is empty")
+	}
+	return DB.Model(&User{}).Where("id = ?", id).Updates(map[string]any{
+		"terms_accepted_version": version,
+		"terms_accepted_at":      acceptedAt,
+	}).Error
 }
 
 // UpdateUserAvatar stores the profile picture URL provided by an OAuth provider.

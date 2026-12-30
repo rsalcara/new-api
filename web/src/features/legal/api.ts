@@ -25,16 +25,41 @@ import type { LegalDocumentResponse } from './types'
 // keeping a copy, so it would never hold an ETag to revalidate with and the
 // server could never answer 304. These are the largest payloads in this family
 // and are re-fetched on every sign-up, so the saving is the most visible here.
-export async function getUserAgreement(): Promise<LegalDocumentResponse> {
+export async function getUserAgreement(
+  language?: string
+): Promise<LegalDocumentResponse> {
   const res = await api.get<LegalDocumentResponse>('/api/user-agreement', {
     headers: { 'Cache-Control': null },
+    params: language ? { lang: language } : undefined,
   })
   return res.data
 }
 
-export async function getPrivacyPolicy(): Promise<LegalDocumentResponse> {
+export async function getPrivacyPolicy(
+  language?: string
+): Promise<LegalDocumentResponse> {
   const res = await api.get<LegalDocumentResponse>('/api/privacy-policy', {
     headers: { 'Cache-Control': null },
+    params: language ? { lang: language } : undefined,
   })
+  return res.data
+}
+
+export async function getAcceptableUse(
+  language?: string
+): Promise<LegalDocumentResponse> {
+  const res = await api.get<LegalDocumentResponse>('/api/acceptable-use', {
+    headers: { 'Cache-Control': null },
+    params: language ? { lang: language } : undefined,
+  })
+  return res.data
+}
+
+export async function acceptTerms(): Promise<{
+  success: boolean
+  message?: string
+  data?: { terms_accepted_version: string; terms_accepted_at: number }
+}> {
+  const res = await api.post('/api/user/terms/accept')
   return res.data
 }

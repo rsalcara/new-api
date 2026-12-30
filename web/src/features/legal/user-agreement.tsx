@@ -22,12 +22,13 @@ import { getUserAgreement } from './api'
 import { LegalDocument } from './legal-document'
 
 export function UserAgreement() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage || i18n.language
   return (
     <LegalDocument
       title={t('User Agreement')}
-      queryKey='user-agreement'
-      fetchDocument={getUserAgreement}
+      queryKey={`user-agreement-${language}`}
+      fetchDocument={() => getUserAgreement(language)}
       emptyMessage={t(
         'The administrator has not configured a user agreement yet.'
       )}

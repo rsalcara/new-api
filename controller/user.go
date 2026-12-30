@@ -19,6 +19,7 @@ import (
 	"github.com/QuantumNous/new-api/service/authz"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/QuantumNous/new-api/setting/system_setting"
 
 	"github.com/QuantumNous/new-api/constant"
 
@@ -543,7 +544,38 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"stripe_customer":   user.StripeCustomer,
 		"sidebar_modules":   userSetting.SidebarModules, // 正确提取sidebar_modules字段
 		"permissions":       permissions,
+
+		"terms_accepted_version": user.TermsAcceptedVersion,
+		"terms_accepted_at":      user.TermsAcceptedAt,
 	}
+}
+
+// AcceptTerms records the user's acceptance of the current legal terms version.
+func AcceptTerms(c *gin.Context) {
+	version := strings.TrimSpace(system_setting.GetLegalSettings().TermsVersion)
+	if version == "" {
+		common.ApiErrorMsg(c, "Terms are not configured")
+		return
+	}
+	id := c.GetInt("id")
+	acceptedAt := common.GetTimestamp()
+	if err := model.UpdateUserTermsAcceptance(id, version, acceptedAt); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	model.RecordAuditLog(c, model.AuditLog{
+		UserId:    id,
+		Username:  c.GetString("username"),
+		ActorRole: c.GetInt("role"),
+		Category:  model.AuditCategoryOperation,
+		Action:    "terms.accept",
+		Content:   fmt.Sprintf("accepted terms version %s", version),
+		Success:   true,
+	})
+	common.ApiSuccess(c, gin.H{
+		"terms_accepted_version": version,
+		"terms_accepted_at":      acceptedAt,
+	})
 }
 
 // 计算用户权限的辅助函数

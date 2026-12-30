@@ -8102,6 +8102,22 @@
     "My account": "Minha conta",
     "Accounts in scope": "Contas no escopo",
     "Balance in scope": "Saldo no escopo",
-    "Failed to load the platform overview": "Falha ao carregar a visão geral da plataforma"
+    "Failed to load the platform overview": "Falha ao carregar a visão geral da plataforma",
+    "One last step": "Um último passo",
+    "Confirm the {{brand}} terms to open your dashboard and your API key.": "Confirme os termos da {{brand}} para abrir seu painel de controle e sua chave de API.",
+    "No training on your data:": "Não usamos seus dados para treinamento:",
+    "we never use your requests to train our own models.": "nunca treinamos modelos com base nas suas solicitações.",
+    "Requests reach the model providers:": "As solicitações chegam aos provedores dos modelos:",
+    "your prompts are forwarded to the provider of the model you choose, under their own policies.": "suas prompts são encaminhadas ao provedor do modelo que você escolher, sob as políticas dele.",
+    "Business and professional use:": "Uso comercial e profissional:",
+    "you must be 18 or older and authorized to accept on behalf of your account.": "você deve ter 18 anos ou mais e estar autorizado a aceitar em nome da sua conta.",
+    "I agree to the": "Concordo com os",
+    "Terms of Service": "Termos de Serviço",
+    "Acceptable Use Policy": "Política de Uso Aceitável",
+    "Accept and continue": "Aceitar e continuar",
+    "of {{brand}} (effective {{version}}).": "da {{brand}} (vigência {{version}}).",
+    "Not ready to accept?": "Ainda não está pronto para aceitar?",
+    "Failed to accept the terms": "Falha ao aceitar os termos",
+    "The administrator has not configured an acceptable use policy yet.": "O administrador ainda não configurou uma política de uso aceitável."
   }
 }

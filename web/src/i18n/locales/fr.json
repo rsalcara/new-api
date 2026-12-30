@@ -7841,6 +7841,22 @@
     "01.AI": "01.AI",
     "Microsoft": "Microsoft",
     "Google": "Google",
-    "Meta": "Meta"
+    "Meta": "Meta",
+    "One last step": "Une dernière étape",
+    "Confirm the {{brand}} terms to open your dashboard and your API key.": "Confirmez les conditions de {{brand}} pour ouvrir votre tableau de bord et votre clé API.",
+    "No training on your data:": "Aucun entraînement sur vos données :",
+    "we never use your requests to train our own models.": "nous n'utilisons jamais vos requêtes pour entraîner nos propres modèles.",
+    "Requests reach the model providers:": "Les requêtes sont transmises aux fournisseurs de modèles :",
+    "your prompts are forwarded to the provider of the model you choose, under their own policies.": "vos invites sont transmises au fournisseur du modèle choisi, selon ses propres politiques.",
+    "Business and professional use:": "Usage commercial et professionnel :",
+    "you must be 18 or older and authorized to accept on behalf of your account.": "vous devez avoir 18 ans ou plus et être autorisé à accepter au nom de votre compte.",
+    "I agree to the": "J'accepte les",
+    "Terms of Service": "Conditions d'utilisation",
+    "Acceptable Use Policy": "Politique d'utilisation acceptable",
+    "Accept and continue": "Accepter et continuer",
+    "of {{brand}} (effective {{version}}).": "de {{brand}} (version {{version}} en vigueur).",
+    "Not ready to accept?": "Pas encore prêt à accepter ?",
+    "Failed to accept the terms": "Échec de l'acceptation des conditions",
+    "The administrator has not configured an acceptable use policy yet.": "L'administrateur n'a pas encore configuré de politique d'utilisation acceptable."
   }
 }

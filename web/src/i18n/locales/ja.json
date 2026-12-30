@@ -7841,6 +7841,22 @@
     "01.AI": "01.AI",
     "Microsoft": "Microsoft",
     "Google": "Google",
-    "Meta": "Meta"
+    "Meta": "Meta",
+    "One last step": "最後のステップ",
+    "Confirm the {{brand}} terms to open your dashboard and your API key.": "{{brand}} の利用規約に同意すると、ダッシュボードと API キーが利用できます。",
+    "No training on your data:": "お客様のデータをトレーニングには使用しません:",
+    "we never use your requests to train our own models.": "当社のモデルをトレーニングするためにお客様のリクエストを使用することはありません。",
+    "Requests reach the model providers:": "リクエストはモデルプロバイダーに送信されます:",
+    "your prompts are forwarded to the provider of the model you choose, under their own policies.": "プロンプトは選択したモデルのプロバイダーに転送され、そのプロバイダーのポリシーが適用されます。",
+    "Business and professional use:": "事業・業務での利用:",
+    "you must be 18 or older and authorized to accept on behalf of your account.": "18 歳以上で、アカウントに代わって同意する権限をお持ちである必要があります。",
+    "I agree to the": "同意します:",
+    "Terms of Service": "利用規約",
+    "Acceptable Use Policy": "許容される利用方針",
+    "Accept and continue": "同意して続行",
+    "of {{brand}} (effective {{version}}).": "（{{brand}}、有効バージョン {{version}}）。",
+    "Not ready to accept?": "まだ同意できませんか？",
+    "Failed to accept the terms": "利用規約への同意に失敗しました",
+    "The administrator has not configured an acceptable use policy yet.": "管理者はまだ許容される利用方針を設定していません。"
   }
 }

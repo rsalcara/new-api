@@ -7841,6 +7841,22 @@
     "01.AI": "零一萬物",
     "Microsoft": "微軟",
     "Google": "Google",
-    "Meta": "Meta"
+    "Meta": "Meta",
+    "One last step": "最後一步",
+    "Confirm the {{brand}} terms to open your dashboard and your API key.": "確認 {{brand}} 的條款後即可開啟控制台與 API 金鑰。",
+    "No training on your data:": "我們不會用您的資料訓練模型：",
+    "we never use your requests to train our own models.": "我們從不使用您的請求來訓練自己的模型。",
+    "Requests reach the model providers:": "請求會傳送至模型供應商：",
+    "your prompts are forwarded to the provider of the model you choose, under their own policies.": "您的提示詞會轉發給您所選模型的供應商，並受其政策約束。",
+    "Business and professional use:": "商業與專業用途：",
+    "you must be 18 or older and authorized to accept on behalf of your account.": "您必須年滿 18 歲，並有權代表您的帳戶接受條款。",
+    "I agree to the": "我同意",
+    "Terms of Service": "服務條款",
+    "Acceptable Use Policy": "可接受使用政策",
+    "Accept and continue": "接受並繼續",
+    "of {{brand}} (effective {{version}}).": "（{{brand}}，生效版本 {{version}}）。",
+    "Not ready to accept?": "還沒準備好接受？",
+    "Failed to accept the terms": "接受條款失敗",
+    "The administrator has not configured an acceptable use policy yet.": "管理員尚未設定可接受使用政策。"
   }
 }
