@@ -59,6 +59,14 @@ func HandleGroupRatio(ctx *gin.Context, relayInfo *relaycommon.RelayInfo) hostty
 		groupRatioInfo.GroupRatio = ratio_setting.GetGroupRatio(relayInfo.UsingGroup)
 	}
 
+	// A model explicitly marked free inside the group bills with a zero ratio,
+	// so the request consumes no quota and the user's wallet is never touched.
+	if ratio_setting.IsModelFreeInGroup(relayInfo.UsingGroup, relayInfo.GetBillingModelName()) {
+		groupRatioInfo.GroupRatio = 0
+		groupRatioInfo.GroupSpecialRatio = 0
+		groupRatioInfo.HasSpecialRatio = false
+	}
+
 	return groupRatioInfo
 }
 
