@@ -61,3 +61,112 @@ func GrantReferralRewardOnFirstTopUp(userId int) {
 		}
 	}
 }
+
+// ReferralItem is one account that signed up through an invitation link.
+// The username is masked: the referrer sees that someone joined, not who.
+type ReferralItem struct {
+	Id        int    `json:"id"`
+	Username  string `json:"username"`
+	CreatedAt int64  `json:"created_at"`
+	Rewarded  bool   `json:"rewarded"`
+}
+
+func maskReferralUsername(name string) string {
+	runes := []rune(name)
+	switch {
+	case len(runes) <= 2:
+		return "***"
+	case len(runes) <= 5:
+		return string(runes[:1]) + "***"
+	default:
+		return string(runes[:2]) + "***" + string(runes[len(runes)-2:])
+	}
+}
+
+// GetReferralsByInviter lists the accounts invited by inviterId, newest first.
+func GetReferralsByInviter(inviterId int, limit int) ([]ReferralItem, error) {
+	if inviterId == 0 {
+		return []ReferralItem{}, nil
+	}
+	var users []User
+	if err := DB.Select("id", "username", "created_at", "aff_rewarded").
+		Where("inviter_id = ?", inviterId).
+		Order("id desc").
+		Limit(limit).
+		Find(&users).Error; err != nil {
+		return nil, err
+	}
+	items := make([]ReferralItem, 0, len(users))
+	for _, user := range users {
+		items = append(items, ReferralItem{
+			Id:        user.Id,
+			Username:  maskReferralUsername(user.Username),
+			CreatedAt: user.CreatedAt,
+			Rewarded:  user.AffRewarded,
+		})
+	}
+	return items, nil
+}
+
+// ReferralPartner summarizes one referrer for the admin overview.
+type ReferralPartner struct {
+	Id          int    `json:"id"`
+	Username    string `json:"username"`
+	AffCode     string `json:"aff_code"`
+	Signups     int    `json:"signups"`
+	Conversions int    `json:"conversions"`
+	AffQuota    int    `json:"aff_quota"`
+	AffHistory  int    `json:"aff_history"`
+}
+
+// GetReferralPartners lists every account that already invited someone,
+// with how many of those signups completed their first paid top-up.
+func GetReferralPartners(limit int) ([]ReferralPartner, error) {
+	var users []User
+	if err := DB.Select("id", "username", "aff_code", "aff_count", "aff_quota", "aff_history").
+		Where("aff_count > 0").
+		Order("aff_count desc").
+		Limit(limit).
+		Find(&users).Error; err != nil {
+		return nil, err
+	}
+	if len(users) == 0 {
+		return []ReferralPartner{}, nil
+	}
+
+	ids := make([]int, 0, len(users))
+	for _, user := range users {
+		ids = append(ids, user.Id)
+	}
+
+	type conversionRow struct {
+		InviterId int
+		Total     int64
+	}
+	var conversions []conversionRow
+	if err := DB.Model(&User{}).
+		Select("inviter_id, count(*) as total").
+		Where("inviter_id IN ? AND aff_rewarded = ?", ids, true).
+		Group("inviter_id").
+		Scan(&conversions).Error; err != nil {
+		return nil, err
+	}
+	converted := make(map[int]int, len(conversions))
+	for _, row := range conversions {
+		converted[row.InviterId] = int(row.Total)
+	}
+
+	partners := make([]ReferralPartner, 0, len(users))
+	for _, user := range users {
+		partners = append(partners, ReferralPartner{
+			Id:          user.Id,
+			Username:    user.Username,
+			AffCode:     user.AffCode,
+			Signups:     user.AffCount,
+			Conversions: converted[user.Id],
+			AffQuota:    user.AffQuota,
+			AffHistory:  user.AffHistoryQuota,
+		})
+	}
+	return partners, nil
+}

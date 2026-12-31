@@ -43,6 +43,7 @@ func accessTokenScopeRule(scope string) accessTokenRouteRule {
 var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	// router/api-router.go: top level
 	"GET /api/models":                     accessTokenScopeRule("model:read"),
+	"GET /api/referrals/overview":         accessTokenScopeRule("user:read"),
 	"GET /api/status/test":                accessTokenScopeRule("log:read"),
 	"GET /api/uptime/status":              accessTokenAnyRule,
 	"GET /api/pricing":                    accessTokenAnyRule,
@@ -65,6 +66,7 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"POST /api/user/sessions/revoke-others":        accessTokenSessionRule,
 	"GET /api/user/self/groups":                    accessTokenScopeRule("profile:read"),
 	"GET /api/user/self":                           accessTokenScopeRule("profile:read"),
+	"GET /api/user/referrals":                      accessTokenScopeRule("profile:read"),
 	"POST /api/user/terms/accept":                  accessTokenSessionRule,
 	"GET /api/user/models":                         accessTokenScopeRule("profile:read"),
 	"PUT /api/user/self":                           accessTokenScopeRule("profile:write"),

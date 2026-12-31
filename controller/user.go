@@ -485,6 +485,54 @@ func GetAffCode(c *gin.Context) {
 	return
 }
 
+// GetMyReferrals returns the invitation program data for the signed-in user:
+// their link code, balances, the configured rewards and the accounts they
+// invited (masked, with whether each one already paid).
+func GetMyReferrals(c *gin.Context) {
+	id := c.GetInt("id")
+	user, err := model.GetUserById(id, false)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if user.AffCode == "" {
+		user.AffCode = common.GetRandomString(4)
+		if err := user.Update(false); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+	}
+	referrals, err := model.GetReferralsByInviter(id, 200)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccess(c, gin.H{
+		"aff_code":       user.AffCode,
+		"aff_count":      user.AffCount,
+		"aff_quota":      user.AffQuota,
+		"aff_history":    user.AffHistoryQuota,
+		"inviter_reward": common.QuotaForInviter,
+		"invitee_reward": common.QuotaForInvitee,
+		"referrals":      referrals,
+	})
+}
+
+// GetReferralsOverview lists every referrer with their signups, paid
+// conversions and reward balances, for the admin rewards page.
+func GetReferralsOverview(c *gin.Context) {
+	partners, err := model.GetReferralPartners(200)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccess(c, gin.H{
+		"inviter_reward": common.QuotaForInviter,
+		"invitee_reward": common.QuotaForInvitee,
+		"partners":       partners,
+	})
+}
+
 func GetSelf(c *gin.Context) {
 	id := c.GetInt("id")
 	userRole := c.GetInt("role")
