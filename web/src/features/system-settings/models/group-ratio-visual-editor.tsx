@@ -103,6 +103,13 @@ type GroupRatioVisualEditorProps = {
   maxTokenAutoGroupsField: ReactNode
   groupSpecialUsableGroup: string
   onChange: (field: string, value: string) => void
+  /**
+   * JSON snapshot of `GroupRatio` as last loaded from / saved to the server.
+   * Used to tell apart groups that already exist (name is permanent) from rows
+   * added in this session (name can still be edited). When omitted every name
+   * stays locked.
+   */
+  savedGroupRatio?: string
 }
 
 type GroupPricingRow = {
@@ -372,6 +379,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
   maxTokenAutoGroupsField,
   groupSpecialUsableGroup,
   onChange,
+  savedGroupRatio,
 }: GroupRatioVisualEditorProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
@@ -495,6 +503,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
           groupRatio={groupRatio}
           userUsableGroups={userUsableGroups}
           topupGroupRatio={topupGroupRatio}
+          savedGroupRatio={savedGroupRatio}
           onChange={onChange}
           onShowDetail={setDetailGroup}
           onDeleteGroup={handleDeleteGroup}
@@ -601,6 +610,7 @@ type GroupPricingTableProps = {
   groupRatio: string
   userUsableGroups: string
   topupGroupRatio: string
+  savedGroupRatio?: string
   onChange: (field: string, value: string) => void
   onShowDetail: (name: string) => void
   onDeleteGroup: (name: string) => void
@@ -610,11 +620,19 @@ function GroupPricingTable({
   groupRatio,
   userUsableGroups,
   topupGroupRatio,
+  savedGroupRatio,
   onChange,
   onShowDetail,
   onDeleteGroup,
 }: GroupPricingTableProps) {
   const { t } = useTranslation()
+  // Names already stored on the server are permanent identifiers; only rows
+  // that do not exist yet can be renamed. Without the saved snapshot every
+  // name stays locked, which is the safe default.
+  const savedGroupNames = useMemo(() => {
+    if (savedGroupRatio === undefined) return null
+    return new Set(Object.keys(parseRatioMap(savedGroupRatio)))
+  }, [savedGroupRatio])
   const [search, setSearch] = useState('')
   const [rows, setRows] = useState<GroupPricingRow[]>(() =>
     buildGroupPricingRows(groupRatio, userUsableGroups, topupGroupRatio)
@@ -730,9 +748,13 @@ function GroupPricingTable({
               )}
             </CardDescription>
             <p className='text-muted-foreground mt-1 text-xs'>
-              {t(
-                'Group names are technical identifiers and cannot be changed. Edit the description to change the display name.'
-              )}
+              {savedGroupNames
+                ? t(
+                    'Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.'
+                  )
+                : t(
+                    'Group names are technical identifiers and cannot be changed. Edit the description to change the display name.'
+                  )}
             </p>
           </div>
           <Button onClick={addRow} size='sm' className='sm:self-start'>
@@ -797,18 +819,42 @@ function GroupPricingTable({
                 id: 'group',
                 header: t('Group name'),
                 className: 'min-w-40',
-                cell: (row) => (
-                  <Input
-                    value={row.name}
-                    aria-label={t('Group name')}
-                    readOnly
-                    title={t(
-                      'Group names are technical identifiers and cannot be changed. Edit the description to change the display name.'
-                    )}
-                    className='bg-muted/30 cursor-default font-mono'
-                    aria-invalid={duplicateNames.includes(row.name.trim())}
-                  />
-                ),
+                cell: (row) => {
+                  const locked = savedGroupNames
+                    ? savedGroupNames.has(row.name)
+                    : true
+                  return (
+                    <Input
+                      value={row.name}
+                      aria-label={t('Group name')}
+                      readOnly={locked}
+                      title={
+                        locked
+                          ? t(
+                              'Group names are technical identifiers and cannot be changed. Edit the description to change the display name.'
+                            )
+                          : t(
+                              'Name this new group. The name becomes permanent after you save.'
+                            )
+                      }
+                      className={
+                        locked
+                          ? 'bg-muted/30 cursor-default font-mono'
+                          : 'font-mono'
+                      }
+                      aria-invalid={duplicateNames.includes(row.name.trim())}
+                      onChange={(event) =>
+                        // Channel groups are stored as a comma separated list,
+                        // so a comma inside a group name would split it in two.
+                        updateRow(
+                          row._id,
+                          'name',
+                          event.target.value.replaceAll(',', '')
+                        )
+                      }
+                    />
+                  )
+                },
               },
               {
                 id: 'ratio',

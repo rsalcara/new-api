@@ -7451,6 +7451,8 @@
     "User promoted to admin successfully": "Utilisateur promu administrateur avec succès",
     "User registration failed or user ID retrieval failed": "L’inscription de l’utilisateur a échoué ou l’ID utilisateur n’a pas pu être récupéré",
     "User selectable": "Sélectionnable par l'utilisateur",
+    "Name this new group. The name becomes permanent after you save.": "Nommez ce nouveau groupe. Le nom devient définitif après l’enregistrement.",
+    "Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.": "Les noms de groupe enregistrés sont des identifiants techniques définitifs. Les lignes ajoutées maintenant peuvent être nommées jusqu’à l’enregistrement. Modifiez la description pour changer le nom affiché.",
     "User Subscription Management": "Gestion des abonnements utilisateur",
     "User updated successfully": "Utilisateur mis à jour avec succès",
     "User Verification": "Vérification de l'utilisateur",

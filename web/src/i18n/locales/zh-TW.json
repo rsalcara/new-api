@@ -7451,6 +7451,8 @@
     "User promoted to admin successfully": "已成功提升為管理員",
     "User registration failed or user ID retrieval failed": "使用者註冊失敗或無法取得使用者 ID",
     "User selectable": "用戶可選",
+    "Name this new group. The name becomes permanent after you save.": "為這個新群組命名。儲存後名稱將永久固定。",
+    "Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.": "已儲存的群組名稱是永久的技術識別碼。新增的列在儲存前可以命名。編輯描述可變更顯示名稱。",
     "User Subscription Management": "用戶訂閱管理",
     "User updated successfully": "用戶更新成功",
     "User Verification": "用戶驗證",

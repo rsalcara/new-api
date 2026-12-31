@@ -7510,6 +7510,8 @@
     "User promoted to admin successfully": "User promoted to admin successfully",
     "User registration failed or user ID retrieval failed": "User registration failed or user ID retrieval failed",
     "User selectable": "User selectable",
+    "Name this new group. The name becomes permanent after you save.": "Name this new group. The name becomes permanent after you save.",
+    "Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.": "Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.",
     "User Subscription Management": "User Subscription Management",
     "User updated successfully": "User updated successfully",
     "User Verification": "User Verification",

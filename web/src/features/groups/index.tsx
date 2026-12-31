@@ -380,6 +380,7 @@ export function GroupsPage() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['system-options'] }),
         queryClient.invalidateQueries({ queryKey: ['group-summary'] }),
+        queryClient.invalidateQueries({ queryKey: ['groups'] }),
         queryClient.invalidateQueries({ queryKey: ['status'] }),
         queryClient.invalidateQueries({ queryKey: ['pricing'] }),
       ])
@@ -544,6 +545,7 @@ export function GroupsPage() {
                 autoGroups={state.AutoGroups}
                 maxTokenAutoGroupsField={maxTokenAutoGroupsField}
                 groupSpecialUsableGroup={state.GroupSpecialUsableGroup}
+                savedGroupRatio={baseline?.GroupRatio}
                 onChange={handleChange}
               />
             </div>

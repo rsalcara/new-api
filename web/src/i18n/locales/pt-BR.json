@@ -5333,6 +5333,8 @@
     "User personal functions": "Funções pessoais do usuário",
     "User promoted to admin successfully": "Usuário promovido a administrador com sucesso",
     "User selectable": "Selecionável pelo usuário",
+    "Name this new group. The name becomes permanent after you save.": "Dê um nome a este novo grupo. O nome se torna permanente depois de salvar.",
+    "Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.": "Os nomes dos grupos salvos são identificadores técnicos permanentes. As linhas adicionadas agora podem ser nomeadas até você salvar. Edite a descrição para alterar o nome de exibição.",
     "User Subscription Management": "Gerenciamento de assinatura de usuário",
     "User updated successfully": "Usuário atualizado com sucesso",
     "User Verification": "Verificação do usuário",

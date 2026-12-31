@@ -7451,6 +7451,8 @@
     "User promoted to admin successfully": "Пользователь успешно повышен до администратора",
     "User registration failed or user ID retrieval failed": "Не удалось зарегистрировать пользователя или получить его ID",
     "User selectable": "Доступно пользователю",
+    "Name this new group. The name becomes permanent after you save.": "Задайте имя этой новой группе. После сохранения имя станет постоянным.",
+    "Saved group names are permanent technical identifiers. Rows added now can be named until you save. Edit the description to change the display name.": "Сохранённые имена групп — постоянные технические идентификаторы. Добавленным сейчас строкам можно задать имя до сохранения. Измените описание, чтобы поменять отображаемое имя.",
     "User Subscription Management": "Управление подписками пользователя",
     "User updated successfully": "Пользователь успешно обновлен",
     "User Verification": "Проверка пользователя",
