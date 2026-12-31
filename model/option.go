@@ -316,7 +316,42 @@ func UpdateOption(key string, value string) error {
 	DB.Save(&option)
 	BumpSyncTopic(SyncTopicOptions)
 	// Update OptionMap
-	return updateOptionMap(key, value)
+	if err := updateOptionMap(key, value); err != nil {
+		return err
+	}
+	return mirrorGroupRatioOption(key, value)
+}
+
+// groupRatioMirrorKeys pairs each legacy group ratio option with the key the
+// config system uses for the very same in-memory map. Both sides are applied
+// on every options reload, so once they diverge the last one applied silently
+// wins and groups added through the other key disappear until the next write.
+var groupRatioMirrorKeys = map[string]string{
+	"GroupRatio":                            "group_ratio_setting.group_ratio",
+	"group_ratio_setting.group_ratio":       "GroupRatio",
+	"GroupGroupRatio":                       "group_ratio_setting.group_group_ratio",
+	"group_ratio_setting.group_group_ratio": "GroupGroupRatio",
+}
+
+// mirrorGroupRatioOption keeps both sides of a group ratio pair identical so an
+// options reload can never resurrect a stale copy of the same map.
+func mirrorGroupRatioOption(key string, value string) error {
+	mirrorKey, ok := groupRatioMirrorKeys[key]
+	if !ok {
+		return nil
+	}
+	option := Option{Key: mirrorKey}
+	if err := DB.FirstOrCreate(&option, Option{Key: mirrorKey}).Error; err != nil {
+		return err
+	}
+	if option.Value == value {
+		return nil
+	}
+	option.Value = value
+	if err := DB.Save(&option).Error; err != nil {
+		return err
+	}
+	return updateOptionMap(mirrorKey, value)
 }
 
 // UpdateOptionsBulk persists multiple key/value pairs in a single database
@@ -378,6 +413,11 @@ func UpdateOptionsBulk(values map[string]string) error {
 	BumpSyncTopic(SyncTopicOptions)
 	for k, v := range values {
 		if err := updateOptionMap(k, v); err != nil {
+			return err
+		}
+	}
+	for k, v := range values {
+		if err := mirrorGroupRatioOption(k, v); err != nil {
 			return err
 		}
 	}
