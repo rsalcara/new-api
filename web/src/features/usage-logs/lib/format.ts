@@ -227,14 +227,55 @@ export function getThroughputColor(
 }
 
 /**
+ * Seconds spent generating after the first token, or null when the first token
+ * time is unknown or does not fit inside the total duration.
+ */
+export function getGenerationSeconds(
+  useTimeSec: number,
+  firstTokenMs?: number | null
+): number | null {
+  if (!(useTimeSec > 0)) return null
+  if (firstTokenMs == null || !(firstTokenMs > 0)) return null
+  const generationSec = useTimeSec - firstTokenMs / 1000
+  return generationSec > 0 ? generationSec : null
+}
+
+/**
+ * Delivery speed in tokens per second, measured after the first token.
+ *
+ * The stored duration covers the whole request, including the wait for the
+ * first token. With very large contexts that wait dominates the request, so
+ * dividing the output tokens by the total duration understates how fast the
+ * model actually streams. When there is no usable first token time (non-stream
+ * requests, or a first token later than the total duration) the total duration
+ * is used instead.
+ */
+export function getGenerationTokensPerSecond(params: {
+  completionTokens: number
+  useTimeSec: number
+  firstTokenMs?: number | null
+}): number | null {
+  const { completionTokens, useTimeSec, firstTokenMs } = params
+  if (!(completionTokens > 0) || !(useTimeSec > 0)) return null
+  const generationSec = getGenerationSeconds(useTimeSec, firstTokenMs)
+  return completionTokens / (generationSec ?? useTimeSec)
+}
+
+/**
  * Get response color using throughput only when enough output tokens exist.
  */
 export function getResponseTimeColor(
   seconds: number,
-  completionTokens: number
+  completionTokens: number,
+  firstTokenMs?: number | null
 ): 'success' | 'warning' | 'danger' {
   if (completionTokens < 100 || seconds <= 0) return getTimeColor(seconds)
-  return getThroughputColor(completionTokens / seconds)
+  const tokensPerSecond = getGenerationTokensPerSecond({
+    completionTokens,
+    useTimeSec: seconds,
+    firstTokenMs,
+  })
+  return getThroughputColor(tokensPerSecond ?? completionTokens / seconds)
 }
 
 /**

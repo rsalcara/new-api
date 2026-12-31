@@ -80,11 +80,14 @@ import {
   getParamOverrideActionLabel,
   parseAuditLine,
   decodeBillingExprB64,
+  getGenerationSeconds,
+  getGenerationTokensPerSecond,
   getTieredBillingSummary,
   hasAnyCacheTokens,
   isViolationFeeLog,
   getFirstResponseTimeColor,
   getResponseTimeColor,
+  getThroughputColor,
   getReasoningEffortVariant,
   logTokenName,
   renderAuditContent,
@@ -559,6 +562,12 @@ export function DetailsDialog(props: DetailsDialogProps) {
   )
   const hasAudioTokens = other?.ws || other?.audio
   const showTiming = isTimingLogType(props.log.type)
+  const deliverySpeed = getGenerationTokensPerSecond({
+    completionTokens: props.log.completion_tokens,
+    useTimeSec: props.log.use_time,
+    firstTokenMs: other?.frt,
+  })
+  const generationSeconds = getGenerationSeconds(props.log.use_time, other?.frt)
   const showAdminIp =
     !!props.log.ip && (showTiming || (props.isAdmin && isTopup))
   const adminInfo = other?.admin_info
@@ -789,7 +798,8 @@ export function DetailsDialog(props: DetailsDialogProps) {
                     timingTextColorClass(
                       getResponseTimeColor(
                         props.log.use_time,
-                        props.log.completion_tokens
+                        props.log.completion_tokens,
+                        other?.frt
                       )
                     )
                   )}
@@ -810,6 +820,29 @@ export function DetailsDialog(props: DetailsDialogProps) {
                         (FRT: {formatUseTime(other.frt / 1000)})
                       </span>
                     )}
+                </span>
+              }
+            />
+          )}
+
+          {showTiming && deliverySpeed != null && (
+            <DetailRow
+              label={t('Delivery speed')}
+              value={
+                <span
+                  className={cn(
+                    'font-medium',
+                    timingTextColorClass(getThroughputColor(deliverySpeed))
+                  )}
+                >
+                  {Math.round(deliverySpeed)} t/s
+                  {generationSeconds != null && (
+                    <span className='text-muted-foreground font-normal'>
+                      {' '}
+                      ({t('Generation time')}:{' '}
+                      {formatUseTime(generationSeconds)})
+                    </span>
+                  )}
                 </span>
               }
             />
