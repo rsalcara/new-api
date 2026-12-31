@@ -113,7 +113,16 @@ export function RewardsAdmin() {
     <SectionPageLayout>
       <SectionPageLayout.Title>{t('Rewards')}</SectionPageLayout.Title>
       <SectionPageLayout.Actions>
-        <Button variant='outline' size='sm' render={<Link to='/system-settings/billing/quota' />}>
+        <Button
+          variant='outline'
+          size='sm'
+          render={
+            <Link
+              to='/system-settings/billing/$section'
+              params={{ section: 'quota' }}
+            />
+          }
+        >
           <Settings2 className='size-4' />
           {t('Reward settings')}
         </Button>
