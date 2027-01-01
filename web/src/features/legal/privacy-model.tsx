@@ -110,7 +110,7 @@ export function PrivacyModel() {
             className='text-muted-foreground/50 mx-auto size-4 rotate-90 sm:rotate-0'
           />
           <FlowNode
-            label={t('Provider')}
+            label={t('Model provider')}
             caption={t('receives the content without identification')}
           />
         </div>

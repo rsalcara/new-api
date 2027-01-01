@@ -2954,6 +2954,7 @@
     "First API request": "首個 API 請求",
     "First token": "首字",
     "Delivery speed": "交付速度",
+    "Model provider": "模型提供商",
     "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "按整個請求計算的每秒 token 數：回應在首個 token 之後一次性到達。",
     "Whole request": "整個請求",
     "No measurable delivery speed: the answer arrived right after the first token.": "無法測量交付速度：回應在首個 token 之後立即到達。",

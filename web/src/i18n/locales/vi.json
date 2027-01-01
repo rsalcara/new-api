@@ -2954,6 +2954,7 @@
     "First API request": "Yêu cầu API đầu tiên",
     "First token": "Token đầu",
     "Delivery speed": "Tốc độ phản hồi",
+    "Model provider": "Nhà cung cấp mô hình",
     "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "Số token mỗi giây tính trên toàn bộ yêu cầu: câu trả lời đến thành một khối ngay sau token đầu tiên.",
     "Whole request": "Toàn bộ yêu cầu",
     "No measurable delivery speed: the answer arrived right after the first token.": "Không đo được tốc độ phản hồi: câu trả lời đến ngay sau token đầu tiên.",

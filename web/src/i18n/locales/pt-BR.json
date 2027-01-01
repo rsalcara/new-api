@@ -2163,6 +2163,7 @@
     "First API request": "Primeira requisição de API",
     "First token": "Primeiro token",
     "Delivery speed": "Velocidade de entrega",
+    "Model provider": "Provedor",
     "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "Tokens por segundo considerando a requisição inteira: a resposta chegou em bloco logo após o primeiro token.",
     "Whole request": "Requisição inteira",
     "No measurable delivery speed: the answer arrived right after the first token.": "Sem velocidade de entrega mensurável: a resposta chegou logo após o primeiro token.",

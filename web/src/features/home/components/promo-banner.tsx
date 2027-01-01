@@ -108,7 +108,7 @@ export function PromoCountdown(props: {
         props.className
       )}
     >
-      <span className='font-medium'>{t('Ends in')}</span>
+      <span className='hidden font-medium sm:inline'>{t('Ends in')}</span>
       <span className='rounded bg-black/85 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300 tabular-nums'>
         {formatRemaining(remaining)}
       </span>
@@ -197,7 +197,7 @@ export function PromoBanner(props: { controller?: PromoBannerController } = {}) 
     <>
       {banner.badge ? (
         <span
-          className='rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase shadow-sm'
+          className='hidden shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold tracking-wider whitespace-nowrap uppercase shadow-sm sm:inline-flex'
           style={{ color: 'rgb(var(--home-glow-3, 234, 88, 12))' }}
         >
           {banner.badge}

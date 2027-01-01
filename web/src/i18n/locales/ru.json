@@ -2954,6 +2954,7 @@
     "First API request": "Первый API-запрос",
     "First token": "Первый токен",
     "Delivery speed": "Скорость выдачи",
+    "Model provider": "Провайдер модели",
     "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "Токенов в секунду по всему запросу: ответ пришёл одним блоком сразу после первого токена.",
     "Whole request": "Весь запрос",
     "No measurable delivery speed: the answer arrived right after the first token.": "Скорость выдачи не измеряется: ответ пришёл сразу после первого токена.",

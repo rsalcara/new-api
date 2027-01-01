@@ -2999,6 +2999,7 @@
     "First API request": "First API request",
     "First token": "First token",
     "Delivery speed": "Delivery speed",
+    "Model provider": "Model provider",
     "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "Tokens per second over the whole request: the answer arrived in one burst after the first token.",
     "Whole request": "Whole request",
     "No measurable delivery speed: the answer arrived right after the first token.": "No measurable delivery speed: the answer arrived right after the first token.",
