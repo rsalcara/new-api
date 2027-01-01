@@ -411,6 +411,18 @@ func UpdateOption(c *gin.Context) {
 			common.ApiError(c, err)
 			return
 		}
+	case "console_setting.banner":
+		err = console_setting.ValidateConsoleSettings(option.Value.(string), "Banner")
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+	case "console_setting.dashboard_models":
+		err = console_setting.ValidateConsoleSettings(option.Value.(string), "DashboardModels")
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
 	}
 	if model.IsPasskeyDomainOption(option.Key) {
 		change, updateErr := model.UpdatePasskeyDomainOptions(map[string]string{option.Key: option.Value.(string)}, false, "")

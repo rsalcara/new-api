@@ -64,6 +64,14 @@ export function formatCurrency(amount: number | string): string {
 }
 
 /**
+ * Prefix a formatted top-up amount with the USD marker. Every top-up is
+ * charged and credited in US dollars, so amounts must never look ambiguous.
+ */
+export function formatUsdAmount(amount: number | string): string {
+  return `US$ ${formatCurrency(amount)}`
+}
+
+/**
  * Get discount label for display (e.g., "20% OFF")
  */
 export function getDiscountLabel(discount: number, t: TFunction): string {

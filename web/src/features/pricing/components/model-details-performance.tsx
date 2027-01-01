@@ -179,12 +179,13 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
           icon={Timer}
           label='TPS'
           value={formatThroughput(avgTps)}
-          hint={t('Sustained tokens per second')}
+          hint={t('Successful streaming responses, after first token')}
         />
         <StatCard
           icon={Timer}
           label={t('Average latency')}
           value={formatLatency(avgLatency)}
+          hint={t('Successful requests, total duration')}
         />
         <StatCard
           icon={HeartPulse}

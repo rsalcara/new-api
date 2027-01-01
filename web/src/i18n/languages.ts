@@ -33,22 +33,15 @@ export type InterfaceLanguageCode =
 export function normalizeInterfaceLanguage(value?: string | null): string {
   if (!value) return 'en'
 
-  let normalized = value.trim().replaceAll('_', '-').toLowerCase()
+  const detected = convertDetectedLanguage(value)
   if (
-    value === 'zh-TW' ||
-    value === 'zh-HK' ||
-    value === 'zh-MO' ||
-    value === 'zhTW'
+    detected === 'zhTW' ||
+    detected === 'zhCN' ||
+    detected === 'ptBR'
   ) {
-    normalized = 'zhTW'
+    return detected
   }
-  if (value === 'zh-CN' || value === 'zh-Hans' || value === 'zhCN') {
-    normalized = 'zhCN'
-  }
-  if (normalized === 'pt-br' || normalized === 'ptbr' || normalized === 'pt') {
-    normalized = 'ptBR'
-  }
-
+  const normalized = detected.trim().replaceAll('_', '-').toLowerCase()
   return INTERFACE_LANGUAGE_OPTIONS.some((lang) => lang.code === normalized)
     ? normalized
     : 'en'
@@ -61,11 +54,16 @@ export function normalizeInterfaceLanguage(value?: string | null): string {
  * Browsers report standard BCP-47 tags (`zh-CN`, `zh-TW`, `zh-Hant`, `zh`, ...),
  * but `supportedLngs`/resources use the non-standard camelCase codes, so without
  * this mapping a Chinese browser would never match and fall back to English.
- * Non-Chinese codes are returned unchanged so i18next's own `supportedLngs`
- * matching still applies (e.g. `fr-FR` -> `fr`, `ja` -> `ja`).
+ * The same applies to Portuguese: browsers report `pt-BR` / `pt-PT`, whose base
+ * `pt` is not a supported code (we only ship `ptBR`), so it must be mapped.
+ * Other codes are returned unchanged so i18next's own `supportedLngs` matching
+ * still applies (e.g. `fr-FR` -> `fr`, `ja` -> `ja`).
  */
 export function convertDetectedLanguage(value: string): string {
   const lower = value.trim().replaceAll('_', '-').toLowerCase()
+  if (lower === 'pt' || lower.startsWith('pt-') || lower === 'ptbr') {
+    return 'ptBR'
+  }
   if (!lower.startsWith('zh')) return value
   if (
     lower === 'zhtw' ||

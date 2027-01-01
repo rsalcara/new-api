@@ -3,12 +3,37 @@ package controller
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
 
 	"github.com/gin-gonic/gin"
 )
+
+// GetPlatformUsageOverview returns the aggregated balance and consumption for
+// a scope of accounts: all (default), clients, admins or me.
+func GetPlatformUsageOverview(c *gin.Context) {
+	scope := strings.TrimSpace(c.Query("scope"))
+	switch scope {
+	case "", "all":
+		scope = "all"
+	case "clients", "admins", "me":
+	default:
+		common.ApiErrorMsg(c, "invalid scope")
+		return
+	}
+	overview, err := model.GetPlatformUsageOverview(scope, c.GetInt("id"))
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "",
+		"data":    overview,
+	})
+}
 
 func parseFlowQuotaTimeRange(c *gin.Context) (int64, int64, bool) {
 	startTimestamp, err := strconv.ParseInt(c.Query("start_timestamp"), 10, 64)

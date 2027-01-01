@@ -21,7 +21,6 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
-import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 
@@ -92,6 +91,8 @@ type AppHeaderProps = {
    * @default true
    */
   showProfileDropdown?: boolean
+  /** Optional strip rendered above the header row (e.g. promo banner). */
+  topBanner?: React.ReactNode
 }
 
 export function AppHeader({
@@ -103,6 +104,7 @@ export function AppHeader({
   showNotifications = true,
   showConfigDrawer = true,
   showProfileDropdown = true,
+  topBanner,
 }: AppHeaderProps) {
   // Prioritize dynamically generated links from backend
   const dynamicLinks = useTopNavLinks()
@@ -112,10 +114,9 @@ export function AppHeader({
   const notifications = useNotifications()
 
   return (
-    <Header>
+    <Header topBanner={topBanner}>
       <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
         <SystemBrand variant='inline' />
-        <SystemUpdateAction presentation='version' />
       </div>
 
       {leftContent ? (

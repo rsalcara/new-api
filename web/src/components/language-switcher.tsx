@@ -16,10 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Languages, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { LanguageFlag } from '@/components/language-flag'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -58,7 +59,7 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger
         render={<Button variant='ghost' size='icon' className='h-9 w-9' />}
       >
-        <Languages className='size-[1.2rem]' />
+        <LanguageFlag code={currentLanguage} />
         <span className='sr-only'>{t('Change language')}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
@@ -66,8 +67,10 @@ export function LanguageSwitcher() {
           <DropdownMenuItem
             key={lang.code}
             onClick={() => handleChangeLanguage(lang.code)}
+            className='gap-2'
           >
-            {t(`language.${lang.label}`)}
+            <LanguageFlag code={lang.code} />
+            <span>{t(`language.${lang.label}`)}</span>
             <Check
               size={14}
               className={cn(

@@ -58,6 +58,7 @@ import type { UsageLog } from '../../data/schema'
 import {
   formatModelName,
   decodeBillingExprB64,
+  getDeliverySpeed,
   getTieredBillingSummary,
   hasAnyCacheTokens,
   parseLogOther,
@@ -712,17 +713,23 @@ export function useCommonLogsColumns(
 
           const useTime = row.getValue('use_time') as number
           const other = parseLogOther(log.other)
-          const tokensPerSecond =
-            useTime > 0 && log.completion_tokens > 0
-              ? log.completion_tokens / useTime
-              : null
+          const speed = getDeliverySpeed({
+            completionTokens: log.completion_tokens,
+            useTimeSec: useTime,
+            firstTokenMs: other?.frt,
+            totalMs: other?.total_ms,
+          })
 
           return (
             <StreamTpsCell
               isStream={log.is_stream}
               isTask={other?.is_task === true}
               isSyncTask={other?.task_sync === true}
-              tokensPerSecond={tokensPerSecond}
+              tokensPerSecond={speed?.tokensPerSecond ?? null}
+              speedBasis={speed?.basis}
+              useTimeSec={useTime}
+              firstTokenMs={other?.frt}
+              totalMs={other?.total_ms}
               streamStatus={other?.stream_status}
             />
           )
@@ -810,6 +817,7 @@ export function useCommonLogsColumns(
               useTimeSec={useTime}
               completionTokens={log.completion_tokens}
               frtMs={other?.frt}
+              totalMs={other?.total_ms}
               isStream={log.is_stream}
             />
           )

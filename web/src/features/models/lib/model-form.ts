@@ -31,9 +31,11 @@ import { parseModelTags as parseTagsFromUtils } from './model-utils'
 export const modelFormSchema = z.object({
   id: z.number().optional(),
   model_name: z.string().min(1, 'Model name is required'),
+  display_name: z.string().max(128).default(''),
   description: z.string().default(''),
   icon: z.string().default(''),
   tags: z.array(z.string()).default([]),
+  showcase_tag: z.string().max(128).default(''),
   vendor_id: z.number(),
   endpoints: z.string().default(''),
   name_rule: z.number().min(0).max(3).default(0),
@@ -47,9 +49,11 @@ export type ModelFormValues = z.infer<typeof modelFormSchema>
 
 export const MODEL_FORM_DEFAULT_VALUES: ModelFormValues = {
   model_name: '',
+  display_name: '',
   description: '',
   icon: '',
   tags: [],
+  showcase_tag: '',
   vendor_id: 0,
   endpoints: '',
   name_rule: 0,
@@ -87,9 +91,11 @@ export function transformModelToFormDefaults(model: Model): ModelFormValues {
   return {
     id: model.id,
     model_name: model.model_name,
+    display_name: model.display_name || '',
     description: model.description || '',
     icon: model.icon || '',
     tags: parseTagsFromUtils(model.tags),
+    showcase_tag: model.showcase_tag || '',
     vendor_id: model.vendor_id ?? 0,
     endpoints: model.endpoints || '',
     name_rule: model.name_rule || 0,
@@ -109,9 +115,11 @@ export function transformFormDataToModelPayload(
   return {
     id: formData.id,
     model_name: formData.model_name,
+    display_name: formData.display_name || '',
     description: formData.description || '',
     icon: formData.icon || '',
     tags: formatTagsArray(formData.tags),
+    showcase_tag: formData.showcase_tag || '',
     vendor_id: formData.vendor_id,
     endpoints: formData.endpoints || '',
     name_rule: formData.name_rule,

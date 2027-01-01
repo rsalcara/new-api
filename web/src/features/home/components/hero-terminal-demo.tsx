@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import i18next from 'i18next'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -45,10 +46,10 @@ const ACCENT_CLASSES: Record<
   }
 > = {
   emerald: {
-    activeText: 'text-emerald-600 dark:text-emerald-400',
-    activeBorder: 'border-emerald-500 dark:border-emerald-400',
+    activeText: 'text-orange-600 dark:text-orange-400',
+    activeBorder: 'border-orange-500 dark:border-orange-400',
     badge:
-      'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400',
+      'bg-orange-500/10 text-orange-600 dark:bg-orange-400/10 dark:text-orange-400',
   },
   amber: {
     activeText: 'text-amber-600 dark:text-amber-400',
@@ -57,16 +58,16 @@ const ACCENT_CLASSES: Record<
       'bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400',
   },
   blue: {
-    activeText: 'text-blue-600 dark:text-blue-400',
-    activeBorder: 'border-blue-500 dark:border-blue-400',
+    activeText: 'text-amber-600 dark:text-amber-400',
+    activeBorder: 'border-amber-500 dark:border-amber-400',
     badge:
-      'bg-blue-500/10 text-blue-600 dark:bg-blue-400/10 dark:text-blue-400',
+      'bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400',
   },
   violet: {
-    activeText: 'text-violet-600 dark:text-violet-400',
-    activeBorder: 'border-violet-500 dark:border-violet-400',
+    activeText: 'text-yellow-600 dark:text-yellow-400',
+    activeBorder: 'border-yellow-500 dark:border-yellow-400',
     badge:
-      'bg-violet-500/10 text-violet-600 dark:bg-violet-400/10 dark:text-violet-400',
+      'bg-yellow-500/10 text-yellow-600 dark:bg-yellow-400/10 dark:text-yellow-400',
   },
 }
 
@@ -78,9 +79,9 @@ const API_DEMOS: ApiDemoConfig[] = [
     endpoint: '/v1/chat/completions',
     headers: ['"Authorization: Bearer sk-••••"'],
     request: [
-      '"model": "your-model",',
+      '"model": "deepseek-v4.1-flash-abliterated",',
       '"messages": [',
-      '  { "role": "user", "content": "..." }',
+      '  { "role": "user", "content": "oi" }',
       ']',
     ],
     response: [
@@ -100,7 +101,7 @@ const API_DEMOS: ApiDemoConfig[] = [
     method: 'POST',
     endpoint: '/v1/responses',
     headers: ['"Authorization: Bearer sk-••••"'],
-    request: ['"model": "your-model",', '"input": "..."'],
+    request: ['"model": "glm-5.3-abliterated",', '"input": "oi"'],
     response: [
       '{',
       '  "output": [{ "type": "output_text", "text": <text> }],',
@@ -119,10 +120,10 @@ const API_DEMOS: ApiDemoConfig[] = [
     endpoint: '/v1/messages',
     headers: ['"x-api-key: sk-••••"', '"anthropic-version: 2023-06-01"'],
     request: [
-      '"model": "your-model",',
+      '"model": "claude-sonnet-5-5",',
       '"max_tokens": 1024,',
       '"messages": [',
-      '  { "role": "user", "content": "..." }',
+      '  { "role": "user", "content": "oi" }',
       ']',
     ],
     response: [
@@ -140,12 +141,12 @@ const API_DEMOS: ApiDemoConfig[] = [
     id: 'gemini',
     label: 'Gemini',
     method: 'POST',
-    endpoint: '/v1beta/models/{model}:generateContent',
+    endpoint: '/v1beta/models/gemini-4-neon-high:generateContent',
     headers: ['"x-goog-api-key: sk-••••"'],
     request: [
       '"contents": [',
       '  { "role": "user",',
-      '    "parts": [{ "text": "..." }] }',
+      '    "parts": [{ "text": "oi" }] }',
       ']',
     ],
     response: [
@@ -448,10 +449,10 @@ function renderResponseLine(line: string, demo: ApiDemoConfig): ReactNode {
 
 function truncateResponse(demo: ApiDemoConfig): string {
   const map: Record<string, string> = {
-    'gpt-chat': 'Chat request routed.',
-    responses: 'Response workflow ready.',
-    claude: 'Claude message routed.',
-    gemini: 'Gemini request served.',
+    'gpt-chat': i18next.t('Hello! How can I help you today?'),
+    responses: i18next.t('Hello! How can I help?'),
+    claude: i18next.t('Hello! How can I help you today?'),
+    gemini: i18next.t('Hello! How can I help you today?'),
   }
   return map[demo.id] ?? '...'
 }

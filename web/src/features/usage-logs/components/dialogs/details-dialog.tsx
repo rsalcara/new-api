@@ -80,11 +80,14 @@ import {
   getParamOverrideActionLabel,
   parseAuditLine,
   decodeBillingExprB64,
+  getDeliverySpeed,
+  getGenerationSeconds,
   getTieredBillingSummary,
   hasAnyCacheTokens,
   isViolationFeeLog,
   getFirstResponseTimeColor,
   getResponseTimeColor,
+  getThroughputColor,
   getReasoningEffortVariant,
   logTokenName,
   renderAuditContent,
@@ -559,6 +562,17 @@ export function DetailsDialog(props: DetailsDialogProps) {
   )
   const hasAudioTokens = other?.ws || other?.audio
   const showTiming = isTimingLogType(props.log.type)
+  const deliverySpeed = getDeliverySpeed({
+    completionTokens: props.log.completion_tokens,
+    useTimeSec: props.log.use_time,
+    firstTokenMs: other?.frt,
+    totalMs: other?.total_ms,
+  })
+  const generationSeconds = getGenerationSeconds(
+    props.log.use_time,
+    other?.frt,
+    other?.total_ms
+  )
   const showAdminIp =
     !!props.log.ip && (showTiming || (props.isAdmin && isTopup))
   const adminInfo = other?.admin_info
@@ -789,7 +803,9 @@ export function DetailsDialog(props: DetailsDialogProps) {
                     timingTextColorClass(
                       getResponseTimeColor(
                         props.log.use_time,
-                        props.log.completion_tokens
+                        props.log.completion_tokens,
+                        other?.frt,
+                        other?.total_ms
                       )
                     )
                   )}
@@ -810,6 +826,32 @@ export function DetailsDialog(props: DetailsDialogProps) {
                         (FRT: {formatUseTime(other.frt / 1000)})
                       </span>
                     )}
+                </span>
+              }
+            />
+          )}
+
+          {showTiming && deliverySpeed != null && (
+            <DetailRow
+              label={t('Delivery speed')}
+              value={
+                <span
+                  className={cn(
+                    'font-medium',
+                    timingTextColorClass(
+                      getThroughputColor(deliverySpeed.tokensPerSecond)
+                    )
+                  )}
+                >
+                  {Math.round(deliverySpeed.tokensPerSecond)} t/s
+                  <span className='text-muted-foreground font-normal'>
+                    {' '}
+                    (
+                    {deliverySpeed.basis === 'end_to_end'
+                      ? t('Whole request')
+                      : `${t('Generation time')}: ${formatUseTime(generationSeconds ?? 0)}`}
+                    )
+                  </span>
                 </span>
               }
             />

@@ -43,6 +43,8 @@ export interface UserProfile {
   username: string
   /** Display name */
   display_name: string
+  /** Profile picture URL from the OAuth provider */
+  avatar_url?: string
   /** User role (1=普通用户, 10=管理员, 100=超级管理员) */
   role: number
   /** Email address */

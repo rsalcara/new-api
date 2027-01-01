@@ -191,3 +191,73 @@ func GetAllQuotaDates(startTime int64, endTime int64, username string) (quotaDat
 	err = DB.Table("quota_data").Select("model_name, sum(count) as count, sum(quota) as quota, sum(token_used) as token_used, sum(cache_read_tokens) as cache_read_tokens, sum(cache_creation_tokens) as cache_creation_tokens, created_at").Where("created_at >= ? and created_at <= ?", startTime, endTime).Group("model_name, created_at").Find(&quotaDatas).Error
 	return quotaDatas, err
 }
+
+// PlatformUsageOverview aggregates wallet balance and consumption for a scope
+// of accounts, so the console can show a platform-wide summary.
+type PlatformUsageOverview struct {
+	Scope           string `json:"scope"`
+	Users           int64  `json:"users"`
+	Quota           int64  `json:"quota"`
+	UsedQuota       int64  `json:"used_quota"`
+	RequestCount    int64  `json:"request_count"`
+	Last24hQuota    int64  `json:"last_24h_quota"`
+	Last24hRequests int64  `json:"last_24h_requests"`
+}
+
+type platformUsageTotals struct {
+	Users        int64
+	Quota        int64
+	UsedQuota    int64
+	RequestCount int64
+}
+
+// platformUsageUsers builds the account query for a scope: "all", "clients",
+// "admins" or "me".
+func platformUsageUsers(scope string, selfUserId int) *gorm.DB {
+	users := DB.Model(&User{})
+	switch scope {
+	case "clients":
+		users = users.Where("role < ?", common.RoleAdminUser)
+	case "admins":
+		users = users.Where("role >= ?", common.RoleAdminUser)
+	case "me":
+		users = users.Where("id = ?", selfUserId)
+	}
+	return users
+}
+
+// GetPlatformUsageOverview sums balance, historical usage and the last 24 hours
+// of consumption for the requested scope.
+func GetPlatformUsageOverview(scope string, selfUserId int) (*PlatformUsageOverview, error) {
+	var totals platformUsageTotals
+	if err := platformUsageUsers(scope, selfUserId).
+		Select("count(*) as users, coalesce(sum(quota), 0) as quota, coalesce(sum(used_quota), 0) as used_quota, coalesce(sum(request_count), 0) as request_count").
+		Scan(&totals).Error; err != nil {
+		return nil, err
+	}
+
+	overview := &PlatformUsageOverview{
+		Scope:        scope,
+		Users:        totals.Users,
+		Quota:        totals.Quota,
+		UsedQuota:    totals.UsedQuota,
+		RequestCount: totals.RequestCount,
+	}
+
+	var recent struct {
+		Quota int64
+		Count int64
+	}
+	since := time.Now().Unix() - 24*60*60
+	if err := DB.Table("quota_data").
+		Select("coalesce(sum(quota), 0) as quota, coalesce(sum(count), 0) as count").
+		Where("created_at >= ?", since).
+		Where("user_id IN (?)", platformUsageUsers(scope, selfUserId).Select("id")).
+		Scan(&recent).Error; err != nil {
+		return nil, err
+	}
+	overview.Last24hQuota = recent.Quota
+	overview.Last24hRequests = recent.Count
+
+	return overview, nil
+}

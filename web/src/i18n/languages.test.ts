@@ -41,7 +41,18 @@ describe('convertDetectedLanguage', () => {
     expect(convertDetectedLanguage('zhCN')).toBe('zhCN')
   })
 
-  test('passes non-Chinese values through unchanged', () => {
+  test('maps browser Portuguese tags onto the ptBR interface code', () => {
+    // A browser reporting `pt-BR` would otherwise resolve to base `pt`, which
+    // is not a supported code (we only ship `ptBR`) and fall back to English.
+    expect(convertDetectedLanguage('pt-BR')).toBe('ptBR')
+    expect(convertDetectedLanguage('pt-br')).toBe('ptBR')
+    expect(convertDetectedLanguage('pt_BR')).toBe('ptBR')
+    expect(convertDetectedLanguage('pt-PT')).toBe('ptBR')
+    expect(convertDetectedLanguage('pt')).toBe('ptBR')
+    expect(convertDetectedLanguage('ptBR')).toBe('ptBR')
+  })
+
+  test('passes non-Chinese/Portuguese values through unchanged', () => {
     expect(convertDetectedLanguage('en')).toBe('en')
     expect(convertDetectedLanguage('fr-FR')).toBe('fr-FR')
     expect(convertDetectedLanguage('ja')).toBe('ja')

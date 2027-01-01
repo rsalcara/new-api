@@ -23,6 +23,8 @@ type OAuthUser struct {
 	DisplayName string
 	// Email is the email from the OAuth provider
 	Email string
+	// AvatarURL is the profile picture URL from the OAuth provider
+	AvatarURL string
 	// Extra contains any additional provider-specific data
 	Extra map[string]any
 }

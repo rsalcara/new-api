@@ -17,8 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { handleServerError } from '@/lib/handle-server-error'
 import { AuthOperationError } from '@/lib/secure-verification'
@@ -31,7 +29,6 @@ import {
 } from '../../secure-verification'
 
 export function OtpForm() {
-  const { t } = useTranslation()
   // Transfer the pending challenge from the navigation handoff into this page's
   // lifetime. Reloading or leaving the page cannot resume it from browser storage.
   const pending = useRef(
@@ -75,7 +72,6 @@ export function OtpForm() {
         }
         completed.current = true
         await handleLoginSuccess(bundle, pending.redirectTo)
-        toast.success(t('Signed in'))
       } catch (error) {
         if (!active) return
         handleServerError(AuthOperationError.from(error))
@@ -94,7 +90,6 @@ export function OtpForm() {
     cancel,
     handleLoginSuccess,
     redirectToLogin,
-    t,
   ])
 
   return <SecureVerificationDialog {...verification.dialogProps} />

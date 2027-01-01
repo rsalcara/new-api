@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net"
+	"net/mail"
 	"net/smtp"
 	"strings"
 	"time"
@@ -40,9 +41,46 @@ func smtpSettingsSnapshot() smtpSettings {
 	}
 }
 
+func parseSMTPFrom(value string) (displayName string, address string, err error) {
+	value = strings.TrimSpace(value)
+	if value == "" || strings.ContainsAny(value, "\r\n\x00") {
+		return "", "", NewMessage("SMTP sender address is not configured or invalid")
+	}
+	parsed, err := mail.ParseAddress(value)
+	if err != nil || parsed.Address == "" || strings.ContainsAny(parsed.Address, "\r\n\x00") {
+		return "", "", NewMessage("SMTP sender address is not configured or invalid")
+	}
+	return strings.TrimSpace(parsed.Name), parsed.Address, nil
+}
+
+func formatSMTPFromHeader(name, address string) string {
+	if name == "" {
+		return address
+	}
+	if canUseUnquotedDisplayName(name) {
+		return fmt.Sprintf("%s <%s>", name, address)
+	}
+	return (&mail.Address{Name: name, Address: address}).String()
+}
+
+func canUseUnquotedDisplayName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, r := range name {
+		if r < 32 || r > 126 || strings.ContainsRune(`()<>[]:;@\,."`, r) {
+			return false
+		}
+	}
+	return true
+}
+
 func generateMessageID(from string) (string, error) {
+	if strings.ContainsAny(from, "\r\n\x00") {
+		return "", fmt.Errorf("invalid SMTP account")
+	}
 	_, domain, ok := strings.Cut(from, "@")
-	if !ok {
+	if !ok || domain == "" {
 		return "", fmt.Errorf("invalid SMTP account")
 	}
 	return fmt.Sprintf("<%d.%s@%s>", time.Now().UnixNano(), GetRandomString(12), domain), nil
@@ -105,21 +143,30 @@ func SendEmail(subject string, receiver string, content string) error {
 	if settings.from == "" { // for compatibility
 		settings.from = settings.username
 	}
+	if settings.server == "" && settings.username == "" {
+		return NewMessage("SMTP server is not configured")
+	}
+	fromName, fromAddress, err := parseSMTPFrom(settings.from)
+	if err != nil {
+		return err
+	}
+	settings.from = fromAddress
+	if fromName == "" {
+		fromName = systemName
+	}
 	id, err := generateMessageID(settings.from)
 	if err != nil {
 		return err
 	}
-	if settings.server == "" && settings.username == "" {
-		return NewMessage("SMTP server is not configured")
-	}
 	encodedSubject := fmt.Sprintf("=?UTF-8?B?%s?=", base64.StdEncoding.EncodeToString([]byte(subject)))
-	mail := []byte(fmt.Sprintf("To: %s\r\n"+
-		"From: %s <%s>\r\n"+
+	fromHeader := formatSMTPFromHeader(fromName, settings.from)
+	message := []byte(fmt.Sprintf("To: %s\r\n"+
+		"From: %s\r\n"+
 		"Subject: %s\r\n"+
 		"Date: %s\r\n"+
 		"Message-ID: %s\r\n"+ // 添加 Message-ID 头
 		"Content-Type: text/html; charset=UTF-8\r\n\r\n%s\r\n",
-		receiver, systemName, settings.from, encodedSubject, time.Now().Format(time.RFC1123Z), id, content))
+		receiver, fromHeader, encodedSubject, time.Now().Format(time.RFC1123Z), id, content))
 	addr := fmt.Sprintf("%s:%d", settings.server, settings.port)
 	client, err := settings.newClient(addr)
 	if err != nil {
@@ -143,7 +190,7 @@ func SendEmail(subject string, receiver string, content string) error {
 	if err != nil {
 		return err
 	}
-	_, err = w.Write(mail)
+	_, err = w.Write(message)
 	if err != nil {
 		return err
 	}

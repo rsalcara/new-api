@@ -19,6 +19,7 @@ import (
 	"github.com/QuantumNous/new-api/service/authz"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/QuantumNous/new-api/setting/system_setting"
 
 	"github.com/QuantumNous/new-api/constant"
 
@@ -484,6 +485,54 @@ func GetAffCode(c *gin.Context) {
 	return
 }
 
+// GetMyReferrals returns the invitation program data for the signed-in user:
+// their link code, balances, the configured rewards and the accounts they
+// invited (masked, with whether each one already paid).
+func GetMyReferrals(c *gin.Context) {
+	id := c.GetInt("id")
+	user, err := model.GetUserById(id, false)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if user.AffCode == "" {
+		user.AffCode = common.GetRandomString(4)
+		if err := user.Update(false); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+	}
+	referrals, err := model.GetReferralsByInviter(id, 200)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccess(c, gin.H{
+		"aff_code":       user.AffCode,
+		"aff_count":      user.AffCount,
+		"aff_quota":      user.AffQuota,
+		"aff_history":    user.AffHistoryQuota,
+		"inviter_reward": common.QuotaForInviter,
+		"invitee_reward": common.QuotaForInvitee,
+		"referrals":      referrals,
+	})
+}
+
+// GetReferralsOverview lists every referrer with their signups, paid
+// conversions and reward balances, for the admin rewards page.
+func GetReferralsOverview(c *gin.Context) {
+	partners, err := model.GetReferralPartners(200)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccess(c, gin.H{
+		"inviter_reward": common.QuotaForInviter,
+		"invitee_reward": common.QuotaForInvitee,
+		"partners":       partners,
+	})
+}
+
 func GetSelf(c *gin.Context) {
 	id := c.GetInt("id")
 	userRole := c.GetInt("role")
@@ -519,6 +568,7 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"id":                user.Id,
 		"username":          user.Username,
 		"display_name":      user.DisplayName,
+		"avatar_url":        user.AvatarUrl,
 		"has_password":      user.HasPassword,
 		"role":              user.Role,
 		"status":            user.Status,
@@ -542,7 +592,38 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"stripe_customer":   user.StripeCustomer,
 		"sidebar_modules":   userSetting.SidebarModules, // 正确提取sidebar_modules字段
 		"permissions":       permissions,
+
+		"terms_accepted_version": user.TermsAcceptedVersion,
+		"terms_accepted_at":      user.TermsAcceptedAt,
 	}
+}
+
+// AcceptTerms records the user's acceptance of the current legal terms version.
+func AcceptTerms(c *gin.Context) {
+	version := strings.TrimSpace(system_setting.GetLegalSettings().TermsVersion)
+	if version == "" {
+		common.ApiErrorMsg(c, "Terms are not configured")
+		return
+	}
+	id := c.GetInt("id")
+	acceptedAt := common.GetTimestamp()
+	if err := model.UpdateUserTermsAcceptance(id, version, acceptedAt); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	model.RecordAuditLog(c, model.AuditLog{
+		UserId:    id,
+		Username:  c.GetString("username"),
+		ActorRole: c.GetInt("role"),
+		Category:  model.AuditCategoryOperation,
+		Action:    "terms.accept",
+		Content:   fmt.Sprintf("accepted terms version %s", version),
+		Success:   true,
+	})
+	common.ApiSuccess(c, gin.H{
+		"terms_accepted_version": version,
+		"terms_accepted_at":      acceptedAt,
+	})
 }
 
 // 计算用户权限的辅助函数

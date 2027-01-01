@@ -58,12 +58,30 @@ export function usePricingColumns(
         const modelIconKey = model.icon || model.vendor_icon
         const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 14) : null
 
+        const displayName = model.display_name?.trim()
         return (
           <div className='flex max-w-full min-w-0 items-center gap-2'>
             {modelIcon}
-            <span className='truncate font-mono text-sm font-medium'>
-              {model.model_name}
-            </span>
+            {displayName ? (
+              <div className='min-w-0'>
+                <div
+                  className='truncate text-sm font-medium'
+                  title={displayName}
+                >
+                  {displayName}
+                </div>
+                <div
+                  className='text-muted-foreground truncate font-mono text-[11px]'
+                  title={model.model_name}
+                >
+                  {model.model_name}
+                </div>
+              </div>
+            ) : (
+              <span className='truncate font-mono text-sm font-medium'>
+                {model.model_name}
+              </span>
+            )}
           </div>
         )
       },

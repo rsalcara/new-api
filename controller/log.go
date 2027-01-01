@@ -141,7 +141,19 @@ func exportLogs(c *gin.Context, all bool) {
 
 	count := 0
 	writeLog := func(log *model.Log) error {
-		line, err := common.Marshal(log)
+		entry := log
+		if !all {
+			// A user export must not carry the gateway's internal routing
+			// data: the channel that served the request and the upstream
+			// request id. The request id itself stays, so support can
+			// correlate an exported line with the gateway logs.
+			redacted := *log
+			redacted.ChannelId = 0
+			redacted.ChannelName = ""
+			redacted.UpstreamRequestId = ""
+			entry = &redacted
+		}
+		line, err := common.Marshal(entry)
 		if err != nil {
 			return err
 		}

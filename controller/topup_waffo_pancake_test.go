@@ -23,7 +23,8 @@ func TestFormatWaffoPancakeAmount_UsesDisplayPriceString(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			require.Equal(t, tc.expected, formatWaffoPancakeAmount(tc.amount))
+			amount, _ := formatWaffoPancakeAmount(tc.amount)
+			require.Equal(t, tc.expected, amount)
 		})
 	}
 }
@@ -83,7 +84,9 @@ func TestGetWaffoPancakePayMoney(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			operation_setting.GetGeneralSetting().QuotaDisplayType = tc.quotaDisplayType
-			actual := getWaffoPancakePayMoney(tc.amount, tc.group)
+			quantity, err := parseTopUpQuantity(tc.amount)
+			require.NoError(t, err)
+			actual := quantity.payMoney(setting.WaffoPancakeUnitPrice, tc.group)
 			require.InDelta(t, tc.expected, actual, 0.000001)
 		})
 	}

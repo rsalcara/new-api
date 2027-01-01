@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"math/big"
 	"net"
+	"net/mail"
 	"net/smtp"
 	"strconv"
 	"strings"
@@ -562,4 +563,44 @@ func TestSendEmailExplicitStartTLSRejectsUntrustedCertificateByDefault(t *testin
 	err := SendEmail("Verification", "receiver@example.com", "<p>123456</p>")
 	require.Error(t, err)
 	require.Contains(t, fmt.Sprint(err), "certificate")
+}
+
+func TestSendEmailUsesSMTPFromDisplayName(t *testing.T) {
+	server := newFakeSMTPServerWithSTARTTLSAdvertisement(t, false)
+	defer server.close()
+	withSMTPSettings(t)
+
+	SMTPServer = server.host
+	SMTPPort = server.port
+	SMTPSSLEnabled = false
+	SMTPStartTLSEnabled = false
+	SMTPInsecureSkipVerify = false
+	SMTPForceAuthLogin = false
+	SMTPAccount = "sender@example.com"
+	SMTPFrom = "Infinite HUB <sender@example.com>"
+	SMTPToken = "secret"
+	SystemName = "New API"
+
+	err := SendEmail("Verification", "receiver@example.com", "<p>123456</p>")
+	require.NoError(t, err)
+
+	select {
+	case message := <-server.messages:
+		var fromLine string
+		for line := range strings.SplitSeq(message, "\r\n") {
+			if strings.HasPrefix(line, "From: ") {
+				fromLine = strings.TrimPrefix(line, "From: ")
+				break
+			}
+		}
+		require.NotEmpty(t, fromLine)
+		parsed, err := mail.ParseAddress(fromLine)
+		require.NoError(t, err)
+		require.Equal(t, "Infinite HUB", parsed.Name)
+		require.Equal(t, "sender@example.com", parsed.Address)
+		require.Contains(t, message, "Message-ID: <")
+		require.Contains(t, message, "@example.com>")
+	case <-time.After(2 * time.Second):
+		t.Fatal("timed out waiting for SMTP DATA")
+	}
 }

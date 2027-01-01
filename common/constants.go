@@ -12,7 +12,7 @@ import (
 
 var StartTime = time.Now().Unix() // unit: second
 var Version = "v0.0.0"            // this hard coding will be replaced automatically when building, no need to manually change
-var SystemName = "New API"
+var SystemName = "InfiniteHub"
 var Footer = ""
 var Logo = ""
 var TopUpLink = ""
@@ -194,8 +194,11 @@ var GeminiSafetySetting string
 var CohereSafetySetting string
 
 const (
-	RequestIdKey         = "X-Oneapi-Request-Id"
+	RequestIdKey         = "X-Infinitehub-Request-Id"
 	UpstreamRequestIdKey = "X-Upstream-Request-Id"
+	// LegacyRequestIdKey is the header name an upstream gateway built on the
+	// same codebase still sends. It is only read from upstream responses.
+	LegacyRequestIdKey = "X-Oneapi-Request-Id"
 )
 
 const (

@@ -17,13 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
 import i18next from 'i18next'
+import { CreditCard, Gauge, Gift, UserPlus } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import type { Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
@@ -35,6 +38,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { TitledCard } from '@/components/ui/titled-card'
 import { formatQuota } from '@/lib/format'
 
 import { FormDirtyIndicator } from '../components/form-dirty-indicator'
@@ -136,195 +140,246 @@ export function QuotaSettingsSection({
             isSaving={updateOption.isPending || isSubmitting}
           />
           <FormDirtyIndicator isDirty={isDirty} />
-          <SettingsFormGrid>
-            <FormField
-              control={form.control}
-              name='QuotaForNewUser'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('New User Quota')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      value={field.value ?? ''}
-                      onChange={handleNumberChange(field.onChange)}
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t(
-                      'Initial quota given to new users ({{formattedQuota}})',
-                      {
-                        formattedQuota: formatQuotaInputValue(field.value),
-                      }
-                    )}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
-            <FormField
-              control={form.control}
-              name='quota_setting.trust_quota_usd'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t('Wallet pre-consume bypass threshold (USD)')}
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      min={0}
-                      step='any'
-                      value={field.value ?? ''}
-                      onChange={field.onChange}
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t(
-                      'Skip pre-consumption when the wallet balance and limited API key balance both exceed this amount. Set to 0 to always pre-consume. Subscriptions and asynchronous tasks always reserve quota.'
-                    )}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='quota_setting.pre_consume_multiplier'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('Input pre-consume multiplier')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      min={0}
-                      step='any'
-                      value={field.value ?? ''}
-                      onChange={field.onChange}
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t(
-                      'Reserve the estimated input cost multiplied by this value, without estimating output tokens. Defaults to 1; positive decimals such as 0.5 and 1.5 are supported. Final charges use actual usage. Per-request and task prices are unaffected.'
-                    )}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='QuotaForInviter'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('Inviter Reward')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      value={field.value ?? ''}
-                      onChange={handleNumberChange(field.onChange)}
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t(
-                      'Quota given to users who invite others ({{formattedQuota}})',
-                      {
-                        formattedQuota: formatQuotaInputValue(field.value),
-                      }
-                    )}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='QuotaForInvitee'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('Invitee Reward')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      value={field.value ?? ''}
-                      onChange={handleNumberChange(field.onChange)}
-                      name={field.name}
-                      onBlur={field.onBlur}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t('Quota given to invited users ({{formattedQuota}})', {
-                      formattedQuota: formatQuotaInputValue(field.value),
-                    })}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <SettingsFormGridItem span='full'>
-              <FormField
-                control={form.control}
-                name='quota_setting.enable_free_model_pre_consume'
-                render={({ field }) => (
-                  <SettingsSwitchItem>
-                    <SettingsSwitchContent>
-                      <FormLabel>{t('Pre-Consume for Free Models')}</FormLabel>
+          <div className='flex flex-col gap-4'>
+            <TitledCard
+              title={t('New users')}
+              description={t('Quota granted automatically when someone signs up.')}
+              icon={<UserPlus className='size-4' />}
+            >
+              <SettingsFormGrid>
+                <FormField
+                  control={form.control}
+                  name='QuotaForNewUser'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('New User Quota')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type='number'
+                          value={field.value ?? ''}
+                          onChange={handleNumberChange(field.onChange)}
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
+                      </FormControl>
                       <FormDescription>
                         {t(
-                          'When enabled, zero-cost models also pre-consume quota before final settlement.'
+                          'Initial quota given to new users ({{formattedQuota}})',
+                          {
+                            formattedQuota: formatQuotaInputValue(field.value),
+                          }
                         )}
                       </FormDescription>
-                    </SettingsSwitchContent>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        disabled={updateOption.isPending}
-                      />
-                    </FormControl>
-                  </SettingsSwitchItem>
-                )}
-              />
-            </SettingsFormGridItem>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </SettingsFormGrid>
+            </TitledCard>
 
-            <FormField
-              control={form.control}
-              name='TopUpLink'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('Top-Up Link')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t('https://example.com/topup')}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t('External link for users to purchase quota')}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
+            <TitledCard
+              title={t('Referral program')}
+              description={t(
+                'Rewards are released when an invited account completes its first paid top-up.'
               )}
-            />
-          </SettingsFormGrid>
+              icon={<Gift className='size-4' />}
+              action={
+                <Button
+                  variant='outline'
+                  size='sm'
+                  render={<Link to='/rewards/admin' />}
+                >
+                  {t('Open rewards')}
+                </Button>
+              }
+            >
+              <SettingsFormGrid>
+                <FormField
+                  control={form.control}
+                  name='QuotaForInviter'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Inviter Reward')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type='number'
+                          value={field.value ?? ''}
+                          onChange={handleNumberChange(field.onChange)}
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Quota given to users who invite others, released on the first paid top-up of the invited user ({{formattedQuota}})',
+                          {
+                            formattedQuota: formatQuotaInputValue(field.value),
+                          }
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='QuotaForInvitee'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Invitee Reward')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type='number'
+                          value={field.value ?? ''}
+                          onChange={handleNumberChange(field.onChange)}
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Quota given to invited users, released on their first paid top-up ({{formattedQuota}})',
+                          {
+                            formattedQuota: formatQuotaInputValue(field.value),
+                          }
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </SettingsFormGrid>
+            </TitledCard>
+
+            <TitledCard
+              title={t('Pre-consumption')}
+              description={t(
+                'How much quota is reserved before a request runs.'
+              )}
+              icon={<Gauge className='size-4' />}
+            >
+              <SettingsFormGrid>
+                <FormField
+                  control={form.control}
+                  name='quota_setting.trust_quota_usd'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {t('Wallet pre-consume bypass threshold (USD)')}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type='number'
+                          min={0}
+                          step='any'
+                          value={field.value ?? ''}
+                          onChange={field.onChange}
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Skip pre-consumption when the wallet balance and limited API key balance both exceed this amount. Set to 0 to always pre-consume. Subscriptions and asynchronous tasks always reserve quota.'
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='quota_setting.pre_consume_multiplier'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Input pre-consume multiplier')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type='number'
+                          min={0}
+                          step='any'
+                          value={field.value ?? ''}
+                          onChange={field.onChange}
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t(
+                          'Reserve the estimated input cost multiplied by this value, without estimating output tokens. Defaults to 1; positive decimals such as 0.5 and 1.5 are supported. Final charges use actual usage. Per-request and task prices are unaffected.'
+                        )}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <SettingsFormGridItem span='full'>
+                  <FormField
+                    control={form.control}
+                    name='quota_setting.enable_free_model_pre_consume'
+                    render={({ field }) => (
+                      <SettingsSwitchItem>
+                        <SettingsSwitchContent>
+                          <FormLabel>
+                            {t('Pre-Consume for Free Models')}
+                          </FormLabel>
+                          <FormDescription>
+                            {t(
+                              'When enabled, zero-cost models also pre-consume quota before final settlement.'
+                            )}
+                          </FormDescription>
+                        </SettingsSwitchContent>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            disabled={updateOption.isPending}
+                          />
+                        </FormControl>
+                      </SettingsSwitchItem>
+                    )}
+                  />
+                </SettingsFormGridItem>
+              </SettingsFormGrid>
+            </TitledCard>
+
+            <TitledCard
+              title={t('Top-up')}
+              description={t('Where users go to buy quota.')}
+              icon={<CreditCard className='size-4' />}
+            >
+              <SettingsFormGrid>
+                <FormField
+                  control={form.control}
+                  name='TopUpLink'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Top-Up Link')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t('https://example.com/topup')}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t('External link for users to purchase quota')}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </SettingsFormGrid>
+            </TitledCard>
+          </div>
         </SettingsForm>
       </Form>
     </SettingsSection>

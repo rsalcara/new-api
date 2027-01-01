@@ -18,14 +18,17 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { localizeVendorName } from '@/lib/vendor-name'
 
 import { getPricing } from '../api'
 
 export function usePricingData(enabled = true) {
   const { status } = useStatus()
+  const { t, i18n } = useTranslation()
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['pricing'],
@@ -56,17 +59,28 @@ export function usePricingData(enabled = true) {
       return {
         ...model,
         key: model.model_name,
-        vendor_name: vendor?.name,
+        vendor_name: vendor?.name
+          ? localizeVendorName(vendor.name, t)
+          : undefined,
         vendor_icon: vendor?.icon,
         vendor_description: vendor?.description,
         group_ratio: data.group_ratio,
       }
     })
-  }, [data])
+  }, [data, i18n.resolvedLanguage, t])
+
+  const vendors = useMemo(
+    () =>
+      (data?.vendors ?? []).map((vendor) => ({
+        ...vendor,
+        name: localizeVendorName(vendor.name, t),
+      })),
+    [data?.vendors, i18n.resolvedLanguage, t]
+  )
 
   return {
     models,
-    vendors: data?.vendors ?? [],
+    vendors,
     groupRatio: data?.group_ratio ?? {},
     usableGroup: data?.usable_group ?? {},
     endpointMap: data?.supported_endpoint ?? {},

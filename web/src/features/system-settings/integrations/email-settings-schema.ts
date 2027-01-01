@@ -84,7 +84,14 @@ export const createEmailSchema = (t: (key: string) => string) =>
         })
       }
       const from = values.SMTPFrom.trim()
-      if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) {
+      const named = from.match(/^(.+?)\s*<([^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)>$/)
+      const validNamed =
+        named !== null &&
+        named[1].trim().length > 0 &&
+        !/[\r\n\0]/.test(named[1]) &&
+        !/[<>]/.test(named[1])
+      const validPlain = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(from)
+      if (from && (/[\r\n\0]/.test(from) || (!validPlain && !validNamed))) {
         context.addIssue({
           code: 'custom',
           path: ['SMTPFrom'],

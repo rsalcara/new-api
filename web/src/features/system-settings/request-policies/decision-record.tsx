@@ -1,7 +1,20 @@
 import { useTranslation } from 'react-i18next'
 
+import { formatUseTime } from '@/lib/format'
+
 import type { PolicyEvent } from './api'
 import { policyLabel } from './policy-label'
+
+/**
+ * Elapsed time of a decision step. Milliseconds only read well for the short
+ * routing steps; long upstream waits are shown in seconds so a single number
+ * does not look like a different unit.
+ */
+function formatElapsed(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return `${ms} ms`
+  if (ms < 1000) return `${Math.round(ms)} ms`
+  return formatUseTime(ms / 1000)
+}
 
 export function PolicyDecisionRecord(props: {
   events: PolicyEvent[] | null
@@ -38,7 +51,7 @@ export function PolicyDecisionRecord(props: {
           </p>
           <p className='text-muted-foreground text-xs break-words'>
             {event.attempt > 0 ? `${t('Attempt')} ${event.attempt} · ` : ''}
-            {event.elapsed_ms} ms
+            {formatElapsed(event.elapsed_ms)}
             {event.group ? ` · ${event.group}` : ''}
             {event.rule ? ` · ${event.rule}` : ''}
             {event.status ? ` · HTTP ${event.status}` : ''}

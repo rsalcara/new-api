@@ -16,12 +16,19 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Languages, Loader2 } from 'lucide-react'
+import { Check, ChevronDown, Languages, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { Combobox } from '@/components/ui/combobox'
+import { LanguageFlag } from '@/components/language-flag'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { TitledCard } from '@/components/ui/titled-card'
 import {
   INTERFACE_LANGUAGE_OPTIONS,
@@ -114,20 +121,49 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
             )}
           </p>
         </div>
-        <div className='flex items-center gap-2 sm:min-w-48'>
-          <Combobox
-            options={INTERFACE_LANGUAGE_OPTIONS.map((language) => ({
-              value: language.code,
-              label: language.label,
-            }))}
-            value={currentLanguage}
-            onValueChange={handleLanguageChange}
-            disabled={saving}
-            className='w-full sm:w-48'
-            placeholder={t('Select language')}
-          />
+        <div className='flex w-full items-center gap-2 sm:w-56'>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger
+              disabled={saving}
+              render={
+                <Button
+                  type='button'
+                  variant='outline'
+                  className='h-9 w-full flex-1 justify-between gap-2 px-3 font-normal'
+                />
+              }
+            >
+              <span className='flex min-w-0 items-center gap-2'>
+                <LanguageFlag code={currentLanguage} />
+                <span className='truncate'>
+                  {t(`language.${normalizeInterfaceLanguage(currentLanguage)}`)}
+                </span>
+              </span>
+              <ChevronDown className='text-muted-foreground size-4 shrink-0' />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end' className='min-w-56'>
+              {INTERFACE_LANGUAGE_OPTIONS.map((language) => (
+                <DropdownMenuItem
+                  key={language.code}
+                  onClick={() => handleLanguageChange(language.code)}
+                  className='gap-2'
+                >
+                  <LanguageFlag code={language.code} />
+                  <span>{t(`language.${language.label}`)}</span>
+                  <Check
+                    size={14}
+                    className={
+                      currentLanguage === language.code
+                        ? 'ms-auto'
+                        : 'ms-auto hidden'
+                    }
+                  />
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {saving && (
-            <Loader2 className='text-muted-foreground size-4 animate-spin' />
+            <Loader2 className='text-muted-foreground size-4 shrink-0 animate-spin' />
           )}
         </div>
       </div>

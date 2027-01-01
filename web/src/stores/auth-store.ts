@@ -32,6 +32,7 @@ export interface AuthUser {
   id: number
   username: string
   display_name?: string
+  avatar_url?: string
   email?: string
   role: number
   status?: number
@@ -55,6 +56,8 @@ export interface AuthUser {
   stripe_customer?: string
   sidebar_modules?: string
   permissions?: UserPermissions
+  terms_accepted_version?: string
+  terms_accepted_at?: number
 }
 
 export interface LoginSession {

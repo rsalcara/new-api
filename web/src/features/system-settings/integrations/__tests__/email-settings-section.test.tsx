@@ -341,4 +341,21 @@ describe('email delivery settings', () => {
       ])
     }
   })
+
+  it('accepts and saves an SMTP sender with a display name', async () => {
+    const request = vi
+      .spyOn(api, 'put')
+      .mockResolvedValue({ data: { success: true } })
+    const user = renderEmail()
+    const from = screen.getByRole('textbox', { name: 'From Address' })
+    await user.clear(from)
+    await user.type(from, 'Infinite HUB <noreply@example.com>')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() =>
+      expect(request).toHaveBeenCalledWith('/api/option/', {
+        key: 'SMTPFrom',
+        value: 'Infinite HUB <noreply@example.com>',
+      })
+    )
+  })
 })

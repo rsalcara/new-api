@@ -25,6 +25,10 @@ import { BillingHistoryDialog } from '@/features/wallet/components/dialogs/billi
 import en from '@/i18n/locales/en.json'
 import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
+import {
+  DEFAULT_CURRENCY_CONFIG,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import { RechargeFormCard } from '../components/recharge-form-card'
 
@@ -73,6 +77,47 @@ it('translates billing history statuses and updates them when the language chang
   }
 })
 
+it('shows the credited token quantity after the conversion rate changes', async ({
+  onTestFinished,
+}) => {
+  const previous = useSystemConfigStore.getState().config
+  onTestFinished(() => useSystemConfigStore.getState().setConfig(previous))
+  useSystemConfigStore.getState().setConfig({
+    currency: {
+      ...DEFAULT_CURRENCY_CONFIG,
+      quotaDisplayType: 'TOKENS',
+      quotaPerUnit: 1000000,
+    },
+  })
+  vi.spyOn(api, 'get').mockResolvedValue({
+    data: {
+      success: true,
+      data: {
+        total: 1,
+        items: [
+          {
+            id: 1,
+            status: 'success',
+            amount: 1.5,
+            credit_quota: 750000,
+            money: 1.5,
+            trade_no: 'fractional-order',
+            payment_method: 'alipay',
+            create_time: 1,
+          },
+        ],
+      },
+    },
+  })
+  render(
+    <I18nextProvider i18n={i18n}>
+      <BillingHistoryDialog open onOpenChange={vi.fn()} />
+    </I18nextProvider>
+  )
+  await screen.findByText('fractional-order')
+  expect(screen.getByText('750000')).toBeVisible()
+})
+
 it.each([
   { priceRatio: 7.3, paid: '584', saved: '146', full: '146' },
   { priceRatio: 0.000123, paid: '0.0098', saved: '0.0025', full: '0.0025' },
@@ -108,19 +153,19 @@ it.each([
         />
       </I18nextProvider>
     )
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
-      `优惠 20%支付 ${paid} • 节省 ${saved}`
-    )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
-      `支付 ${full}`
+    expect(
+      screen.getByRole('button', { name: /^US\$ 100 / })
+    ).toHaveTextContent(`优惠 20%支付 US$ ${paid} • 节省 US$ ${saved}`)
+    expect(screen.getByRole('button', { name: /^US\$ 20 / })).toHaveTextContent(
+      `支付 US$ ${full}`
     )
     expect(screen.getByPlaceholderText('最低 1')).toBeVisible()
     await act(() => i18n.changeLanguage('en'))
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
-      `20% OFFPay ${paid} • Save ${saved}`
-    )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
-      `Pay ${full}`
+    expect(
+      screen.getByRole('button', { name: /^US\$ 100 / })
+    ).toHaveTextContent(`20% OFFPay US$ ${paid} • Save US$ ${saved}`)
+    expect(screen.getByRole('button', { name: /^US\$ 20 / })).toHaveTextContent(
+      `Pay US$ ${full}`
     )
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
   }

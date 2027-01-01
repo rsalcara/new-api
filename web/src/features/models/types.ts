@@ -41,9 +41,11 @@ export interface Model {
   configured_channel_count?: number
   id: number
   model_name: string
+  display_name?: string
   description?: string
   icon?: string
   tags?: string
+  showcase_tag?: string
   vendor_id?: number
   endpoints?: string
   supported_endpoints?: string[]

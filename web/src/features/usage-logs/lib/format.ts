@@ -227,14 +227,96 @@ export function getThroughputColor(
 }
 
 /**
+ * No model streams faster than this. A higher rate means the whole answer
+ * landed at once right after the first token, so the generation window is not
+ * a streaming speed.
+ */
+export const MAX_PLAUSIBLE_GENERATION_TPS = 2000
+
+/** How a delivery speed was measured. */
+export type DeliverySpeedBasis = 'generation' | 'end_to_end'
+
+export type DeliverySpeed = {
+  tokensPerSecond: number
+  basis: DeliverySpeedBasis
+}
+
+/**
+ * Total request duration in seconds, preferring the millisecond value the
+ * backend records because `use_time` keeps only whole seconds.
+ */
+function getTotalSeconds(useTimeSec: number, totalMs?: number | null): number {
+  if (totalMs != null && totalMs > 0) return totalMs / 1000
+  return useTimeSec
+}
+
+/**
+ * Seconds spent generating after the first token, or null when the first token
+ * time is unknown or does not fit inside the total duration.
+ */
+export function getGenerationSeconds(
+  useTimeSec: number,
+  firstTokenMs?: number | null,
+  totalMs?: number | null
+): number | null {
+  const totalSeconds = getTotalSeconds(useTimeSec, totalMs)
+  if (!(totalSeconds > 0)) return null
+  if (firstTokenMs == null || !(firstTokenMs > 0)) return null
+  const generationSec = totalSeconds - firstTokenMs / 1000
+  return generationSec > 0 ? generationSec : null
+}
+
+/**
+ * Delivery speed in tokens per second, always a number when there is output
+ * and a duration.
+ *
+ * The stored duration covers the whole request, including the wait for the
+ * first token. With very large contexts that wait dominates the request, so
+ * dividing the output tokens by the total duration understates how fast the
+ * model actually streams — that is why the speed is measured after the first
+ * token. When that window cannot be trusted (no first token time, or a rate no
+ * model can stream, which means the answer arrived in one burst) the speed
+ * falls back to the whole request and says so through `basis`.
+ */
+export function getDeliverySpeed(params: {
+  completionTokens: number
+  useTimeSec: number
+  firstTokenMs?: number | null
+  totalMs?: number | null
+}): DeliverySpeed | null {
+  const { completionTokens, useTimeSec, firstTokenMs, totalMs } = params
+  if (!(completionTokens > 0)) return null
+  const totalSeconds = getTotalSeconds(useTimeSec, totalMs)
+  if (!(totalSeconds > 0)) return null
+  const endToEnd = completionTokens / totalSeconds
+  const generationSec = getGenerationSeconds(useTimeSec, firstTokenMs, totalMs)
+  if (generationSec == null) {
+    return { tokensPerSecond: endToEnd, basis: 'end_to_end' }
+  }
+  const generation = completionTokens / generationSec
+  if (generation > MAX_PLAUSIBLE_GENERATION_TPS) {
+    return { tokensPerSecond: endToEnd, basis: 'end_to_end' }
+  }
+  return { tokensPerSecond: generation, basis: 'generation' }
+}
+
+/**
  * Get response color using throughput only when enough output tokens exist.
  */
 export function getResponseTimeColor(
   seconds: number,
-  completionTokens: number
+  completionTokens: number,
+  firstTokenMs?: number | null,
+  totalMs?: number | null
 ): 'success' | 'warning' | 'danger' {
   if (completionTokens < 100 || seconds <= 0) return getTimeColor(seconds)
-  return getThroughputColor(completionTokens / seconds)
+  const speed = getDeliverySpeed({
+    completionTokens,
+    useTimeSec: seconds,
+    firstTokenMs,
+    totalMs,
+  })
+  return getThroughputColor(speed?.tokensPerSecond ?? completionTokens / seconds)
 }
 
 /**
