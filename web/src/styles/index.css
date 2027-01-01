@@ -479,6 +479,30 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
+/* Privacy summary: each served model name enters with a short slide. It starts
+ * readable on purpose, so a throttled frame loop (web views, background tabs)
+ * leaves a legible name instead of an empty pill. */
+@keyframes served-model-in {
+  from {
+    opacity: 0.7;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-served-model] {
+  animation: served-model-in 250ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-served-model] {
+    animation: none;
+  }
+}
+
 /* ── Landing page scroll-triggered animations ── */
 @keyframes landing-fade-up {
   from {

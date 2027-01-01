@@ -18,7 +18,6 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, EyeOff, Server, ShieldCheck, Trash2 } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -60,7 +59,6 @@ function useServedModels(): string[] {
 function ServedModelsTicker() {
   const { t } = useTranslation()
   const models = useServedModels()
-  const shouldReduceMotion = useReducedMotion()
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
@@ -78,22 +76,12 @@ function ServedModelsTicker() {
     <div className='border-border/40 mt-4 flex flex-wrap items-center justify-center gap-2 border-t pt-3'>
       <span className='text-muted-foreground text-xs'>{t('Models served')}</span>
       <span className='inline-flex min-w-[16rem] items-center justify-center rounded-lg border border-orange-500/30 bg-orange-500/10 px-2.5 py-1'>
-        {shouldReduceMotion ? (
-          <span className='font-mono text-xs'>{current}</span>
-        ) : (
-          <AnimatePresence mode='wait'>
-            <motion.span
-              key={current}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-              className='font-mono text-xs'
-            >
-              {current}
-            </motion.span>
-          </AnimatePresence>
-        )}
+        {/* Keyed remount with a CSS entrance: the swap never waits for an exit
+            animation, so the name keeps cycling even when the frame loop is
+            throttled, and the animation itself is optional. */}
+        <span key={current} data-served-model className='font-mono text-xs'>
+          {current}
+        </span>
       </span>
     </div>
   )
