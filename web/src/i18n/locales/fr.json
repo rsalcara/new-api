@@ -7937,6 +7937,8 @@
     "See the full price list": "Voir la grille tarifaire complète",
     "Estimate · published base rates, before discounts or promotions": "Estimation · tarifs de base publiés, avant remises ou promotions",
     "Credit amount": "Montant du crédit",
+    "Enter an amount between US$ {{min}} and US$ {{max}}.": "Saisissez un montant entre US$ {{min}} et US$ {{max}}.",
+    "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.": "Estimation d’utilisation : ces chiffres sont approximatifs. Nous ne pouvons pas garantir que ce montant de crédit produira exactement ce volume ; la consommation réelle varie selon la taille des requêtes, les hits de cache, l’arrondi et les tarifs en vigueur.",
     "Token mix": "Mix de tokens",
     "Agent context · 90% cached": "Contexte d’agent · 90% en cache",
     "Agent context · no cache": "Contexte d’agent · sans cache",

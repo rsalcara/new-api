@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { PricingModel } from '@/features/pricing/types'
@@ -66,7 +66,10 @@ const TOKEN_MIXES: TokenMix[] = [
   },
 ]
 
-const CREDIT_AMOUNTS = [5, 10, 20, 50, 100]
+/** Range accepted by the credit field, in USD of credit. */
+const CREDIT_MIN = 1
+const CREDIT_MAX = 1_000_000
+const DEFAULT_CREDIT = '10'
 
 type SimulatorOption = {
   id: string
@@ -129,8 +132,21 @@ export function CreditSimulator() {
   )
 
   const [modelId, setModelId] = useState('')
-  const [credit, setCredit] = useState(10)
+  const [creditText, setCreditText] = useState(DEFAULT_CREDIT)
   const [mixId, setMixId] = useState(TOKEN_MIXES[0].id)
+  const creditInputId = useId()
+
+  /**
+   * The typed amount, or null when it is outside the simulated range. The
+   * budget is only rendered for a valid amount, so a half-typed or cleared
+   * field never shows a number that does not match what the visitor sees.
+   */
+  const credit = useMemo(() => {
+    const parsed = Number(creditText)
+    if (!Number.isFinite(parsed)) return null
+    if (parsed < CREDIT_MIN || parsed > CREDIT_MAX) return null
+    return parsed
+  }, [creditText])
 
   const selected = useMemo(
     () => options.find((option) => option.id === modelId) ?? options[0],
@@ -227,22 +243,31 @@ export function CreditSimulator() {
             </select>
           </label>
 
-          <label className='block'>
-            <span className='text-muted-foreground mb-2 block text-sm font-medium'>
-              {t('Credit amount')}
-            </span>
-            <select
-              className='border-border/60 bg-background w-full rounded-xl border px-4 py-3 text-sm'
-              value={credit}
-              onChange={(event) => setCredit(Number(event.target.value))}
+          <div>
+            <label
+              className='text-muted-foreground mb-2 block text-sm font-medium'
+              htmlFor={creditInputId}
             >
-              {CREDIT_AMOUNTS.map((amount) => (
-                <option key={amount} value={amount}>
-                  {t('US$ {{amount}} of credit', { amount })}
-                </option>
-              ))}
-            </select>
-          </label>
+              {t('Credit amount')}
+            </label>
+            <div className='border-border/60 bg-background focus-within:border-orange-500/60 focus-within:ring-2 focus-within:ring-orange-500/20 flex items-center gap-2 rounded-xl border px-4 py-3'>
+              <span className='text-muted-foreground shrink-0 text-sm font-medium'>
+                US$
+              </span>
+              <input
+                className='w-full min-w-0 bg-transparent text-sm outline-none'
+                id={creditInputId}
+                type='number'
+                inputMode='decimal'
+                min={CREDIT_MIN}
+                max={CREDIT_MAX}
+                step='any'
+                value={creditText}
+                onChange={(event) => setCreditText(event.target.value)}
+                aria-invalid={credit === null}
+              />
+            </div>
+          </div>
 
           <label className='block'>
             <span className='text-muted-foreground mb-2 block text-sm font-medium'>
@@ -283,36 +308,53 @@ export function CreditSimulator() {
                     })}
               </p>
 
-              <p className='mt-4 text-lg font-bold'>
-                {t('US$ {{amount}} of credit · one-time use', {
-                  amount: credit,
-                })}
-              </p>
+              {credit === null ? (
+                <p className='mt-4 text-sm font-medium text-orange-600 dark:text-orange-400'>
+                  {t('Enter an amount between US$ {{min}} and US$ {{max}}.', {
+                    min: numberFormat.format(CREDIT_MIN),
+                    max: numberFormat.format(CREDIT_MAX),
+                  })}
+                </p>
+              ) : (
+                <>
+                  <p className='mt-4 text-lg font-bold'>
+                    {t('US$ {{amount}} of credit · one-time use', {
+                      amount: numberFormat.format(credit),
+                    })}
+                  </p>
 
-              <div className='mt-4 grid gap-6 md:grid-cols-2'>
-                <div>
-                  <p className='text-muted-foreground text-sm'>
-                    {t('Approximate tokens per dollar paid')}
-                  </p>
-                  <p className='mt-1 text-2xl font-extrabold tracking-tight md:text-3xl'>
-                    {t('Input {{input}} + Output {{output}}', {
-                      input: formatTokens(budget.inputPerDollar),
-                      output: formatTokens(budget.outputPerDollar),
-                    })}
-                  </p>
-                </div>
-                <div>
-                  <p className='text-muted-foreground text-sm'>
-                    {t('Approximate budget for this credit')}
-                  </p>
-                  <p className='mt-1 text-2xl font-extrabold tracking-tight md:text-3xl'>
-                    {t('Input {{input}} + Output {{output}}', {
-                      input: formatTokens(budget.inputPerDollar * credit),
-                      output: formatTokens(budget.outputPerDollar * credit),
-                    })}
-                  </p>
-                </div>
-              </div>
+                  <div className='mt-4 grid gap-6 md:grid-cols-2'>
+                    <div>
+                      <p className='text-muted-foreground text-sm'>
+                        {t('Approximate tokens per dollar paid')}
+                      </p>
+                      <p className='mt-1 text-2xl font-extrabold tracking-tight md:text-3xl'>
+                        {t('Input {{input}} + Output {{output}}', {
+                          input: formatTokens(budget.inputPerDollar),
+                          output: formatTokens(budget.outputPerDollar),
+                        })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className='text-muted-foreground text-sm'>
+                        {t('Approximate budget for this credit')}
+                      </p>
+                      <p className='mt-1 text-2xl font-extrabold tracking-tight md:text-3xl'>
+                        {t('Input {{input}} + Output {{output}}', {
+                          input: formatTokens(budget.inputPerDollar * credit),
+                          output: formatTokens(budget.outputPerDollar * credit),
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <p className='text-muted-foreground mt-5 border-t border-border/40 pt-4 text-sm leading-relaxed'>
+                {t(
+                  'Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.'
+                )}
+              </p>
             </>
           )}
         </div>

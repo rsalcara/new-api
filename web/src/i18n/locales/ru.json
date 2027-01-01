@@ -7937,6 +7937,8 @@
     "See the full price list": "Смотреть полный прайс-лист",
     "Estimate · published base rates, before discounts or promotions": "Оценка · по опубликованным базовым тарифам, без учёта скидок и акций",
     "Credit amount": "Сумма кредита",
+    "Enter an amount between US$ {{min}} and US$ {{max}}.": "Введите сумму от US$ {{min}} до US$ {{max}}.",
+    "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.": "Оценка расхода: эти числа приблизительны. Мы не можем гарантировать, что такая сумма кредита даст именно такой объём; фактический расход зависит от размера запросов, попаданий в кэш, округления и действующих тарифов.",
     "Token mix": "Структура токенов",
     "Agent context · 90% cached": "Контекст агента · 90% в кэше",
     "Agent context · no cache": "Контекст агента · без кэша",

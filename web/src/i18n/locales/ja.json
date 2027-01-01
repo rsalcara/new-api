@@ -7937,6 +7937,8 @@
     "See the full price list": "価格表全体を見る",
     "Estimate · published base rates, before discounts or promotions": "試算 · 公開された基本料金に基づく（割引やプロモーション適用前）",
     "Credit amount": "クレジット額",
+    "Enter an amount between US$ {{min}} and US$ {{max}}.": "US$ {{min}} から US$ {{max}} の範囲で金額を入力してください。",
+    "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.": "利用量の概算です。これらの数値は近似値であり、このクレジット額が必ずこの分量を生み出すとは限りません。実際の消費は、リクエストの大きさ、キャッシュヒット、丸め処理、その時点で適用される料金によって変わります。",
     "Token mix": "トークン構成",
     "Agent context · 90% cached": "エージェント文脈 · 90%キャッシュ",
     "Agent context · no cache": "エージェント文脈 · キャッシュなし",

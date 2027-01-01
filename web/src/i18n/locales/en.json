@@ -8111,6 +8111,8 @@
     "See the full price list": "See the full price list",
     "Estimate · published base rates, before discounts or promotions": "Estimate · published base rates, before discounts or promotions",
     "Credit amount": "Credit amount",
+    "Enter an amount between US$ {{min}} and US$ {{max}}.": "Enter an amount between US$ {{min}} and US$ {{max}}.",
+    "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.": "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.",
     "Token mix": "Token mix",
     "Agent context · 90% cached": "Agent context · 90% cached",
     "Agent context · no cache": "Agent context · no cache",

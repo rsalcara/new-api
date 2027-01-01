@@ -7937,6 +7937,8 @@
     "See the full price list": "查看完整价格表",
     "Estimate · published base rates, before discounts or promotions": "估算 · 基于公布的基准费率，未计入折扣或促销",
     "Credit amount": "额度金额",
+    "Enter an amount between US$ {{min}} and US$ {{max}}.": "请输入 US$ {{min}} 到 US$ {{max}} 之间的金额。",
+    "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.": "用量估算：这些数字为近似值。我们无法保证该额度一定能产生完全相同的用量；实际消耗会因请求大小、缓存命中、舍入以及当时生效的费率而有所不同。",
     "Token mix": "Token 组合",
     "Agent context · 90% cached": "智能体上下文 · 90% 命中缓存",
     "Agent context · no cache": "智能体上下文 · 无缓存",

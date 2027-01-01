@@ -7937,6 +7937,8 @@
     "See the full price list": "Xem bảng giá đầy đủ",
     "Estimate · published base rates, before discounts or promotions": "Ước tính · theo mức giá cơ bản đã công bố, chưa tính chiết khấu hoặc khuyến mãi",
     "Credit amount": "Số tiền tín dụng",
+    "Enter an amount between US$ {{min}} and US$ {{max}}.": "Nhập số tiền từ US$ {{min}} đến US$ {{max}}.",
+    "Usage estimate: these numbers are approximate. We cannot guarantee that this amount of credit will yield exactly this volume; actual consumption varies with request size, cache hits, rounding and the rates in effect at the time.": "Ước tính mức sử dụng: các con số này chỉ mang tính xấp xỉ. Chúng tôi không thể đảm bảo số tín dụng này sẽ tạo ra đúng khối lượng này; mức tiêu thụ thực tế thay đổi theo kích thước yêu cầu, tỷ lệ trúng bộ nhớ đệm, làm tròn và biểu phí hiện hành.",
     "Token mix": "Cơ cấu token",
     "Agent context · 90% cached": "Ngữ cảnh tác nhân · 90% trong bộ nhớ đệm",
     "Agent context · no cache": "Ngữ cảnh tác nhân · không dùng bộ nhớ đệm",
