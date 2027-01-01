@@ -37,9 +37,9 @@ export function PrivacyModel() {
     },
     {
       icon: EyeOff,
-      title: t('Anonymized before forwarding'),
+      title: t('Anonymized on every request'),
       body: t(
-        'The model provider receives no account identifier and no IP address.'
+        'No request leaves our infrastructure with an account identifier or IP address.'
       ),
     },
     {
@@ -67,7 +67,7 @@ export function PrivacyModel() {
         </h2>
         <p className='text-muted-foreground text-sm leading-relaxed'>
           {t(
-            'Every request follows the same path: our own infrastructure, anonymization before forwarding and zero retention.'
+            'Every request is processed and delivered by our own infrastructure, always anonymized and never retained.'
           )}
         </p>
       </div>
@@ -102,23 +102,10 @@ export function PrivacyModel() {
           />
           <FlowNode
             label='InfiniteHub'
-            caption={t('anonymizes')}
+            caption={t('processes, anonymizes and delivers')}
             highlighted
           />
-          <ArrowRight
-            aria-hidden='true'
-            className='text-muted-foreground/50 mx-auto size-4 rotate-90 sm:rotate-0'
-          />
-          <FlowNode
-            label={t('Model provider')}
-            caption={t('receives the content without identification')}
-          />
         </div>
-        <p className='text-muted-foreground mt-4 text-xs leading-relaxed'>
-          {t(
-            'When the model comes from a third party, the anonymized content is forwarded to that provider, which applies its own retention policy. Check the policy of the provider you choose.'
-          )}
-        </p>
       </div>
     </section>
   )
