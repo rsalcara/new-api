@@ -36,6 +36,8 @@ type LegalDocumentProps = {
   queryKey: string
   fetchDocument: () => Promise<LegalDocumentResponse>
   emptyMessage: string
+  /** Summary rendered above the document, right after the title. */
+  prepend?: React.ReactNode
 }
 
 const LEGAL_MARKDOWN_CLASSES = [
@@ -59,7 +61,11 @@ const LEGAL_MARKDOWN_CLASSES = [
   '[&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_code]:text-orange-600 dark:[&_code]:text-orange-300',
 ].join(' ')
 
-function LegalShell(props: { title: string; children: React.ReactNode }) {
+function LegalShell(props: {
+  title: string
+  prepend?: React.ReactNode
+  children: React.ReactNode
+}) {
   const { t } = useTranslation()
   return (
     <PublicLayout showMainContainer={false} topBanner={<PromoBanner />}>
@@ -91,6 +97,7 @@ function LegalShell(props: { title: string; children: React.ReactNode }) {
               {props.title}
             </h1>
           </div>
+          {props.prepend}
           {props.children}
         </div>
       </div>
@@ -104,6 +111,7 @@ export function LegalDocument({
   queryKey,
   fetchDocument,
   emptyMessage,
+  prepend,
 }: LegalDocumentProps) {
   const { t } = useTranslation()
   const { data, isLoading } = useQuery({
@@ -120,7 +128,7 @@ export function LegalDocument({
 
   if (isLoading) {
     return (
-      <LegalShell title={title}>
+      <LegalShell title={title} prepend={prepend}>
         <div className='space-y-4'>
           <Skeleton className='h-4 w-full' />
           <Skeleton className='h-4 w-[92%]' />
@@ -136,7 +144,7 @@ export function LegalDocument({
 
   if (!success || !hasContent) {
     return (
-      <LegalShell title={title}>
+      <LegalShell title={title} prepend={prepend}>
         <div className='border-border/50 bg-card/40 flex items-start gap-4 rounded-2xl border p-6'>
           <div className='flex size-11 shrink-0 items-center justify-center rounded-xl border border-orange-500/20 bg-gradient-to-br from-orange-500/15 to-amber-400/10 text-orange-500 dark:text-orange-400'>
             <FileWarning className='size-5' />
@@ -154,7 +162,7 @@ export function LegalDocument({
 
   if (isUrl) {
     return (
-      <LegalShell title={title}>
+      <LegalShell title={title} prepend={prepend}>
         <div className='border-border/50 bg-card/40 space-y-4 rounded-2xl border p-6'>
           <p className='text-muted-foreground text-sm'>
             {t(
@@ -175,7 +183,7 @@ export function LegalDocument({
   }
 
   return (
-    <LegalShell title={title}>
+    <LegalShell title={title} prepend={prepend}>
       {contentIsHtml ? (
         <div className='border-border/50 overflow-x-auto rounded-2xl border'>
           <RichContent

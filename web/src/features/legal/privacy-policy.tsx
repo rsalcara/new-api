@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 
 import { getPrivacyPolicy } from './api'
 import { LegalDocument } from './legal-document'
+import { PrivacyModel } from './privacy-model'
 
 export function PrivacyPolicy() {
   const { t, i18n } = useTranslation()
@@ -32,6 +33,7 @@ export function PrivacyPolicy() {
       emptyMessage={t(
         'The administrator has not configured a privacy policy yet.'
       )}
+      prepend={<PrivacyModel />}
     />
   )
 }
