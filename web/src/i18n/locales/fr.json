@@ -2954,6 +2954,7 @@
     "First API request": "Première requête API",
     "First token": "1er token",
     "Delivery speed": "Vitesse de livraison",
+    "Models served": "Modèles servis",
     "Anonymized on every request": "Anonymisation de chaque requête",
     "No request leaves our infrastructure with an account identifier or IP address.": "Aucune requête ne quitte notre infrastructure avec un identifiant de compte ou une adresse IP.",
     "Every request is processed and delivered by our own infrastructure, always anonymized and never retained.": "Chaque requête est traitée et délivrée par notre propre infrastructure, toujours anonymisée et jamais conservée.",

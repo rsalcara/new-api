@@ -2954,6 +2954,7 @@
     "First API request": "最初の API リクエスト",
     "First token": "先頭トークン",
     "Delivery speed": "配信速度",
+    "Models served": "提供するモデル",
     "Anonymized on every request": "すべてのリクエストを匿名化",
     "No request leaves our infrastructure with an account identifier or IP address.": "インフラから出ていくリクエストにアカウント識別子やIPアドレスは含まれません。",
     "Every request is processed and delivered by our own infrastructure, always anonymized and never retained.": "すべてのリクエストは自社インフラで処理・配信され、常に匿名化され、保持されることはありません。",

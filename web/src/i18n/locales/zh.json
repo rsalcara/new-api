@@ -2954,6 +2954,7 @@
     "First API request": "首个 API 请求",
     "First token": "首字",
     "Delivery speed": "交付速度",
+    "Models served": "提供的模型",
     "Anonymized on every request": "每请求均匿名化",
     "No request leaves our infrastructure with an account identifier or IP address.": "任何请求离开我们的基础设施时都不带账户标识符或 IP 地址。",
     "Every request is processed and delivered by our own infrastructure, always anonymized and never retained.": "每个请求都由我们自己的基础设施处理和交付，始终匿名化，绝不保留。",

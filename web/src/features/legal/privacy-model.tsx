@@ -16,10 +16,88 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, EyeOff, Server, ShieldCheck, Trash2 } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { getPricing } from '@/features/pricing/api'
 import { cn } from '@/lib/utils'
+
+/** Used when the catalog cannot be read, so the strip never renders empty. */
+const FALLBACK_MODELS = [
+  'deepseek-v4.1-flash-abliterated',
+  'deepseek-v4.1-flash-abliterated-fast',
+  'glm-5.3-abliterated',
+  'glm-5.3-flash-abliterated',
+  'glm-5.4-abliterated',
+  'kimi-k3.1-pro-abliterated',
+  'qwen4-35b-abliterated',
+]
+
+/** Models served from our own catalog, read from the public pricing list. */
+function useServedModels(): string[] {
+  const { data } = useQuery({
+    queryKey: ['pricing'],
+    queryFn: getPricing,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  return useMemo(() => {
+    const names = (data?.data ?? [])
+      .map((model) => model.model_name)
+      .filter((name) => name.includes('abliterated'))
+    if (names.length === 0) return FALLBACK_MODELS
+    return [...new Set(names)].sort()
+  }, [data])
+}
+
+/**
+ * Cycles through the served models, so the summary shows what actually runs
+ * instead of a static label.
+ */
+function ServedModelsTicker() {
+  const { t } = useTranslation()
+  const models = useServedModels()
+  const shouldReduceMotion = useReducedMotion()
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    if (models.length <= 1) return
+    const id = window.setInterval(
+      () => setIndex((current) => (current + 1) % models.length),
+      2600
+    )
+    return () => window.clearInterval(id)
+  }, [models.length])
+
+  const current = models[index % models.length]
+
+  return (
+    <div className='border-border/40 mt-4 flex flex-wrap items-center justify-center gap-2 border-t pt-3'>
+      <span className='text-muted-foreground text-xs'>{t('Models served')}</span>
+      <span className='inline-flex min-w-[16rem] items-center justify-center rounded-lg border border-orange-500/30 bg-orange-500/10 px-2.5 py-1'>
+        {shouldReduceMotion ? (
+          <span className='font-mono text-xs'>{current}</span>
+        ) : (
+          <AnimatePresence mode='wait'>
+            <motion.span
+              key={current}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.25 }}
+              className='font-mono text-xs'
+            >
+              {current}
+            </motion.span>
+          </AnimatePresence>
+        )}
+      </span>
+    </div>
+  )
+}
 
 /**
  * Visual summary of how a request travels, shown above the privacy policy
@@ -106,6 +184,7 @@ export function PrivacyModel() {
             highlighted
           />
         </div>
+        <ServedModelsTicker />
       </div>
     </section>
   )

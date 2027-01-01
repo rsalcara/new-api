@@ -2999,6 +2999,7 @@
     "First API request": "First API request",
     "First token": "First token",
     "Delivery speed": "Delivery speed",
+    "Models served": "Models served",
     "Anonymized on every request": "Anonymized on every request",
     "No request leaves our infrastructure with an account identifier or IP address.": "No request leaves our infrastructure with an account identifier or IP address.",
     "Every request is processed and delivered by our own infrastructure, always anonymized and never retained.": "Every request is processed and delivered by our own infrastructure, always anonymized and never retained.",
