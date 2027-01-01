@@ -51,13 +51,15 @@ describe('delivery speed', () => {
       }),
       10
     )
+    // Inconsistent timings report no speed instead of pretending the total
+    // duration is the generation window.
     assert.equal(
       getGenerationTokensPerSecond({
         completionTokens: 100,
         useTimeSec: 10,
         firstTokenMs: 12000,
       }),
-      10
+      null
     )
   })
 
@@ -70,6 +72,35 @@ describe('delivery speed', () => {
       getGenerationTokensPerSecond({ completionTokens: 10, useTimeSec: 0 }),
       null
     )
+  })
+
+  test('reports no speed when the whole answer arrives in a burst', () => {
+    // 7881 tokens with the first one at 70.4s of a 71s request: everything
+    // landed in 0.6s, which is a buffered delivery and not a streaming speed.
+    assert.equal(
+      getGenerationTokensPerSecond({
+        completionTokens: 7881,
+        useTimeSec: 71,
+        firstTokenMs: 70407,
+      }),
+      null
+    )
+  })
+
+  test('prefers the millisecond duration recorded in the log', () => {
+    // `use_time` keeps whole seconds, so the real window comes from total_ms.
+    const generationSeconds = getGenerationSeconds(71, 70000, 71600)
+    assert.ok(generationSeconds != null)
+    assert.ok(Math.abs(generationSeconds - 1.6) < 1e-6)
+
+    const tokensPerSecond = getGenerationTokensPerSecond({
+      completionTokens: 160,
+      useTimeSec: 71,
+      firstTokenMs: 70000,
+      totalMs: 71600,
+    })
+    assert.ok(tokensPerSecond != null)
+    assert.ok(Math.abs(tokensPerSecond - 100) < 1e-6)
   })
 
   test('colors the duration by the delivery speed', () => {

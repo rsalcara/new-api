@@ -199,9 +199,11 @@ export function CommonLogMobileCard<TData>(props: {
                     completionTokens: log.completion_tokens,
                     useTimeSec: log.use_time,
                     firstTokenMs: other?.frt,
+                    totalMs: other?.total_ms,
                   })}
                   useTimeSec={log.use_time}
                   firstTokenMs={other?.frt}
+                  totalMs={other?.total_ms}
                   streamStatus={other?.stream_status}
                 />
               )}
@@ -210,6 +212,7 @@ export function CommonLogMobileCard<TData>(props: {
                   useTimeSec={log.use_time}
                   completionTokens={log.completion_tokens}
                   frtMs={other?.frt}
+                  totalMs={other?.total_ms}
                   isStream={log.is_stream}
                   indicator='dot'
                   compact

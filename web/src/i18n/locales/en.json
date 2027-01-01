@@ -2999,6 +2999,7 @@
     "First API request": "First API request",
     "First token": "First token",
     "Delivery speed": "Delivery speed",
+    "No measurable delivery speed: the answer arrived right after the first token.": "No measurable delivery speed: the answer arrived right after the first token.",
     "Generation time": "Generation time",
     "Output tokens per second, measured after the first token.": "Output tokens per second, measured after the first token.",
     "First/Last Frame to Video": "First/Last Frame to Video",

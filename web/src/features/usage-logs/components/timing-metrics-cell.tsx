@@ -54,6 +54,8 @@ interface TimingMetricsCellProps {
   useTimeSec: number
   completionTokens: number
   frtMs?: number
+  /** Total request duration in milliseconds, when the log has it. */
+  totalMs?: number | null
   isStream: boolean
   className?: string
   /**
@@ -79,7 +81,8 @@ export function TimingMetricsCell(props: TimingMetricsCellProps) {
   const totalTimeVariant = getResponseTimeColor(
     props.useTimeSec,
     props.completionTokens,
-    props.frtMs
+    props.frtMs,
+    props.totalMs
   )
   const firstTokenLabel =
     firstTokenSeconds == null ? t('N/A') : formatUseTime(firstTokenSeconds)
@@ -169,6 +172,8 @@ interface StreamTpsCellProps {
   useTimeSec?: number
   /** Time to the first token in milliseconds, shown in the speed tooltip. */
   firstTokenMs?: number | null
+  /** Total request duration in milliseconds, when the log has it. */
+  totalMs?: number | null
   streamStatus?: LogOtherData['stream_status']
   className?: string
 }
@@ -191,7 +196,7 @@ export function StreamTpsCell(props: StreamTpsCellProps) {
       ? props.firstTokenMs / 1000
       : null
   const tpsNode =
-    props.tokensPerSecond == null ? (
+    props.tokensPerSecond == null && firstTokenSeconds == null ? (
       <span className='text-muted-foreground/60 px-0.5 tabular-nums'>
         {tpsLabel}
       </span>
@@ -208,7 +213,11 @@ export function StreamTpsCell(props: StreamTpsCellProps) {
           <TooltipContent>
             <div className='space-y-0.5 text-xs'>
               <p>
-                {t('Output tokens per second, measured after the first token.')}
+                {props.tokensPerSecond != null
+                  ? t('Output tokens per second, measured after the first token.')
+                  : t(
+                      'No measurable delivery speed: the answer arrived right after the first token.'
+                    )}
               </p>
               {firstTokenSeconds != null && (
                 <p>

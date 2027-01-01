@@ -2954,6 +2954,7 @@
     "First API request": "Première requête API",
     "First token": "1er token",
     "Delivery speed": "Vitesse de livraison",
+    "No measurable delivery speed: the answer arrived right after the first token.": "Aucune vitesse de livraison mesurable : la réponse est arrivée juste après le premier token.",
     "Generation time": "Temps de génération",
     "Output tokens per second, measured after the first token.": "Tokens de sortie par seconde, mesurés après le premier token.",
     "First/Last Frame to Video": "Première/Dernière image vers vidéo",

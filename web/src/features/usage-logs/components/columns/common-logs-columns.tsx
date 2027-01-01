@@ -717,6 +717,7 @@ export function useCommonLogsColumns(
             completionTokens: log.completion_tokens,
             useTimeSec: useTime,
             firstTokenMs: other?.frt,
+            totalMs: other?.total_ms,
           })
 
           return (
@@ -727,6 +728,7 @@ export function useCommonLogsColumns(
               tokensPerSecond={tokensPerSecond}
               useTimeSec={useTime}
               firstTokenMs={other?.frt}
+              totalMs={other?.total_ms}
               streamStatus={other?.stream_status}
             />
           )
@@ -814,6 +816,7 @@ export function useCommonLogsColumns(
               useTimeSec={useTime}
               completionTokens={log.completion_tokens}
               frtMs={other?.frt}
+              totalMs={other?.total_ms}
               isStream={log.is_stream}
             />
           )

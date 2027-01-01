@@ -227,16 +227,35 @@ export function getThroughputColor(
 }
 
 /**
+ * Shortest generation window that still yields a trustworthy speed. Below it
+ * the measurement is dominated by timing granularity and usually means the
+ * whole answer arrived in one burst right after the wait for the first token,
+ * so there is no streaming speed to report.
+ */
+export const MIN_MEASURABLE_GENERATION_SECONDS = 1
+
+/**
+ * Total request duration in seconds, preferring the millisecond value the
+ * backend records because `use_time` keeps only whole seconds.
+ */
+function getTotalSeconds(useTimeSec: number, totalMs?: number | null): number {
+  if (totalMs != null && totalMs > 0) return totalMs / 1000
+  return useTimeSec
+}
+
+/**
  * Seconds spent generating after the first token, or null when the first token
  * time is unknown or does not fit inside the total duration.
  */
 export function getGenerationSeconds(
   useTimeSec: number,
-  firstTokenMs?: number | null
+  firstTokenMs?: number | null,
+  totalMs?: number | null
 ): number | null {
-  if (!(useTimeSec > 0)) return null
+  const totalSeconds = getTotalSeconds(useTimeSec, totalMs)
+  if (!(totalSeconds > 0)) return null
   if (firstTokenMs == null || !(firstTokenMs > 0)) return null
-  const generationSec = useTimeSec - firstTokenMs / 1000
+  const generationSec = totalSeconds - firstTokenMs / 1000
   return generationSec > 0 ? generationSec : null
 }
 
@@ -248,17 +267,30 @@ export function getGenerationSeconds(
  * dividing the output tokens by the total duration understates how fast the
  * model actually streams. When there is no usable first token time (non-stream
  * requests, or a first token later than the total duration) the total duration
- * is used instead.
+ * is used instead, and a generation window shorter than
+ * `MIN_MEASURABLE_GENERATION_SECONDS` reports no speed at all.
  */
 export function getGenerationTokensPerSecond(params: {
   completionTokens: number
   useTimeSec: number
   firstTokenMs?: number | null
+  totalMs?: number | null
 }): number | null {
-  const { completionTokens, useTimeSec, firstTokenMs } = params
-  if (!(completionTokens > 0) || !(useTimeSec > 0)) return null
-  const generationSec = getGenerationSeconds(useTimeSec, firstTokenMs)
-  return completionTokens / (generationSec ?? useTimeSec)
+  const { completionTokens, useTimeSec, firstTokenMs, totalMs } = params
+  if (!(completionTokens > 0)) return null
+  const totalSeconds = getTotalSeconds(useTimeSec, totalMs)
+  if (!(totalSeconds > 0)) return null
+  if (firstTokenMs == null || !(firstTokenMs > 0)) {
+    return completionTokens / totalSeconds
+  }
+  const generationSec = getGenerationSeconds(useTimeSec, firstTokenMs, totalMs)
+  if (
+    generationSec == null ||
+    generationSec < MIN_MEASURABLE_GENERATION_SECONDS
+  ) {
+    return null
+  }
+  return completionTokens / generationSec
 }
 
 /**
@@ -267,13 +299,15 @@ export function getGenerationTokensPerSecond(params: {
 export function getResponseTimeColor(
   seconds: number,
   completionTokens: number,
-  firstTokenMs?: number | null
+  firstTokenMs?: number | null,
+  totalMs?: number | null
 ): 'success' | 'warning' | 'danger' {
   if (completionTokens < 100 || seconds <= 0) return getTimeColor(seconds)
   const tokensPerSecond = getGenerationTokensPerSecond({
     completionTokens,
     useTimeSec: seconds,
     firstTokenMs,
+    totalMs,
   })
   return getThroughputColor(tokensPerSecond ?? completionTokens / seconds)
 }

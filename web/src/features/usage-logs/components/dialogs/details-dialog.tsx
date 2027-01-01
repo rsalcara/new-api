@@ -566,8 +566,14 @@ export function DetailsDialog(props: DetailsDialogProps) {
     completionTokens: props.log.completion_tokens,
     useTimeSec: props.log.use_time,
     firstTokenMs: other?.frt,
+    totalMs: other?.total_ms,
   })
-  const generationSeconds = getGenerationSeconds(props.log.use_time, other?.frt)
+  const generationSeconds = getGenerationSeconds(
+    props.log.use_time,
+    other?.frt,
+    other?.total_ms
+  )
+  const hasFirstToken = other?.frt != null && other.frt > 0
   const showAdminIp =
     !!props.log.ip && (showTiming || (props.isAdmin && isTopup))
   const adminInfo = other?.admin_info
@@ -799,7 +805,8 @@ export function DetailsDialog(props: DetailsDialogProps) {
                       getResponseTimeColor(
                         props.log.use_time,
                         props.log.completion_tokens,
-                        other?.frt
+                        other?.frt,
+                        other?.total_ms
                       )
                     )
                   )}
@@ -825,28 +832,38 @@ export function DetailsDialog(props: DetailsDialogProps) {
             />
           )}
 
-          {showTiming && deliverySpeed != null && (
-            <DetailRow
-              label={t('Delivery speed')}
-              value={
-                <span
-                  className={cn(
-                    'font-medium',
-                    timingTextColorClass(getThroughputColor(deliverySpeed))
-                  )}
-                >
-                  {Math.round(deliverySpeed)} t/s
-                  {generationSeconds != null && (
-                    <span className='text-muted-foreground font-normal'>
-                      {' '}
-                      ({t('Generation time')}:{' '}
-                      {formatUseTime(generationSeconds)})
+          {showTiming &&
+            props.log.completion_tokens > 0 &&
+            (deliverySpeed != null || hasFirstToken) && (
+              <DetailRow
+                label={t('Delivery speed')}
+                value={
+                  deliverySpeed != null ? (
+                    <span
+                      className={cn(
+                        'font-medium',
+                        timingTextColorClass(getThroughputColor(deliverySpeed))
+                      )}
+                    >
+                      {Math.round(deliverySpeed)} t/s
+                      {generationSeconds != null && (
+                        <span className='text-muted-foreground font-normal'>
+                          {' '}
+                          ({t('Generation time')}:{' '}
+                          {formatUseTime(generationSeconds)})
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-              }
-            />
-          )}
+                  ) : (
+                    <span className='text-muted-foreground'>
+                      {t(
+                        'No measurable delivery speed: the answer arrived right after the first token.'
+                      )}
+                    </span>
+                  )
+                }
+              />
+            )}
         </div>
 
         {/* Request conversion (admin only, not for refund) */}

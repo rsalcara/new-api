@@ -2954,6 +2954,7 @@
     "First API request": "首个 API 请求",
     "First token": "首字",
     "Delivery speed": "交付速度",
+    "No measurable delivery speed: the answer arrived right after the first token.": "无法测量交付速度：响应在首个 token 之后立即到达。",
     "Generation time": "生成时间",
     "Output tokens per second, measured after the first token.": "每秒输出 token 数，按首个 token 之后的时间计算。",
     "First/Last Frame to Video": "首尾生视频",
