@@ -22,9 +22,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
+import { cn } from '@/lib/utils'
 
-/** Height of the rendered promo strip (matches the `h-9` class below). */
-export const PROMO_BANNER_HEIGHT = '2.25rem'
+/** Height of the rendered promo strip (matches the `h-11` class below). */
+export const PROMO_BANNER_HEIGHT = '2.75rem'
 
 /** Promo banner config exposed by `/api/status` (`banner_enabled` + `banner`). */
 export type BannerConfig = {
@@ -32,6 +33,8 @@ export type BannerConfig = {
   text: string
   link: string
   link_text: string
+  /** ISO 8601 deadline for the optional countdown. */
+  ends_at: string
 }
 
 const DISMISS_STORAGE_KEY = 'promo-banner-dismissed'
@@ -55,7 +58,62 @@ function parseBanner(raw: unknown): BannerConfig | null {
     text,
     link: typeof obj.link === 'string' ? obj.link.trim() : '',
     link_text: typeof obj.link_text === 'string' ? obj.link_text.trim() : '',
+    ends_at: typeof obj.ends_at === 'string' ? obj.ends_at.trim() : '',
   }
+}
+
+function getRemainingMs(endsAt: string, now: number): number | null {
+  const target = Date.parse(endsAt)
+  if (Number.isNaN(target)) return null
+  const remaining = target - now
+  return remaining > 0 ? remaining : null
+}
+
+function formatRemaining(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000)
+  const days = Math.floor(totalSeconds / 86_400)
+  const hours = Math.floor((totalSeconds % 86_400) / 3_600)
+  const minutes = Math.floor((totalSeconds % 3_600) / 60)
+  const seconds = totalSeconds % 60
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const clock = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+  return days > 0 ? `${days}d ${clock}` : clock
+}
+
+/**
+ * "Ends in HH:MM:SS" chip shown next to the promo message. Renders nothing
+ * when the deadline is missing, invalid or already past, so an expired
+ * promotion keeps its message without a frozen counter.
+ */
+export function PromoCountdown(props: {
+  endsAt: string
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const [now, setNow] = useState(() => Date.now())
+  const remaining = getRemainingMs(props.endsAt, now)
+
+  useEffect(() => {
+    if (getRemainingMs(props.endsAt, Date.now()) == null) return
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [props.endsAt])
+
+  if (remaining == null) return null
+
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1.5 text-sm',
+        props.className
+      )}
+    >
+      <span className='font-medium'>{t('Ends in')}</span>
+      <span className='rounded bg-black/85 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300 tabular-nums'>
+        {formatRemaining(remaining)}
+      </span>
+    </span>
+  )
 }
 
 function isInternalLink(link: string): boolean {
@@ -92,7 +150,9 @@ export function usePromoBanner(): PromoBannerController {
     }
   })
 
-  const bannerKey = banner ? `${banner.badge}|${banner.text}|${banner.link}` : ''
+  const bannerKey = banner
+    ? `${banner.badge}|${banner.text}|${banner.link}|${banner.ends_at}`
+    : ''
   const visible = Boolean(banner) && dismissedKey !== bannerKey
 
   const dismiss = () => {
@@ -144,6 +204,7 @@ export function PromoBanner(props: { controller?: PromoBannerController } = {}) 
         </span>
       ) : null}
       <span className='truncate text-sm font-medium'>{banner.text}</span>
+      {banner.ends_at ? <PromoCountdown endsAt={banner.ends_at} /> : null}
       {hasLink ? (
         <span className='inline-flex shrink-0 items-center gap-1 text-sm font-semibold'>
           {banner.link_text ? (
@@ -162,7 +223,7 @@ export function PromoBanner(props: { controller?: PromoBannerController } = {}) 
     <div
       role='region'
       aria-label={t('Promotional banner')}
-      className='relative h-9 w-full shrink-0 overflow-hidden text-white'
+      className='relative h-11 w-full shrink-0 overflow-hidden text-white'
       style={{
         background:
           'linear-gradient(90deg, rgb(var(--home-glow-3, 234, 88, 12)) 0%, rgb(var(--home-glow-1, 249, 115, 22)) 45%, rgb(var(--home-glow-2, 245, 158, 11)) 100%)',

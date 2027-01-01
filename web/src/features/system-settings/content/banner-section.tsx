@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { PromoCountdown } from '@/features/home/components/promo-banner'
 
 import { SettingsSwitchField } from '../components/settings-form-layout'
 import { SettingsSection } from '../components/settings-section'
@@ -38,6 +39,21 @@ type BannerSectionProps = {
 const BANNER_GRADIENT =
   'linear-gradient(90deg,#ea580c 0%,#f97316 45%,#f59e0b 100%)'
 
+/** ISO deadline to the local value a `datetime-local` input expects. */
+function isoToLocalInput(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+/** Local `datetime-local` value to an unambiguous ISO deadline. */
+function localInputToIso(value: string): string {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString()
+}
+
 export function BannerSection({ enabled, data }: BannerSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
@@ -46,6 +62,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
   const [text, setText] = useState('')
   const [link, setLink] = useState('')
   const [linkText, setLinkText] = useState('')
+  const [endsAt, setEndsAt] = useState('')
   const [hasChanges, setHasChanges] = useState(false)
 
   useEffect(() => {
@@ -56,12 +73,16 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
       setText(typeof parsed.text === 'string' ? parsed.text : '')
       setLink(typeof parsed.link === 'string' ? parsed.link : '')
       setLinkText(typeof parsed.link_text === 'string' ? parsed.link_text : '')
+      setEndsAt(
+        isoToLocalInput(typeof parsed.ends_at === 'string' ? parsed.ends_at : '')
+      )
       setHasChanges(false)
     } catch {
       setBadge('')
       setText('')
       setLink('')
       setLinkText('')
+      setEndsAt('')
       setHasChanges(false)
     }
   }, [data, hasChanges, updateOption.isPending])
@@ -95,6 +116,7 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
           text: text.trim(),
           link: link.trim(),
           link_text: linkText.trim(),
+          ends_at: localInputToIso(endsAt),
         }),
       })
       setHasChanges(false)
@@ -139,6 +161,9 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
             <span className='text-sm font-medium'>
               {text.trim() || t('Your message here')}
             </span>
+            {endsAt ? (
+              <PromoCountdown endsAt={localInputToIso(endsAt)} />
+            ) : null}
             {hasLink && (
               <span className='inline-flex items-center gap-1 text-sm font-semibold'>
                 {linkText.trim() ? (
@@ -218,6 +243,25 @@ export function BannerSection({ enabled, data }: BannerSectionProps) {
                 setHasChanges(true)
               }}
             />
+          </div>
+
+          <div className='space-y-1.5'>
+            <Label htmlFor='banner-ends-at'>{t('Ends at')}</Label>
+            <Input
+              id='banner-ends-at'
+              type='datetime-local'
+              value={endsAt}
+              disabled={pending}
+              onChange={(event) => {
+                setEndsAt(event.target.value)
+                setHasChanges(true)
+              }}
+            />
+            <p className='text-muted-foreground text-xs'>
+              {t(
+                'Optional countdown shown next to the message. Leave empty to hide it.'
+              )}
+            </p>
           </div>
         </div>
 
