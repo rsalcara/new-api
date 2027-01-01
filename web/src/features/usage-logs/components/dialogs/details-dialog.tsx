@@ -80,8 +80,8 @@ import {
   getParamOverrideActionLabel,
   parseAuditLine,
   decodeBillingExprB64,
+  getDeliverySpeed,
   getGenerationSeconds,
-  getGenerationTokensPerSecond,
   getTieredBillingSummary,
   hasAnyCacheTokens,
   isViolationFeeLog,
@@ -562,7 +562,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
   )
   const hasAudioTokens = other?.ws || other?.audio
   const showTiming = isTimingLogType(props.log.type)
-  const deliverySpeed = getGenerationTokensPerSecond({
+  const deliverySpeed = getDeliverySpeed({
     completionTokens: props.log.completion_tokens,
     useTimeSec: props.log.use_time,
     firstTokenMs: other?.frt,
@@ -573,7 +573,6 @@ export function DetailsDialog(props: DetailsDialogProps) {
     other?.frt,
     other?.total_ms
   )
-  const hasFirstToken = other?.frt != null && other.frt > 0
   const showAdminIp =
     !!props.log.ip && (showTiming || (props.isAdmin && isTopup))
   const adminInfo = other?.admin_info
@@ -832,38 +831,31 @@ export function DetailsDialog(props: DetailsDialogProps) {
             />
           )}
 
-          {showTiming &&
-            props.log.completion_tokens > 0 &&
-            (deliverySpeed != null || hasFirstToken) && (
-              <DetailRow
-                label={t('Delivery speed')}
-                value={
-                  deliverySpeed != null ? (
-                    <span
-                      className={cn(
-                        'font-medium',
-                        timingTextColorClass(getThroughputColor(deliverySpeed))
-                      )}
-                    >
-                      {Math.round(deliverySpeed)} t/s
-                      {generationSeconds != null && (
-                        <span className='text-muted-foreground font-normal'>
-                          {' '}
-                          ({t('Generation time')}:{' '}
-                          {formatUseTime(generationSeconds)})
-                        </span>
-                      )}
-                    </span>
-                  ) : (
-                    <span className='text-muted-foreground'>
-                      {t(
-                        'No measurable delivery speed: the answer arrived right after the first token.'
-                      )}
-                    </span>
-                  )
-                }
-              />
-            )}
+          {showTiming && deliverySpeed != null && (
+            <DetailRow
+              label={t('Delivery speed')}
+              value={
+                <span
+                  className={cn(
+                    'font-medium',
+                    timingTextColorClass(
+                      getThroughputColor(deliverySpeed.tokensPerSecond)
+                    )
+                  )}
+                >
+                  {Math.round(deliverySpeed.tokensPerSecond)} t/s
+                  <span className='text-muted-foreground font-normal'>
+                    {' '}
+                    (
+                    {deliverySpeed.basis === 'end_to_end'
+                      ? t('Whole request')
+                      : `${t('Generation time')}: ${formatUseTime(generationSeconds ?? 0)}`}
+                    )
+                  </span>
+                </span>
+              }
+            />
+          )}
         </div>
 
         {/* Request conversion (admin only, not for refund) */}

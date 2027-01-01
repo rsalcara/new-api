@@ -2954,6 +2954,8 @@
     "First API request": "最初の API リクエスト",
     "First token": "先頭トークン",
     "Delivery speed": "配信速度",
+    "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "リクエスト全体での秒あたりトークン数：応答は最初のトークンの直後にまとめて届きました。",
+    "Whole request": "リクエスト全体",
     "No measurable delivery speed: the answer arrived right after the first token.": "測定可能な配信速度がありません：応答は最初のトークンの直後に届きました。",
     "Generation time": "生成時間",
     "Output tokens per second, measured after the first token.": "最初のトークン以降の時間で算出した、秒あたりの出力トークン数です。",

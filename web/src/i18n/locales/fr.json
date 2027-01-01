@@ -2954,6 +2954,8 @@
     "First API request": "Première requête API",
     "First token": "1er token",
     "Delivery speed": "Vitesse de livraison",
+    "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "Tokens par seconde sur toute la requête : la réponse est arrivée en un bloc juste après le premier token.",
+    "Whole request": "Requête entière",
     "No measurable delivery speed: the answer arrived right after the first token.": "Aucune vitesse de livraison mesurable : la réponse est arrivée juste après le premier token.",
     "Generation time": "Temps de génération",
     "Output tokens per second, measured after the first token.": "Tokens de sortie par seconde, mesurés après le premier token.",

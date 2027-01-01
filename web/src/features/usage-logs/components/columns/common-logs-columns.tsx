@@ -58,7 +58,7 @@ import type { UsageLog } from '../../data/schema'
 import {
   formatModelName,
   decodeBillingExprB64,
-  getGenerationTokensPerSecond,
+  getDeliverySpeed,
   getTieredBillingSummary,
   hasAnyCacheTokens,
   parseLogOther,
@@ -713,7 +713,7 @@ export function useCommonLogsColumns(
 
           const useTime = row.getValue('use_time') as number
           const other = parseLogOther(log.other)
-          const tokensPerSecond = getGenerationTokensPerSecond({
+          const speed = getDeliverySpeed({
             completionTokens: log.completion_tokens,
             useTimeSec: useTime,
             firstTokenMs: other?.frt,
@@ -725,7 +725,8 @@ export function useCommonLogsColumns(
               isStream={log.is_stream}
               isTask={other?.is_task === true}
               isSyncTask={other?.task_sync === true}
-              tokensPerSecond={tokensPerSecond}
+              tokensPerSecond={speed?.tokensPerSecond ?? null}
+              speedBasis={speed?.basis}
               useTimeSec={useTime}
               firstTokenMs={other?.frt}
               totalMs={other?.total_ms}

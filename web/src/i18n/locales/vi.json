@@ -2954,6 +2954,8 @@
     "First API request": "Yêu cầu API đầu tiên",
     "First token": "Token đầu",
     "Delivery speed": "Tốc độ phản hồi",
+    "Tokens per second over the whole request: the answer arrived in one burst after the first token.": "Số token mỗi giây tính trên toàn bộ yêu cầu: câu trả lời đến thành một khối ngay sau token đầu tiên.",
+    "Whole request": "Toàn bộ yêu cầu",
     "No measurable delivery speed: the answer arrived right after the first token.": "Không đo được tốc độ phản hồi: câu trả lời đến ngay sau token đầu tiên.",
     "Generation time": "Thời gian tạo",
     "Output tokens per second, measured after the first token.": "Số token đầu ra mỗi giây, tính sau token đầu tiên.",

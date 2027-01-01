@@ -33,7 +33,11 @@ import {
 import { formatUseTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import { getFirstResponseTimeColor, getResponseTimeColor } from '../lib/format'
+import {
+  getFirstResponseTimeColor,
+  getResponseTimeColor,
+  type DeliverySpeedBasis,
+} from '../lib/format'
 import type { LogOtherData } from '../types'
 
 /**
@@ -168,6 +172,8 @@ interface StreamTpsCellProps {
   /** The task request returned its result inline, so it is a synchronous call. */
   isSyncTask?: boolean
   tokensPerSecond?: number | null
+  /** How the speed was measured, which changes the tooltip wording. */
+  speedBasis?: DeliverySpeedBasis
   /** Total request duration in seconds, shown in the speed tooltip. */
   useTimeSec?: number
   /** Time to the first token in milliseconds, shown in the speed tooltip. */
@@ -196,7 +202,7 @@ export function StreamTpsCell(props: StreamTpsCellProps) {
       ? props.firstTokenMs / 1000
       : null
   const tpsNode =
-    props.tokensPerSecond == null && firstTokenSeconds == null ? (
+    props.tokensPerSecond == null ? (
       <span className='text-muted-foreground/60 px-0.5 tabular-nums'>
         {tpsLabel}
       </span>
@@ -213,11 +219,11 @@ export function StreamTpsCell(props: StreamTpsCellProps) {
           <TooltipContent>
             <div className='space-y-0.5 text-xs'>
               <p>
-                {props.tokensPerSecond != null
-                  ? t('Output tokens per second, measured after the first token.')
-                  : t(
-                      'No measurable delivery speed: the answer arrived right after the first token.'
-                    )}
+                {props.speedBasis === 'end_to_end'
+                  ? t(
+                      'Tokens per second over the whole request: the answer arrived in one burst after the first token.'
+                    )
+                  : t('Output tokens per second, measured after the first token.')}
               </p>
               {firstTokenSeconds != null && (
                 <p>
