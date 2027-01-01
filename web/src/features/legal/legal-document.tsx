@@ -41,20 +41,22 @@ type LegalDocumentProps = {
 }
 
 const LEGAL_MARKDOWN_CLASSES = [
-  'max-w-none text-[15px]',
+  // Wide tables scroll inside the document instead of squeezing every column
+  // into a few words per line, which made the rows ridiculously tall.
+  'max-w-none overflow-x-auto text-[15px]',
   '[&>h1:first-child]:hidden',
-  '[&_h2]:mt-10 [&_h2]:scroll-mt-28 [&_h2]:border-b [&_h2]:border-border/40 [&_h2]:pb-2 [&_h2]:text-xl [&_h2]:font-bold',
+  '[&_h2]:mt-8 [&_h2]:scroll-mt-28 [&_h2]:border-b [&_h2]:border-border/40 [&_h2]:pb-2 [&_h2]:text-xl [&_h2]:font-bold',
   '[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-orange-600 dark:[&_h3]:text-orange-300',
   '[&_p]:leading-relaxed [&_p]:text-foreground/80',
   '[&_strong]:font-semibold [&_strong]:text-foreground',
   '[&_a]:text-orange-700 dark:[&_a]:text-orange-400 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:opacity-80',
   '[&_li::marker]:text-orange-500',
   '[&_ul]:pl-5 [&_ol]:pl-5',
-  '[&_table]:my-5 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:rounded-xl [&_table]:border [&_table]:border-border/60',
+  '[&_table]:my-5 [&_table]:w-full [&_table]:min-w-[640px] [&_table]:rounded-xl [&_table]:border [&_table]:border-border/60',
   '[&_thead]:bg-muted/40',
-  '[&_th]:border-b [&_th]:border-border/50 [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground',
+  '[&_th]:border-b [&_th]:border-border/50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground',
   '[&_th:first-child]:whitespace-nowrap [&_td:first-child]:whitespace-nowrap',
-  '[&_td]:border-b [&_td]:border-border/40 [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:text-sm',
+  '[&_td]:border-b [&_td]:border-border/40 [&_td]:px-3 [&_td]:py-2 [&_td]:text-sm',
   '[&_tr:last-child_td]:border-b-0',
   '[&_blockquote]:rounded-r-lg [&_blockquote]:border-l-2 [&_blockquote]:border-orange-500 [&_blockquote]:bg-orange-500/5 [&_blockquote]:py-2 [&_blockquote]:pl-4',
   '[&_hr]:my-8 [&_hr]:border-border/50',
@@ -81,7 +83,7 @@ function LegalShell(props: {
             ].join(', '),
           }}
         />
-        <div className='mx-auto max-w-3xl'>
+        <div className='mx-auto max-w-4xl'>
           <nav className='text-muted-foreground mb-6 flex items-center gap-2 text-xs'>
             <Link to='/' className='hover:text-foreground transition-colors'>
               {t('Home')}
