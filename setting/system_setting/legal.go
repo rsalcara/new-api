@@ -54,14 +54,16 @@ func GetLegalSettings() *LegalSettings {
 
 // legalLanguageSuffix maps a console language to the option suffix that holds
 // its translation. Portuguese is the base language and has no suffix.
+//
+// The console sends the i18next codes (`zhCN`, `zhTW`), while browsers and API
+// clients send BCP-47 tags (`zh-CN`, `zh-Hant`). Separators are dropped so both
+// forms resolve to the same translation instead of silently falling back to the
+// base document.
 func legalLanguageSuffix(language string) string {
-	switch strings.ToLower(strings.TrimSpace(language)) {
-	case "en", "en-us", "en-gb":
+	normalized := strings.NewReplacer("-", "", "_", "").Replace(strings.ToLower(strings.TrimSpace(language)))
+	switch normalized {
+	case "en", "enus", "engb":
 		return "En"
-	case "zh", "zh-cn", "zh-hans":
-		return "Zh"
-	case "zh-tw", "zh-hk", "zh-hant":
-		return "ZhTW"
 	case "ja":
 		return "Ja"
 	case "ru":
@@ -70,9 +72,18 @@ func legalLanguageSuffix(language string) string {
 		return "Fr"
 	case "vi":
 		return "Vi"
-	default:
+	}
+	if !strings.HasPrefix(normalized, "zh") {
 		return ""
 	}
+	// Traditional Chinese: Taiwan, Hong Kong, Macau and the `Hant` script tag.
+	if strings.Contains(normalized, "hant") ||
+		strings.Contains(normalized, "tw") ||
+		strings.Contains(normalized, "hk") ||
+		strings.Contains(normalized, "mo") {
+		return "ZhTW"
+	}
+	return "Zh"
 }
 
 // Document returns the legal document of the given kind ("agreement",
